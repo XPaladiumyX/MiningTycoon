@@ -1,0 +1,18 @@
+location: mining_tycoon:7.500:124.000:19.500
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&c&lAfk Zone &e(/afk)'
+    height: 0.3
+  - content: '&cJump into to start afk'
+    height: 0.3
+  - content: '&dBetter Gear = Better Rewards'
+    height: 0.3
+  - content: '&aHold/Wear your item to apply bonuses!'
+    height: 0.3
+  actions: {}

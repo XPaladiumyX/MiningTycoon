@@ -35,6 +35,10 @@ public class DataStorage {
         config.set("levelUpSoundEnabled", data.isLevelUpSoundEnabled());
         config.set("playerMode", data.getPlayerMode());
         config.set("afkTime", data.getAfkTime());
+        config.set("totalMoneyEarned", data.getTotalMoneyEarned());
+        config.set("lastKnownBalance", data.getLastKnownBalance());
+        config.set("totalZentiumEarned", data.getTotalZentiumEarned());
+        config.set("lastKnownZentium", data.getLastKnownZentium());
 
         try {
             config.save(file);
@@ -63,6 +67,10 @@ public class DataStorage {
         data.setLevelUpSoundEnabled(config.getBoolean("levelUpSoundEnabled", true));
         data.setPlayerMode(config.getString("playerMode", "player"));
         data.setAfkTime(config.getLong("afkTime", 0));
+        data.setTotalMoneyEarned(config.getDouble("totalMoneyEarned", 0));
+        data.setLastKnownBalance(config.getDouble("lastKnownBalance", 0));
+        data.setTotalZentiumEarned(config.getDouble("totalZentiumEarned", 0));
+        data.setLastKnownZentium(config.getDouble("lastKnownZentium", 0));
 
         return data;
     }
@@ -77,5 +85,26 @@ public class DataStorage {
     public void loadAllData() {
         // Data is loaded on player join
         plugin.getLogger().info("Player data will be loaded on join");
+    }
+
+    public void loadAllSavedPlayerData() {
+        int count = 0;
+        File[] files = dataFolder.listFiles((dir, name) -> name.endsWith(".yml"));
+        if (files == null) return;
+
+        for (File file : files) {
+            try {
+                String uuidStr = file.getName().replace(".yml", "");
+                UUID uuid = UUID.fromString(uuidStr);
+                if (!plugin.getPlayerDataManager().getAllPlayerData().containsKey(uuid)) {
+                    PlayerData data = loadPlayerData(uuid);
+                    plugin.getPlayerDataManager().getAllPlayerData().put(uuid, data);
+                    count++;
+                }
+            } catch (IllegalArgumentException e) {
+                // Invalid UUID file name
+            }
+        }
+        plugin.getLogger().info("Preloaded " + count + " offline player data files for leaderboards");
     }
 }

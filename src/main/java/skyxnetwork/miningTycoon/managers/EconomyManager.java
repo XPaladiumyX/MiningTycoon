@@ -93,17 +93,27 @@ public class EconomyManager {
             return false;
         }
 
+        boolean success = false;
         switch (economyType) {
             case VAULT:
-                return giveMoneyVault(player, amount);
+                success = giveMoneyVault(player, amount);
+                break;
 
             case COMMAND:
-                return giveMoneyCommand(player, amount);
+                success = giveMoneyCommand(player, amount);
+                break;
 
             case NONE:
             default:
                 return false;
         }
+
+        if (success) {
+            skyxnetwork.miningTycoon.data.PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
+            data.addTotalMoneyEarned(amount);
+        }
+
+        return success;
     }
 
     /**

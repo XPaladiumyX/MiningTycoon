@@ -1,0 +1,16 @@
+location: mining_tycoon:25.500:130.000:-11.500
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&f&lLAPIS MINE'
+    height: 0.3
+  - content: '&6+38⛁ &8| &3+43✦'
+    height: 0.3
+  - content: '&cLevel 110+ Required'
+    height: 0.3
+  actions: {}

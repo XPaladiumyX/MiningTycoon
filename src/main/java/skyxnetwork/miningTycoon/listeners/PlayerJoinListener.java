@@ -145,9 +145,20 @@ public class PlayerJoinListener implements Listener {
         Player player = event.getPlayer();
         PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
 
+        // Save current balance for leaderboard
+        if (plugin.getEconomyManager().isEnabled()) {
+            data.setLastKnownBalance(plugin.getEconomyManager().getBalance(player));
+        }
+        // Save zentium balance via PlaceholderAPI
+        try {
+            String zentiumRaw = me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(player, "%excellenteconomy_balance_raw_zentium%");
+            if (zentiumRaw != null && !zentiumRaw.isEmpty() && !zentiumRaw.contains("%")) {
+                data.setLastKnownZentium(Double.parseDouble(zentiumRaw.replaceAll("[^0-9.]", "")));
+            }
+        } catch (Exception ignored) {}
+
         plugin.getAfkManager().onPlayerQuit(player.getUniqueId());
         plugin.getDataStorage().savePlayerData(player.getUniqueId(), data);
         plugin.getPermissionCommand().removeAttachment(player);
-        plugin.getPlayerDataManager().removePlayerData(player.getUniqueId());
     }
 }

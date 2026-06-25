@@ -1,0 +1,16 @@
+location: mining_tycoon:90.000:90.000:75.000
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&f&lOBSIDIAN MINE'
+    height: 0.3
+  - content: '&6+3,600⛁ &8| &3+4,500✦'
+    height: 0.3
+  - content: '&cLevel 1260+ Required'
+    height: 0.3
+  actions: {}

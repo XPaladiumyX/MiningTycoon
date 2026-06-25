@@ -36,6 +36,17 @@ public class InventoryClickListener implements Listener {
         if (event.isCancelled()) return;
 
         Player player = (Player) event.getWhoClicked();
+
+        String title = event.getView().getTitle();
+        if (title.startsWith("§8Fast Teleport §7(Page")) {
+            event.setCancelled(true);
+            if (event.getCurrentItem() == null || event.getCurrentItem().getType() == Material.AIR) return;
+            skyxnetwork.miningTycoon.commands.FastTeleportCommand ftpCmd =
+                    new skyxnetwork.miningTycoon.commands.FastTeleportCommand(plugin);
+            ftpCmd.handleFastTPClick(player, event.getSlot());
+            return;
+        }
+
         ItemStack clickedItem = event.getCurrentItem();
         ItemStack cursorItem = event.getCursor();
 

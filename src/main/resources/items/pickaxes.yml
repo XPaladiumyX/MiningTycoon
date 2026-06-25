@@ -351,7 +351,7 @@ aetherpick:
 
 celestial_pick:
   material: DIAMOND_PICKAXE
-  customModelData: 1247
+  customModelData: 1248
   name: "§b§lCelestial Pick"
   lore:
     - "§8Pickaxe"
@@ -382,7 +382,7 @@ celestial_pick:
 # === NETHERITE TIER ===
 netherite_pickaxe:
   material: NETHERITE_PICKAXE
-  customModelData: 1248
+  customModelData: 1249
   name: "§4§lNetherite Pickaxe"
   lore:
     - "§8Pickaxe"
@@ -412,7 +412,7 @@ netherite_pickaxe:
 
 infernal_hammer:
   material: NETHERITE_PICKAXE
-  customModelData: 1249
+  customModelData: 1250
   name: "§4§lInfernal Hammer"
   lore:
     - "§8Pickaxe"
@@ -442,7 +442,7 @@ infernal_hammer:
 
 void_driller:
   material: NETHERITE_PICKAXE
-  customModelData: 1250
+  customModelData: 1251
   name: "§4§lVoid Driller"
   lore:
     - "§8Pickaxe"
@@ -472,7 +472,7 @@ void_driller:
 
 soulreaver:
   material: NETHERITE_PICKAXE
-  customModelData: 1251
+  customModelData: 1252
   name: "§4§lSoulreaver"
   lore:
     - "§8Pickaxe"
@@ -503,7 +503,7 @@ soulreaver:
 # === CELESTIAL TIER ===
 celestial_pickaxe:
   material: NETHERITE_PICKAXE
-  customModelData: 1252
+  customModelData: 1253
   name: "§e§lCelestial Pickaxe"
   lore:
     - "§8Pickaxe"
@@ -533,7 +533,7 @@ celestial_pickaxe:
 
 stellar_breaker:
   material: NETHERITE_PICKAXE
-  customModelData: 1253
+  customModelData: 1254
   name: "§e§lStellar Breaker"
   lore:
     - "§8Pickaxe"
@@ -563,7 +563,7 @@ stellar_breaker:
 
 galactic_hammer:
   material: NETHERITE_PICKAXE
-  customModelData: 1254
+  customModelData: 1255
   name: "§e§lGalactic Hammer"
   lore:
     - "§8Pickaxe"
@@ -593,7 +593,7 @@ galactic_hammer:
 
 cosmic_driller:
   material: NETHERITE_PICKAXE
-  customModelData: 1255
+  customModelData: 1256
   name: "§e§lCosmic Driller"
   lore:
     - "§8Pickaxe"
@@ -628,7 +628,7 @@ cosmic_driller:
 # === DIVINE TIER ===
 divine_pickaxe:
   material: NETHERITE_PICKAXE
-  customModelData: 1256
+  customModelData: 1257
   name: "§6§lDivine Pickaxe"
   lore:
     - "§8Pickaxe"
@@ -662,7 +662,7 @@ divine_pickaxe:
 
 eternal_spire:
   material: NETHERITE_PICKAXE
-  customModelData: 1257
+  customModelData: 1258
   name: "§6§lEternal Spire"
   lore:
     - "§8Pickaxe"
@@ -696,7 +696,7 @@ eternal_spire:
 
 infinity_edge:
   material: NETHERITE_PICKAXE
-  customModelData: 1258
+  customModelData: 1259
   name: "§6§lInfinity Edge"
   lore:
     - "§8Pickaxe"
@@ -730,7 +730,7 @@ infinity_edge:
 
 omni_pick:
   material: NETHERITE_PICKAXE
-  customModelData: 1259
+  customModelData: 1260
   name: "§6§lOmni Pick"
   lore:
     - "§8Pickaxe"
@@ -765,7 +765,7 @@ omni_pick:
 # === ULTIMATE TIER ===
 ultimate_pickaxe:
   material: NETHERITE_PICKAXE
-  customModelData: 1260
+  customModelData: 1261
   name: "§c§lUltimate Pickaxe"
   lore:
     - "§8Pickaxe"

@@ -1,0 +1,16 @@
+location: mining_tycoon:31.500:131.000:-0.500
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&f&lDIAMOND MINE'
+    height: 0.3
+  - content: '&6+44⛁ &8| &3+48✦'
+    height: 0.3
+  - content: '&cLevel 130+ Required'
+    height: 0.3
+  actions: {}

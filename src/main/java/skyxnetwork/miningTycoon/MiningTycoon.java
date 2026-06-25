@@ -7,7 +7,17 @@ import skyxnetwork.miningTycoon.commands.*;
 import skyxnetwork.miningTycoon.data.DataStorage;
 import skyxnetwork.miningTycoon.gui.AdminGUINew;
 import skyxnetwork.miningTycoon.gui.PrestigePortalGUI;
-import skyxnetwork.miningTycoon.listeners.*;
+import skyxnetwork.miningTycoon.listeners.AFKActivityListener;
+import skyxnetwork.miningTycoon.listeners.BlockBreakListener;
+import skyxnetwork.miningTycoon.listeners.BlockPlaceListener;
+import skyxnetwork.miningTycoon.listeners.BoostItemListener;
+import skyxnetwork.miningTycoon.listeners.CommunityGeneratorListener;
+import skyxnetwork.miningTycoon.listeners.DropListener;
+import skyxnetwork.miningTycoon.listeners.InventoryClickListener;
+import skyxnetwork.miningTycoon.listeners.PlayerJoinListener;
+import skyxnetwork.miningTycoon.listeners.PlayerMoveListener;
+import skyxnetwork.miningTycoon.listeners.PortalListener;
+import skyxnetwork.miningTycoon.listeners.PrestigePortalListener;
 import skyxnetwork.miningTycoon.managers.*;
 import skyxnetwork.miningTycoon.placeholders.MiningTycoonPlaceholders;
 import skyxnetwork.miningTycoon.tasks.AFKRewardTask;
@@ -36,6 +46,7 @@ public final class MiningTycoon extends JavaPlugin {
     private PermissionCommand permissionCommand;
     private AreaGateManager areaGateManager;
     private CommunityGeneratorConfig communityGeneratorConfig;
+    private FastTPManager fastTPManager;
 
     // GUI
     private PrestigePortalGUI prestigePortalGUI;
@@ -76,6 +87,7 @@ public final class MiningTycoon extends JavaPlugin {
         mineManager = new MineManager(this);
         itemManager = new ItemManager(this);
         areaGateManager = new AreaGateManager(this);
+        fastTPManager = new FastTPManager(this);
         communityGeneratorConfig = new CommunityGeneratorConfig(this);
 
         // Initialize GUI
@@ -90,7 +102,8 @@ public final class MiningTycoon extends JavaPlugin {
         // Start tasks
         startTasks();
 
-        // Register PlaceholderAPI expansion
+        // Load all saved player data for leaderboards
+        dataStorage.loadAllSavedPlayerData();
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
             new MiningTycoonPlaceholders(this).register();
             getLogger().info("PlaceholderAPI expansion registered!");
@@ -136,7 +149,6 @@ public final class MiningTycoon extends JavaPlugin {
         pm.registerEvents(new PlayerMoveListener(this), this);
         pm.registerEvents(new InventoryClickListener(this), this);
         pm.registerEvents(new DropListener(this), this);
-        pm.registerEvents(new AFKListener(this), this);
         pm.registerEvents(new AFKActivityListener(this), this);
         pm.registerEvents(new PrestigePortalListener(this), this);
         pm.registerEvents(prestigePortalGUI, this);
@@ -275,5 +287,9 @@ public final class MiningTycoon extends JavaPlugin {
 
     public CommunityGeneratorConfig getCommunityGeneratorConfig() {
         return communityGeneratorConfig;
+    }
+
+    public FastTPManager getFastTPManager() {
+        return fastTPManager;
     }
 }

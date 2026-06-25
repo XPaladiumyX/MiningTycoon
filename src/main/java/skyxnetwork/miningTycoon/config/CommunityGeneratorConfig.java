@@ -59,9 +59,10 @@ public class CommunityGeneratorConfig {
             }
 
             int cooldown = zoneSection.getInt("cooldown", 60);
+            String requiredRegion = zoneSection.getString("region", "");
 
             List<CommunityReward> rewards = loadRewards(zoneSection);
-            CommunityGeneratorZone zone = new CommunityGeneratorZone(key, block, cooldown, rewards);
+            CommunityGeneratorZone zone = new CommunityGeneratorZone(key, block, cooldown, requiredRegion, rewards);
             zones.put(key, zone);
             materialToZone.put(block, zone);
 

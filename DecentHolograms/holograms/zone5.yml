@@ -1,0 +1,16 @@
+location: mining_tycoon:-19.500:128.000:-27.500
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&f&lRAW COPPER MINE'
+    height: 0.3
+  - content: '&6+25⛁ &8| &3+30✦'
+    height: 0.3
+  - content: '&cLevel 75+ Required'
+    height: 0.3
+  actions: {}

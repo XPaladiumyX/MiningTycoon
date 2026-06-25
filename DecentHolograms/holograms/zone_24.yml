@@ -1,0 +1,16 @@
+location: mining_tycoon:78.000:96.000:55.000
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&f&lQUARTZ BLOCK MINE'
+    height: 0.3
+  - content: '&6+1,235⛁ &8| &3+1,580✦'
+    height: 0.3
+  - content: '&cLevel 780+ Required'
+    height: 0.3
+  actions: {}

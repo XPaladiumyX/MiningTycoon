@@ -30,7 +30,7 @@ public class LevelCommand implements CommandExecutor {
 
         player.sendMessage("§7§l-------< §d§lLevel§f§lStats §7§l>-------");
         player.sendMessage("§fPlayer: §7" + player.getName());
-        player.sendMessage("§fLevel: §6" + data.getLevel() + "§7/§c500");
+        player.sendMessage("§fLevel: §6" + data.getLevel() + "§7/§c" + skyxnetwork.miningTycoon.utils.ConfigUtil.getMaxLevel(plugin));
         player.sendMessage("§fEXP: §b" + NumberFormatter.format(data.getExperience()) + "§7/§b" + NumberFormatter.format(data.getExperienceNeeded()));
 
         // Progress bar

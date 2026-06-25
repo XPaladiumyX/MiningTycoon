@@ -27,11 +27,26 @@ public class MiningTycoonTabCompleter implements TabCompleter {
         switch (command.getName().toLowerCase()) {
             case "fasttp":
                 if (args.length == 1) {
-                    completions.add("zone");
-                } else if (args.length == 2 && args[0].equalsIgnoreCase("zone")) {
-                    for (int i = 1; i <= 18; i++) {
+                    completions.addAll(Arrays.asList("zone", "set", "config", "reload"));
+                } else if (args.length == 2 && (args[0].equalsIgnoreCase("zone") || args[0].equalsIgnoreCase("set"))) {
+                    for (int i = 1; i <= 40; i++) {
                         completions.add(String.valueOf(i));
                     }
+                } else if (args.length == 2 && args[0].equalsIgnoreCase("config")) {
+                    for (int i = 1; i <= 40; i++) {
+                        completions.add(String.valueOf(i));
+                    }
+                } else if (args.length == 3 && args[0].equalsIgnoreCase("config")) {
+                    completions.addAll(Arrays.asList("COAL_ORE", "IRON_ORE", "RAW_IRON_BLOCK", "COPPER_ORE",
+                            "RAW_COPPER_BLOCK", "GOLD_ORE", "RAW_GOLD_BLOCK", "LAPIS_ORE", "DIAMOND_ORE",
+                            "EMERALD_ORE", "AMETHYST_BLOCK", "DEEPSLATE_COAL_ORE", "DEEPSLATE_IRON_ORE",
+                            "DEEPSLATE_COPPER_ORE", "DEEPSLATE_GOLD_ORE", "DEEPSLATE_LAPIS_ORE",
+                            "DEEPSLATE_DIAMOND_ORE", "DEEPSLATE_EMERALD_ORE", "NETHER_GOLD_ORE",
+                            "NETHER_QUARTZ_ORE", "GILDED_BLACKSTONE", "BLACKSTONE", "GLOWSTONE",
+                            "QUARTZ_BLOCK", "ANCIENT_DEBRIS", "CRYING_OBSIDIAN", "END_STONE",
+                            "END_STONE_BRICKS", "PURPUR_BLOCK", "CHORUS_PLANT", "OBSIDIAN",
+                            "COAL_BLOCK", "IRON_BLOCK", "LODESTONE", "COPPER_BLOCK", "GOLD_BLOCK",
+                            "LAPIS_BLOCK", "DIAMOND_BLOCK", "EMERALD_BLOCK", "NETHERITE_BLOCK"));
                 }
                 break;
 
@@ -119,8 +134,9 @@ public class MiningTycoonTabCompleter implements TabCompleter {
 
             case "miningtycoon":
                 if (args.length == 1) {
-                    completions.addAll(Arrays.asList("reload", "save", "help", "version", "enchant"));
-                } else if (args.length == 2 && args[0].equalsIgnoreCase("enchant")) {
+                    completions.addAll(Arrays.asList("reload", "save", "help", "version", "enchant", "top", "placeholders"));
+                } else if (args.length == 2 && args[0].equalsIgnoreCase("top")) {
+                    completions.addAll(Arrays.asList("level", "prestige", "afk", "rebirth", "money", "balance", "zentium", "zentium_balance"));
                     completions.addAll(Arrays.asList("add", "remove"));
                 } else if (args.length == 3 && args[0].equalsIgnoreCase("enchant")) {
                     completions.addAll(Arrays.asList("tempo", "veinminer", "godpick"));

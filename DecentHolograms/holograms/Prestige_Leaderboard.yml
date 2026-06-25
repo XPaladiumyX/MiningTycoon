@@ -1,0 +1,32 @@
+location: mining_tycoon:-11.500:125.500:24.500
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&d&lPrestige Leaderboard'
+    height: 0.3
+  - content: '%miningtycoon_prestige_top_1%'
+    height: 0.25
+  - content: '%miningtycoon_prestige_top_2%'
+    height: 0.25
+  - content: '%miningtycoon_prestige_top_3%'
+    height: 0.25
+  - content: '%miningtycoon_prestige_top_4%'
+    height: 0.25
+  - content: '%miningtycoon_prestige_top_5%'
+    height: 0.25
+  - content: '%miningtycoon_prestige_top_6%'
+    height: 0.25
+  - content: '%miningtycoon_prestige_top_7%'
+    height: 0.25
+  - content: '%miningtycoon_prestige_top_8%'
+    height: 0.25
+  - content: '%miningtycoon_prestige_top_9%'
+    height: 0.25
+  - content: '%miningtycoon_prestige_top_10%'
+    height: 0.25
+  actions: {}

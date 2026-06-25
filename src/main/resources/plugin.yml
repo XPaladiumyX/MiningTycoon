@@ -22,8 +22,8 @@ commands:
     usage: /afk
 
   fasttp:
-    description: Fast teleport to zones
-    usage: /fasttp zone <1-18>
+    description: Fast teleport to zones - GUI or direct
+    usage: /fasttp [zone <1-40>] [set <zone>]
 
   admin:
     description: Open admin GUI

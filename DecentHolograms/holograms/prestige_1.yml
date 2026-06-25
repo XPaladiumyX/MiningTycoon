@@ -1,0 +1,20 @@
+location: mining_tycoon:31.542:131.800:19.489
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&d&l✧✧ &uPRESTIGE PORTAL &d&l✧✧'
+    height: 0.3
+  - content: '&c✦ Requires: &bLevel 140'
+    height: 0.3
+  - content: '&6★ Rewards: &d+1 Prestige✾ &7| &b+1 Zentium✧'
+    height: 0.3
+  - content: '&a+6% EXP Multiplier &2Permanent'
+    height: 0.3
+  - content: '&e⬇ &lWalk into the portal to Prestige! ⬇'
+    height: 0.3
+  actions: {}

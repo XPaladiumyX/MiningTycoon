@@ -1,0 +1,16 @@
+location: mining_tycoon:75.000:88.000:75.000
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&f&lENDSTONE MINE'
+    height: 0.3
+  - content: '&6+1,930⛁ &8| &3+2,450✦'
+    height: 0.3
+  - content: '&cLevel 970+ Required'
+    height: 0.3
+  actions: {}

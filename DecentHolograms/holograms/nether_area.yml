@@ -1,0 +1,18 @@
+location: mining_tycoon:136.000:136.000:20.000
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&4&l✦✦ NETHER AREA ✦✦'
+    height: 0.3
+  - content: '&cRequires: &bLevel 450+ &7| &d3 Prestige✾'
+    height: 0.3
+  - content: '&7Enter the &4Nether Mines'
+    height: 0.3
+  - content: '&e⬇ &lStep forward to enter ⬇'
+    height: 0.3
+  actions: {}

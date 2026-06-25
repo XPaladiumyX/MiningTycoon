@@ -1,0 +1,16 @@
+location: mining_tycoon:95.485:136.000:-27.001
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&f&lDEEPSLATE GOLD MINE'
+    height: 0.3
+  - content: '&6+83⛁ &8| &3+88✦'
+    height: 0.3
+  - content: '&cLevel 338+ Required'
+    height: 0.3
+  actions: {}

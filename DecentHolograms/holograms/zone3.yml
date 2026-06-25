@@ -1,0 +1,16 @@
+location: mining_tycoon:-41.500:126.000:-4.500
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&f&lRAW IRON MINE'
+    height: 0.3
+  - content: '&6+30⛁ &8| &3+18✦'
+    height: 0.3
+  - content: '&cLevel 30+ Required'
+    height: 0.3
+  actions: {}

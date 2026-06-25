@@ -1,0 +1,25 @@
+location: mining_tycoon:22.513:148.000:-13.496
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&e&lCommunity Generator'
+    height: 0.3
+  - content: '&dMine here for personal & global rewards!'
+    height: 0.3
+  - content: '&7Possible Drops:'
+    height: 0.3
+  - content: '&6• &aMoney &7(37%)'
+  - content: '&6• &bEXP &7(22%)'
+  - content: '&6• &cZentium ✧ &7(12%)'
+  - content: '&6• &dSpecial Reward &7(7.5%)'
+  - content: '&6• &eGlobal EXP Boost &7(6.5%)'
+  - content: '&6• &6Global Coins Boost &7(6%)'
+  - content: '&6• &5Global Both Boost &7(3%)'
+  - content: '&8&m----------------------'
+  - content: '&d&lKeep mining!'
+  actions: {}

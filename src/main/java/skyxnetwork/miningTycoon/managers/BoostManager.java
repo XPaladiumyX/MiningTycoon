@@ -161,8 +161,12 @@ public class BoostManager {
 
     public void startBoost(String type, Player triggeredBy) {
         if (boostActive) {
-            triggeredBy.sendMessage("§c⚠ A Global Boost is already active! You received a compensation item instead.");
-            triggeredBy.getInventory().addItem(new org.bukkit.inventory.ItemStack(org.bukkit.Material.DIRT));
+            BoostItemType fallbackType = BoostItemType.fromId(type);
+            if (fallbackType != null) {
+                giveFallbackItem(triggeredBy, fallbackType);
+            } else {
+                triggeredBy.sendMessage("§c⚠ A Global Boost is already active! Wait for it to end.");
+            }
             return;
         }
 

@@ -119,6 +119,7 @@ public class PrestigeManager {
             case "zentium":
                 material = Material.DIAMOND;
                 command = "zentium give " + player.getName() + " " + amount;
+                plugin.getPlayerDataManager().getPlayerData(player).addTotalZentiumEarned(amount);
                 break;
             case "rebirth-points":
                 plugin.getPlayerDataManager().getPlayerData(player).addRebirthPoints(amount);

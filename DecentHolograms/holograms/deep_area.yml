@@ -1,0 +1,18 @@
+location: mining_tycoon:38.523:131.500:18.499
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&8&l✦✦ DEEP AREA ✦✦'
+    height: 0.3
+  - content: '&cRequires: &d1 Prestige✾'
+    height: 0.3
+  - content: '&7Enter the &8Deep Mines'
+    height: 0.3
+  - content: '&e⬇ &lStep forward to enter ⬇'
+    height: 0.3
+  actions: {}

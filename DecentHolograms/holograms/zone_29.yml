@@ -1,0 +1,16 @@
+location: mining_tycoon:82.000:89.000:75.000
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&f&lPURPUR BLOCK MINE'
+    height: 0.3
+  - content: '&6+2,660⛁ &8| &3+3,350✦'
+    height: 0.3
+  - content: '&cLevel 1110+ Required'
+    height: 0.3
+  actions: {}

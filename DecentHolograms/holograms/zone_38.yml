@@ -1,0 +1,16 @@
+location: mining_tycoon:118.000:83.000:95.000
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&f&lDIAMOND BLOCK MINE'
+    height: 0.3
+  - content: '&6+10,500⛁ &8| &3+12,900✦'
+    height: 0.3
+  - content: '&cLevel 1890+ Required'
+    height: 0.3
+  actions: {}

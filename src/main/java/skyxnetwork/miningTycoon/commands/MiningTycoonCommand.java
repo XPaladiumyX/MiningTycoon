@@ -25,14 +25,32 @@ public class MiningTycoonCommand implements CommandExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!sender.hasPermission("miningtycoon.admin")) {
-            sender.sendMessage("§cYou don't have permission to use this command!");
-            return true;
-        }
 
         if (args.length == 0) {
             sendHelp(sender);
             return true;
+        }
+
+        switch (args[0].toLowerCase()) {
+            case "top":
+                return handleTop(sender, args);
+
+            case "placeholders":
+                return handlePlaceholders(sender);
+
+            case "reload":
+            case "save":
+            case "version":
+            case "enchant":
+            case "help":
+                if (!sender.hasPermission("miningtycoon.admin")) {
+                    sender.sendMessage("§cYou don't have permission to use this command!");
+                    return true;
+                }
+                break;
+            default:
+                sendHelp(sender);
+                return true;
         }
 
         switch (args[0].toLowerCase()) {
@@ -101,6 +119,113 @@ public class MiningTycoonCommand implements CommandExecutor {
         return true;
     }
 
+    private boolean handleTop(CommandSender sender, String[] args) {
+        if (args.length < 2) {
+            sender.sendMessage("§cUsage: /miningtycoon top <level|prestige|afk|rebirth>");
+            return true;
+        }
+        String type = args[1].toLowerCase();
+        String title;
+        List<String> lines = new ArrayList<>();
+
+        switch (type) {
+            case "level":
+                title = "§6§lTop 10 Levels";
+                for (int i = 1; i <= 10; i++) {
+                    String ph = "%miningtycoon_level_top_" + i + "%";
+                    String result = me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(null, ph);
+                    lines.add(result);
+                }
+                break;
+            case "prestige":
+                title = "§d§lTop 10 Prestige";
+                for (int i = 1; i <= 10; i++) {
+                    String ph = "%miningtycoon_prestige_top_" + i + "%";
+                    String result = me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(null, ph);
+                    lines.add(result);
+                }
+                break;
+            case "afk":
+                title = "§e§lTop 10 AFK Time";
+                for (int i = 1; i <= 10; i++) {
+                    String ph = "%miningtycoon_afk_top_" + i + "%";
+                    String result = me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(null, ph);
+                    lines.add(result);
+                }
+                break;
+            case "money":
+                title = "§6§lTop 10 Mining Wealth (Earned)";
+                for (int i = 1; i <= 10; i++) {
+                    lines.add(me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(null, "%miningtycoon_money_top_" + i + "%"));
+                }
+                break;
+            case "balance":
+                title = "§6§lTop 10 Balance (Current)";
+                for (int i = 1; i <= 10; i++) {
+                    lines.add(me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(null, "%miningtycoon_balance_top_" + i + "%"));
+                }
+                break;
+            case "zentium":
+                title = "§b§lTop 10 Zentium (Earned)";
+                for (int i = 1; i <= 10; i++) {
+                    lines.add(me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(null, "%miningtycoon_zentium_top_" + i + "%"));
+                }
+                break;
+            case "zentium_balance":
+                title = "§b§lTop 10 Zentium Balance (Current)";
+                for (int i = 1; i <= 10; i++) {
+                    lines.add(me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(null, "%miningtycoon_zentium_balance_top_" + i + "%"));
+                }
+                break;
+            default:
+                sender.sendMessage("§cInvalid type! Use: level, prestige, afk, rebirth, money, balance, zentium, zentium_balance");
+                return true;
+        }
+
+        sender.sendMessage("§8§m━━━━━━━━━━━━━━━━━━━━━━━━");
+        sender.sendMessage(title);
+        for (String line : lines) {
+            sender.sendMessage(line);
+        }
+        sender.sendMessage("§8§m━━━━━━━━━━━━━━━━━━━━━━━━");
+        return true;
+    }
+
+    private boolean handlePlaceholders(CommandSender sender) {
+        sender.sendMessage("§8§m━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+        sender.sendMessage("§6§lMiningTycoon Placeholders");
+        sender.sendMessage("");
+        String[] placeholders = {
+            "%miningtycoon_level_current%",
+            "%miningtycoon_level_display%",
+            "%miningtycoon_exp_current%",
+            "%miningtycoon_exp_needed%",
+            "%miningtycoon_exp_display%",
+            "%miningtycoon_exp_progress%",
+            "%miningtycoon_exp_percent%",
+            "%miningtycoon_prestige_current%",
+            "%miningtycoon_prestige_display%",
+            "%miningtycoon_rebirth_points%",
+            "%miningtycoon_exp_multiplier%",
+            "%miningtycoon_level_rank%",
+            "%miningtycoon_prestige_rank%",
+            "%miningtycoon_afk_time%",
+            "%miningtycoon_afk_time_detailed%",
+            "%miningtycoon_afk_time_seconds%",
+            "%miningtycoon_afk_rank%",
+            "%miningtycoon_afk_status%",
+            "%miningtycoon_afk_top_1% → _10%",
+            "%miningtycoon_level_top_1% → _10%",
+            "%miningtycoon_prestige_top_1% → _10%",
+            "%miningtycoon_rebirth_top_1% → _10%"
+        };
+        for (String ph : placeholders) {
+            sender.sendMessage("§e" + ph);
+        }
+        sender.sendMessage("§8§m━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+        return true;
+    }
+
     private void sendHelp(CommandSender sender) {
         sender.sendMessage("§8§m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
         sender.sendMessage("§6§lMiningTycoon §7- Admin Commands");
@@ -109,6 +234,8 @@ public class MiningTycoonCommand implements CommandExecutor {
         sender.sendMessage("§e/miningtycoon save §7- Save all data");
         sender.sendMessage("§e/miningtycoon version §7- Show version info");
         sender.sendMessage("§e/miningtycoon enchant §7<add|remove> <enchant> <level> <player>");
+        sender.sendMessage("§e/miningtycoon top §7<level|prestige|afk|rebirth> §7- View top 10");
+        sender.sendMessage("§e/miningtycoon placeholders §7- List all placeholders");
         sender.sendMessage("§e/miningtycoon help §7- Show this help");
         sender.sendMessage("§8§m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
     }

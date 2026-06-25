@@ -50,6 +50,24 @@ public class CommunityGeneratorListener implements Listener {
             return;
         }
 
+        // Vérifier qu'on est dans la région dédiée au community generator
+        String requiredRegion = zone.getRequiredRegion();
+        if (requiredRegion != null && !requiredRegion.isEmpty()) {
+            if (plugin.getWorldGuardManager().isWorldGuardEnabled()) {
+                List<String> regions = plugin.getWorldGuardManager().getRegionsAtLocation(block.getLocation());
+                boolean inCorrectRegion = false;
+                for (String region : regions) {
+                    if (region.equalsIgnoreCase(requiredRegion)) {
+                        inCorrectRegion = true;
+                        break;
+                    }
+                }
+                if (!inCorrectRegion) {
+                    return;
+                }
+            }
+        }
+
         Player player = event.getPlayer();
 
         PlayerData playerData = plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
@@ -161,6 +179,8 @@ public class CommunityGeneratorListener implements Listener {
     private void giveZentium(Player player, int amount) {
         String command = "zentium give " + player.getName() + " " + amount;
         Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
+        PlayerData pd = plugin.getPlayerDataManager().getPlayerData(player);
+        if (pd != null) pd.addTotalZentiumEarned(amount);
     }
 
     private void executeCommands(Player player, List<String> commands) {

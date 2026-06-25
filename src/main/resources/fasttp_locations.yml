@@ -1,0 +1,360 @@
+'1':
+  x: -40.6
+  y: 121.0
+  z: 16.6
+  yaw: 90.4
+  pitch: 1.9
+  block: COAL_ORE
+  money: 2
+  exp: 4
+'2':
+  x: -44.5
+  y: 122.0
+  z: 6.5
+  yaw: 179.9
+  pitch: 0.6
+  block: IRON_ORE
+  money: 10
+  exp: 15
+'3':
+  x: -41.5
+  y: 123.0
+  z: -7.5
+  yaw: 179.5
+  pitch: 2.8
+  block: RAW_IRON_BLOCK
+  money: 30
+  exp: 18
+'4':
+  x: -34.5
+  y: 125.0
+  z: -22.5
+  yaw: -90.7
+  pitch: 3.1
+  block: COPPER_ORE
+  money: 20
+  exp: 23
+'5':
+  x: -17.5
+  y: 125.0
+  z: -27.4
+  yaw: -90.9
+  pitch: 4.9
+  block: RAW_COPPER_BLOCK
+  money: 25
+  exp: 30
+'6':
+  x: -0.5
+  y: 126.0
+  z: -31.5
+  yaw: -89.5
+  pitch: 0.8
+  block: GOLD_ORE
+  money: 30
+  exp: 37
+'7':
+  x: 16.5
+  y: 126.0
+  z: -30.5
+  yaw: -88.7
+  pitch: 3.2
+  block: RAW_GOLD_BLOCK
+  money: 33
+  exp: 39
+'8':
+  x: 27.7
+  y: 127.0
+  z: -11.5
+  yaw: -89.9
+  pitch: 6.2
+  block: LAPIS_ORE
+  money: 38
+  exp: 43
+'9':
+  x: 31.5
+  y: 128.0
+  z: 1.5
+  yaw: 0.0
+  pitch: 1.7
+  block: DIAMOND_ORE
+  money: 44
+  exp: 48
+'10':
+  x: 51.5
+  y: 128.0
+  z: 12.5
+  yaw: -179.1
+  pitch: 2.9
+  block: EMERALD_ORE
+  money: 50
+  exp: 55
+'11':
+  x: 48.5
+  y: 129.0
+  z: -3.5
+  yaw: -178.6
+  pitch: 0.1
+  block: AMETHYST_BLOCK
+  money: 60
+  exp: 62
+'12':
+  x: 49.5
+  y: 131.0
+  z: -19.5
+  yaw: -180.0
+  pitch: -0.6
+  block: DEEPSLATE_COAL_ORE
+  money: 67
+  exp: 68
+'13':
+  x: 63.5
+  y: 133.0
+  z: -29.5
+  yaw: -88.9
+  pitch: 0.2
+  block: DEEPSLATE_IRON_ORE
+  money: 75
+  exp: 78
+'14':
+  x: 79.5
+  y: 133.0
+  z: -30.5
+  yaw: -89.7
+  pitch: 0.9
+  block: DEEPSLATE_COPPER_ORE
+  money: 80
+  exp: 80
+'15':
+  x: 97.5
+  y: 133.0
+  z: -26.4
+  yaw: -90.3
+  pitch: 3.1
+  block: DEEPSLATE_GOLD_ORE
+  money: 83
+  exp: 88
+'16':
+  x: 103.6
+  y: 133.0
+  z: -16.0
+  yaw: 0.2
+  pitch: -0.6
+  block: DEEPSLATE_LAPIS_ORE
+  money: 99
+  exp: 110
+'17':
+  x: 102.5
+  y: 133.0
+  z: 1.4
+  yaw: -0.1
+  pitch: 1.9
+  block: DEEPSLATE_DIAMOND_ORE
+  money: 105
+  exp: 115
+'18':
+  x: 88.50491060987804
+  y: 133.0
+  z: 11.459740711255153
+  yaw: 0.64958596
+  pitch: 4.17728
+  block: DEEPSLATE_EMERALD_ORE
+  money: 430
+  exp: 560
+'19':
+  x: 138.41344383018742
+  y: 134.0
+  z: 33.613255637963725
+  yaw: 150.15298
+  pitch: 5.051745
+  block: NETHER_GOLD_ORE
+  money: 525
+  exp: 680
+'20':
+  x: 134.53174483680195
+  y: 134.0
+  z: 5.1782869445970094
+  yaw: 144.28157
+  pitch: 4.926822
+  block: NETHER_QUARTZ_ORE
+  money: 635
+  exp: 820
+'21':
+  x: 66.0
+  y: 92.0
+  z: 55.0
+  yaw: 0.0
+  pitch: 0.0
+  block: GILDED_BLACKSTONE
+  money: 760
+  exp: 980
+'22':
+  x: 70.0
+  y: 92.0
+  z: 55.0
+  yaw: 0.0
+  pitch: 0.0
+  block: BLACKSTONE
+  money: 900
+  exp: 1160
+'23':
+  x: 74.0
+  y: 93.0
+  z: 55.0
+  yaw: 0.0
+  pitch: 0.0
+  block: GLOWSTONE
+  money: 1060
+  exp: 1360
+'24':
+  x: 78.0
+  y: 93.0
+  z: 55.0
+  yaw: 0.0
+  pitch: 0.0
+  block: QUARTZ_BLOCK
+  money: 1235
+  exp: 1580
+'25':
+  x: 82.0
+  y: 94.0
+  z: 55.0
+  yaw: 0.0
+  pitch: 0.0
+  block: ANCIENT_DEBRIS
+  money: 1430
+  exp: 1820
+'26':
+  x: 86.0
+  y: 94.0
+  z: 55.0
+  yaw: 0.0
+  pitch: 0.0
+  block: CRYING_OBSIDIAN
+  money: 1640
+  exp: 2080
+'27':
+  x: 75.0
+  y: 85.0
+  z: 75.0
+  yaw: 0.0
+  pitch: 0.0
+  block: END_STONE
+  money: 1930
+  exp: 2450
+'28':
+  x: 78.0
+  y: 86.0
+  z: 75.0
+  yaw: 0.0
+  pitch: 0.0
+  block: END_STONE_BRICKS
+  money: 2270
+  exp: 2870
+'29':
+  x: 82.0
+  y: 86.0
+  z: 75.0
+  yaw: 0.0
+  pitch: 0.0
+  block: PURPUR_BLOCK
+  money: 2660
+  exp: 3350
+'30':
+  x: 86.0
+  y: 87.0
+  z: 75.0
+  yaw: 0.0
+  pitch: 0.0
+  block: CHORUS_PLANT
+  money: 3100
+  exp: 3890
+'31':
+  x: 90.0
+  y: 87.0
+  z: 75.0
+  yaw: 0.0
+  pitch: 0.0
+  block: OBSIDIAN
+  money: 3600
+  exp: 4500
+'32':
+  x: 95.0
+  y: 80.0
+  z: 95.0
+  yaw: 0.0
+  pitch: 0.0
+  block: COAL_BLOCK
+  money: 4350
+  exp: 5400
+'33':
+  x: 98.0
+  y: 80.0
+  z: 95.0
+  yaw: 0.0
+  pitch: 0.0
+  block: IRON_BLOCK
+  money: 5150
+  exp: 6400
+'34':
+  x: 102.0
+  y: 80.0
+  z: 95.0
+  yaw: 0.0
+  pitch: 0.0
+  block: LODESTONE
+  money: 6050
+  exp: 7500
+'35':
+  x: 106.0
+  y: 80.0
+  z: 95.0
+  yaw: 0.0
+  pitch: 0.0
+  block: COPPER_BLOCK
+  money: 7050
+  exp: 8700
+'36':
+  x: 110.0
+  y: 80.0
+  z: 95.0
+  yaw: 0.0
+  pitch: 0.0
+  block: GOLD_BLOCK
+  money: 8100
+  exp: 10000
+'37':
+  x: 114.0
+  y: 80.0
+  z: 95.0
+  yaw: 0.0
+  pitch: 0.0
+  block: LAPIS_BLOCK
+  money: 9250
+  exp: 11400
+'38':
+  x: 118.0
+  y: 80.0
+  z: 95.0
+  yaw: 0.0
+  pitch: 0.0
+  block: DIAMOND_BLOCK
+  money: 10500
+  exp: 12900
+'39':
+  x: 122.0
+  y: 80.0
+  z: 95.0
+  yaw: 0.0
+  pitch: 0.0
+  block: EMERALD_BLOCK
+  money: 11850
+  exp: 14500
+'40':
+  x: 126.0
+  y: 80.0
+  z: 95.0
+  yaw: 0.0
+  pitch: 0.0
+  block: NETHERITE_BLOCK
+  money: 13300
+  exp: 16200

@@ -19,6 +19,10 @@ public class PlayerData {
     private Location lastSafeLocation;
     private boolean inAFKZone;
     private long afkTime;
+    private double totalMoneyEarned;
+    private double lastKnownBalance;
+    private double totalZentiumEarned;
+    private double lastKnownZentium;
 
     public PlayerData(UUID uuid) {
         this.uuid = uuid;
@@ -142,6 +146,46 @@ public class PlayerData {
 
     public void addAfkTime(long time) {
         this.afkTime += time;
+    }
+
+    public double getTotalMoneyEarned() {
+        return totalMoneyEarned;
+    }
+
+    public void setTotalMoneyEarned(double amount) {
+        this.totalMoneyEarned = amount;
+    }
+
+    public void addTotalMoneyEarned(double amount) {
+        this.totalMoneyEarned += amount;
+    }
+
+    public double getLastKnownBalance() {
+        return lastKnownBalance;
+    }
+
+    public void setLastKnownBalance(double balance) {
+        this.lastKnownBalance = balance;
+    }
+
+    public double getTotalZentiumEarned() {
+        return totalZentiumEarned;
+    }
+
+    public void setTotalZentiumEarned(double amount) {
+        this.totalZentiumEarned = amount;
+    }
+
+    public void addTotalZentiumEarned(double amount) {
+        this.totalZentiumEarned += amount;
+    }
+
+    public double getLastKnownZentium() {
+        return lastKnownZentium;
+    }
+
+    public void setLastKnownZentium(double balance) {
+        this.lastKnownZentium = balance;
     }
 
     // EXP Multiplier from rebirths

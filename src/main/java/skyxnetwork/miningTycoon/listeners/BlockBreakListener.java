@@ -51,6 +51,24 @@ public class BlockBreakListener implements Listener {
             return;
         }
 
+        // Si c'est un bloc community generator : ne traiter que si on est dans une zone_X (mine normale)
+        if (plugin.getCommunityGeneratorConfig().isEnabled() && plugin.getCommunityGeneratorConfig().getZoneByMaterial(blockType) != null) {
+            if (plugin.getWorldGuardManager().isWorldGuardEnabled()) {
+                java.util.List<String> regions = plugin.getWorldGuardManager().getRegionsAtLocation(event.getBlock().getLocation());
+                boolean inMineZone = false;
+                for (String region : regions) {
+                    if (region.matches("zone_\\d+")) { inMineZone = true; break; }
+                }
+                if (!inMineZone) {
+                    if (regions.isEmpty()) {
+                        event.setCancelled(true);
+                        player.sendMessage("§cYou cannot mine this block here.");
+                    }
+                    return;
+                }
+            }
+        }
+
         int requiredZone = reward.getZone();
         boolean isDefaultBlock = plugin.getMineManager().isDefaultBlock(blockType);
 

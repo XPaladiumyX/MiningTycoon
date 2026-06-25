@@ -1,0 +1,16 @@
+location: mining_tycoon:61.474:136.000:-29.994
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&f&lDEEPSLATE IRON MINE'
+    height: 0.3
+  - content: '&6+75⛁ &8| &3+78✦'
+    height: 0.3
+  - content: '&cLevel 263+ Required'
+    height: 0.3
+  actions: {}

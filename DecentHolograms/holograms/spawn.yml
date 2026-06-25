@@ -1,0 +1,14 @@
+location: mining_tycoon:-4.502:124.000:16.529
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&d&lJump into the &5End Portal'
+    height: 0.3
+  - content: '&dto start your adventure!'
+    height: 0.3
+  actions: {}

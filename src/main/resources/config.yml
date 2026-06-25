@@ -21,7 +21,7 @@ settings:
 
 economy:
   use-commands: true
-  command: "coins give %player% %amount%"
+  command: "give give %player% %amount%"
   currency-symbol: "⛁"
 
 afk:
@@ -69,44 +69,44 @@ zones:
     8: 110   # Lapis Ore
     9: 130   # Diamond Ore
 
-    # ── ZONE 2  (Emerald → Deepslate Diamond) ───────────────────────────────
+    # ── ZONE 2  (Emerald → Deepslate Emerald) ───────────────────────────────
     10: 150   # Emerald
-    11: 170   # Amethyst Block
-    12: 199   # Deepslate Coal Ore
-    13: 250   # Deepslate Iron Ore
-    14: 280   # Deepslate Copper Ore
-    15: 300   # Deepslate Gold Ore
-    16: 350   # Deepslate Lapis Ore
-    17: 380   # Deepslate Diamond Ore
+    11: 188   # Amethyst Block
+    12: 225   # Deepslate Coal Ore
+    13: 263   # Deepslate Iron Ore
+    14: 300   # Deepslate Copper Ore
+    15: 338   # Deepslate Gold Ore
+    16: 375   # Deepslate Lapis Ore
+    17: 413   # Deepslate Diamond Ore
+    18: 450   # Deepslate Emerald Ore
 
     # ── ZONE 3  (Nether) ────────────────────────────────────────────────────
-    18: 625   # Deepslate Emerald Ore
-    19: 668   # Nether Gold Ore
-    20: 715   # Quartz Ore
-    21: 766   # Gilded Blackstone
-    22: 821   # Blackstone
-    23: 880   # Glowstone
-    24: 943   # Quartz Block
-    25: 1010  # Ancient Debris
-    26: 1080  # Crying Obsidian
+    19: 510   # Nether Gold Ore
+    20: 560   # Quartz Ore
+    21: 610   # Gilded Blackstone
+    22: 660   # Blackstone
+    23: 720   # Glowstone
+    24: 780   # Quartz Block
+    25: 840   # Ancient Debris
+    26: 900   # Crying Obsidian
 
     # ── ZONE 4  (End) ───────────────────────────────────────────────────────
-    27: 1125  # Endstone
-    28: 1185  # End Stone Bricks
-    29: 1250  # Purpur Block
-    30: 1320  # Chorus Plants
-    31: 1395  # Obsidian (End)
+    27: 970   # Endstone
+    28: 1040  # End Stone Bricks
+    29: 1110  # Purpur Block
+    30: 1180  # Chorus Plants
+    31: 1260  # Obsidian (End)
 
     # ── ZONE 5  (Mineral Blocks — FINAL) ────────────────────────────────────
-    32: 1480  # Coal Block
-    33: 1558  # Iron Block
-    34: 1641  # Lodestone
-    35: 1729  # Copper Block
-    36: 1822  # Gold Block
-    37: 1920  # Lapis Block
-    38: 2023  # Diamond Block
-    39: 2040  # Emerald Block
-    40: 2058  # Netherite Block
+    32: 1350  # Coal Block
+    33: 1430  # Iron Block
+    34: 1520  # Lodestone
+    35: 1610  # Copper Block
+    36: 1700  # Gold Block
+    37: 1790  # Lapis Block
+    38: 1890  # Diamond Block
+    39: 1990  # Emerald Block
+    40: 2100  # Netherite Block
 
 # ═══════════════════════════════════════════════════════════════════════════════
 #  BLOCK REWARDS — EXP et coins par bloc miné
@@ -124,6 +124,10 @@ mines:
       block: DEEPSLATE
       exp: 15
       money: 15
+    netherrack:
+      block: NETHERRACK
+      exp: 35
+      money: 35
 
   zone1:
     coal_ore:
@@ -213,13 +217,12 @@ mines:
       zone: 17
       exp: 115
       money: 105
-
-  zone3:
     deepslate_emerald_ore:
       block: DEEPSLATE_EMERALD_ORE
       zone: 18
       exp: 560
       money: 430
+  zone3:
     nether_gold_ore:
       block: NETHER_GOLD_ORE
       zone: 19
@@ -362,31 +365,31 @@ prestige:
       level-requirement: 140
       type: "rebirth_1"
 
-    # ── Rebirth 2 — Fin Zone 2 — Level 600 ──────────────────────────────────
+    # ── Rebirth 2 — Fin Zone 2 — Level 450 ──────────────────────────────────
     rebirth_portal_2:
       world: "mining_tycoon"
       region:
         min: { x: 110, y: 133, z: 20 }
         max: { x: 106, y: 137, z: 21 }
-      level-requirement: 390
+      level-requirement: 450
       type: "rebirth_2"
 
-    # ── Rebirth 3 — Fin Zone 3 — Level 1100 ─────────────────────────────────
+    # ── Rebirth 3 — Fin Zone 3 — Level 900 ─────────────────────────────────
     rebirth_portal_3:
       world: "mining_tycoon"
       region:
         min: { x: 60, y: 90, z: 60 }
         max: { x: 63, y: 93, z: 60 }
-      level-requirement: 1100
+      level-requirement: 900
       type: "rebirth_3"
 
-    # ── Rebirth 4 — Fin Zone 4 — Level 1450 ─────────────────────────────────
+    # ── Rebirth 4 — Fin Zone 4 — Level 1260 ─────────────────────────────────
     rebirth_portal_4:
       world: "mining_tycoon"
       region:
         min: { x: 80, y: 85, z: 80 }
         max: { x: 83, y: 88, z: 80 }
-      level-requirement: 1450
+      level-requirement: 1260
       type: "rebirth_4"
 
     # ── Rebirth 5 — Fin Zone 5 — Level 2100 — FINAL ──────────────────────────
@@ -409,7 +412,7 @@ prestige:
       rebirth-points: 1
 
   rebirth_2:
-    level-requirement: 390
+    level-requirement: 450
     reset-level: true
     exp-multiplier-bonus: 0.08      # +8% EXP permanent  (cumulé : +14%)
     rewards:
@@ -418,7 +421,7 @@ prestige:
       rebirth-points: 2
 
   rebirth_3:
-    level-requirement: 1100
+    level-requirement: 900
     reset-level: true
     exp-multiplier-bonus: 0.10      # +10% EXP permanent (cumulé : +24%)
     rewards:
@@ -427,7 +430,7 @@ prestige:
       rebirth-points: 3
 
   rebirth_4:
-    level-requirement: 1450
+    level-requirement: 1260
     reset-level: true
     exp-multiplier-bonus: 0.12      # +12% EXP permanent (cumulé : +36%)
     rewards:
@@ -461,6 +464,7 @@ community-generator:
 
     zone1:
       block: REDSTONE_ORE
+      region: "zone1_mid"
       rewards:
         - type: money
           chance: 48.0
@@ -498,6 +502,7 @@ community-generator:
 
     zone2:
       block: CALCITE
+      region: "zone2_mid"
       rewards:
         - type: money
           chance: 44.0
@@ -536,6 +541,7 @@ community-generator:
 
     zone3:
       block: NETHER_QUARTZ_ORE
+      region: "zone3_mid"
       rewards:
         - type: money
           chance: 40.0
@@ -574,6 +580,7 @@ community-generator:
 
     zone4:
       block: END_STONE
+      region: "zone4_mid"
       rewards:
         - type: money
           chance: 37.0
@@ -612,6 +619,7 @@ community-generator:
 
     zone5:
       block: NETHERITE_BLOCK
+      region: "zone5_mid"
       rewards:
         - type: money
           chance: 32.0
@@ -696,23 +704,23 @@ area_gates:
   # ── Area Gate 3 — Nether Zone Entrance ─────────────────────────────────────
   area_gate_3:
     region: "area_gate_3"
-    required_prestige: 0
-    required_level: 0
+    required_prestige: 3
+    required_level: 450
     required_zentium: 0
     push-back-location: "spawn"
 
   # ── Area Gate 4 — End Zone Entrance ────────────────────────────────────────
   area_gate_4:
     region: "area_gate_4"
-    required_prestige: 0
-    required_level: 0
+    required_prestige: 6
+    required_level: 970
     required_zentium: 0
     push-back-location: "spawn"
 
   # ── Area Gate 5 — Royal Zone Entrance ──────────────────────────────────────
   area_gate_5:
     region: "area_gate_5"
-    required_prestige: 0
-    required_level: 0
+    required_prestige: 10
+    required_level: 1260
     required_zentium: 0
     push-back-location: "spawn"

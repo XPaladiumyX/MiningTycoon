@@ -1,0 +1,16 @@
+location: mining_tycoon:102.993:136.000:-0.474
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&f&lDEEPSLATE DIAMOND MINE'
+    height: 0.3
+  - content: '&6+105⛁ &8| &3+115✦'
+    height: 0.3
+  - content: '&cLevel 413+ Required'
+    height: 0.3
+  actions: {}

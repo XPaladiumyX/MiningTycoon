@@ -1,0 +1,16 @@
+location: mining_tycoon:106.000:83.000:95.000
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&f&lCOPPER BLOCK MINE'
+    height: 0.3
+  - content: '&6+7,050⛁ &8| &3+8,700✦'
+    height: 0.3
+  - content: '&cLevel 1610+ Required'
+    height: 0.3
+  actions: {}
