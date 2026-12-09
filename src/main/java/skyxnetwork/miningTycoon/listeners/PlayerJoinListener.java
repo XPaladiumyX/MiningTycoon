@@ -35,6 +35,7 @@ public class PlayerJoinListener implements Listener {
         // Upgrade pre-2.1.0 custom items with a persistent identity.
         plugin.getItemManager().stampInventory(player);
         plugin.getCollectionLogManager().scanInventory(player);
+        plugin.getPetLevelManager().migrateLegacyLevels(player);
         plugin.getPetLevelManager().refreshInventoryLore(player);
         plugin.getDailyContractManager().ensureDaily(player);
 

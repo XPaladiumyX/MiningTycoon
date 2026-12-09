@@ -1,7 +1,6 @@
 package skyxnetwork.miningTycoon.gui;
 
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -11,7 +10,6 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import skyxnetwork.miningTycoon.MiningTycoon;
-import skyxnetwork.miningTycoon.data.PlayerData;
 import skyxnetwork.miningTycoon.utils.ItemBuilder;
 import skyxnetwork.miningTycoon.utils.NumberFormatter;
 
@@ -19,7 +17,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Java pet level browser. Bedrock players get the native form version.
+ * Java pet level browser. Lists each owned pet item, so two copies of the same
+ * pet can have different levels after trading. Bedrock players get the native
+ * form version.
  */
 public class PetLevelGUI implements Listener {
 
@@ -39,20 +39,33 @@ public class PetLevelGUI implements Listener {
     }
 
     public void open(Player player, int requestedPage) {
-        List<String> petIds = new ArrayList<>(plugin.getItemManager().getAllPetIds());
-        int pages = Math.max(1, (int) Math.ceil(petIds.size() / (double) PAGE_SIZE));
+        List<ItemStack> pets = plugin.getPetLevelManager().getOwnedPetItems(player);
+        int pages = Math.max(1, (int) Math.ceil(pets.size() / (double) PAGE_SIZE));
         int page = Math.max(0, Math.min(pages - 1, requestedPage));
         Inventory inventory = Bukkit.createInventory(null, 54,
                 PREFIX + (page + 1) + "/" + pages + ")");
         fill(inventory);
 
-        PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
-        inventory.setItem(4, headerItem(player, data));
-
-        int start = page * PAGE_SIZE;
-        int end = Math.min(petIds.size(), start + PAGE_SIZE);
-        for (int index = start; index < end; index++) {
-            inventory.setItem(SLOTS[index - start], petItem(player, data, petIds.get(index)));
+        inventory.setItem(4, headerItem(player));
+        if (pets.isEmpty()) {
+            inventory.setItem(22, new ItemBuilder(Material.BONE)
+                    .setName("§7No pets found")
+                    .setLore("§7Equip or buy a pet to start",
+                            "§7earning pet EXP.")
+                    .build());
+        } else {
+            ItemStack helmet = player.getInventory().getHelmet();
+            boolean equippedMarked = false;
+            int start = page * PAGE_SIZE;
+            int end = Math.min(pets.size(), start + PAGE_SIZE);
+            for (int index = start; index < end; index++) {
+                ItemStack pet = pets.get(index);
+                boolean equipped = !equippedMarked && helmet != null && pet.isSimilar(helmet);
+                if (equipped) {
+                    equippedMarked = true;
+                }
+                inventory.setItem(SLOTS[index - start], petItem(pet, equipped));
+            }
         }
 
         if (page > 0) {
@@ -72,30 +85,31 @@ public class PetLevelGUI implements Listener {
         player.openInventory(inventory);
     }
 
-    private ItemStack headerItem(Player player, PlayerData data) {
-        String activeId = activePetId(player);
+    private ItemStack headerItem(Player player) {
+        ItemStack helmet = player.getInventory().getHelmet();
+        String petId = helmet == null ? null : plugin.getItemManager().getPetId(helmet);
         List<String> lore = new ArrayList<>();
-        if (activeId == null) {
+        if (petId == null) {
             lore.add("§7No pet equipped");
             lore.add("");
             lore.add("§7Equip a pet as your helmet");
             lore.add("§7to start earning pet EXP.");
         } else {
-            int level = plugin.getPetLevelManager().getLevel(data, activeId);
+            int level = plugin.getPetLevelManager().getLevel(helmet);
             int needed = plugin.getPetLevelManager().getExperienceNeeded(level);
-            lore.add("§7Active pet: §d" + plugin.getPetLevelManager().getPetName(activeId));
+            lore.add("§7Active pet: §d" + plugin.getPetLevelManager().getPetName(petId));
             lore.add("§7Level: §e" + level + "§7/§e" + plugin.getPetLevelManager().getMaxLevel());
             lore.add("§7Stage: §d" + plugin.getPetLevelManager().getStageName(
                     plugin.getPetLevelManager().getStage(level)));
             lore.add("§7EXP: " + (needed > 0
                     ? "§e" + NumberFormatter.format(
-                    plugin.getPetLevelManager().getExperience(data, activeId))
+                    plugin.getPetLevelManager().getExperience(helmet))
                     + "§7/§e" + NumberFormatter.format(needed)
                     : "§aMAX LEVEL"));
             lore.add("§7EXP bonus: §3+" + NumberFormatter.format(
-                    plugin.getPetLevelManager().getExpBonus(data, activeId)) + "✦");
+                    plugin.getPetLevelManager().getExpBonus(helmet)) + "✦");
             lore.add("§7Coin bonus: §6+" + NumberFormatter.format(
-                    plugin.getPetLevelManager().getMoneyBonus(data, activeId)) + "⛁");
+                    plugin.getPetLevelManager().getMoneyBonus(helmet)) + "⛁");
             lore.add("");
             lore.add("§7Mine ore blocks to level up your pet.");
         }
@@ -105,40 +119,19 @@ public class PetLevelGUI implements Listener {
                 .build();
     }
 
-    private ItemStack petItem(Player player, PlayerData data, String petId) {
-        boolean discovered = data.getDiscoveredPets().contains(petId);
-        if (!discovered) {
-            ItemStack base = plugin.getItemManager().getPet(petId);
-            ItemStack item = base != null ? base : new ItemStack(Material.BONE);
-            ItemMeta meta = item.getItemMeta();
-            if (meta != null) {
-                String name = meta.hasDisplayName()
-                        ? ChatColor.stripColor(meta.getDisplayName()) : petId;
-                meta.setDisplayName("§8" + name + " §7(Locked)");
-                meta.setLore(List.of("§cNot discovered",
-                        "§7Find this pet to unlock its progression."));
-                item.setItemMeta(meta);
-            }
-            return item;
-        }
-
-        ItemStack item = plugin.getPetLevelManager().buildPetItem(player, petId);
-        if (petId.equals(activePetId(player))) {
-            ItemMeta meta = item.getItemMeta();
+    private ItemStack petItem(ItemStack pet, boolean equipped) {
+        ItemStack display = plugin.getPetLevelManager().buildPetItem(pet);
+        if (equipped) {
+            ItemMeta meta = display.getItemMeta();
             if (meta != null) {
                 List<String> lore = meta.hasLore() ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
                 lore.add("");
                 lore.add("§a✓ Equipped");
                 meta.setLore(lore);
-                item.setItemMeta(meta);
+                display.setItemMeta(meta);
             }
         }
-        return item;
-    }
-
-    private String activePetId(Player player) {
-        ItemStack helmet = player.getInventory().getHelmet();
-        return helmet == null ? null : plugin.getItemManager().getPetId(helmet);
+        return display;
     }
 
     @EventHandler

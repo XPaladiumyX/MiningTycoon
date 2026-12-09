@@ -360,9 +360,8 @@ public class BlockBreakListener implements Listener {
         String petId = plugin.getItemManager().getPetId(helmet);
         if (petId == null) return 0;
 
-        PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
-        return isExp ? plugin.getPetLevelManager().getExpBonus(data, petId) :
-                plugin.getPetLevelManager().getMoneyBonus(data, petId);
+        return isExp ? plugin.getPetLevelManager().getExpBonus(helmet) :
+                plugin.getPetLevelManager().getMoneyBonus(helmet);
     }
 
     private double getArmorBonus(Player player, boolean isExp) {

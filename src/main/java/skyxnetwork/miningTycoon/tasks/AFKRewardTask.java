@@ -65,8 +65,8 @@ public class AFKRewardTask extends BukkitRunnable {
                     ItemStack helmet = player.getInventory().getHelmet();
                     String petId = plugin.getItemManager().getPetId(helmet);
                     if (petId != null) {
-                        exp += plugin.getPetLevelManager().getExpBonus(data, petId);
-                        money += plugin.getPetLevelManager().getMoneyBonus(data, petId);
+                        exp += plugin.getPetLevelManager().getExpBonus(helmet);
+                        money += plugin.getPetLevelManager().getMoneyBonus(helmet);
                     }
 
                     exp += getArmorBonus(player, true);

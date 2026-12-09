@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.6.0 - Tradeable pet progression
+
+- Pet level, EXP and evolution are now stored on the pet item instead of player data.
+- Trading or auctioning a pet transfers its level, EXP and effective bonuses to the new owner.
+- Each pet copy now has independent progression.
+- Existing player-bound pet levels are migrated to owned pet items on join.
+- Pet Levels GUI and Bedrock form now list each owned pet item instead of one entry per species.
+- The collection log keeps species discovery and points players to `/petlevels`.
+
 ## 2.5.1 - Pet progression polish
 
 - Pet item lore refreshes after inventory changes, so moved or purchased pets show current level and bonus.
