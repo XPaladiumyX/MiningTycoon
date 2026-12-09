@@ -1,6 +1,8 @@
 package skyxnetwork.miningTycoon.data;
 
 import org.bukkit.Location;
+import skyxnetwork.miningTycoon.MiningTycoon;
+import skyxnetwork.miningTycoon.utils.LevelCurve;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -10,6 +12,7 @@ import java.util.UUID;
 public class PlayerData {
 
     private final UUID uuid;
+    private int dataVersion = 3;
     private int level;
     private double experience;
     private double experienceNeeded;
@@ -64,12 +67,24 @@ public class PlayerData {
         this.experience = experience;
     }
 
-    public void addExperience(double amount) {
+    public double addExperience(double amount) {
+        if (amount <= 0) {
+            return 0;
+        }
         this.experience += amount;
+        return amount;
     }
 
     public double getExperienceNeeded() {
         return experienceNeeded;
+    }
+
+    public int getDataVersion() {
+        return dataVersion;
+    }
+
+    public void setDataVersion(int dataVersion) {
+        this.dataVersion = dataVersion;
     }
 
     public void setExperienceNeeded(double experienceNeeded) {
@@ -252,13 +267,8 @@ public class PlayerData {
         if (canLevelUp()) {
             experience -= experienceNeeded;
             level++;
-            double multiplier = 1.08;
-            try {
-                multiplier = skyxnetwork.miningTycoon.MiningTycoon.getInstance().getConfig().getDouble("settings.level-up-multiplier", 1.08);
-            } catch (Exception e) {
-                // Use default
-            }
-            experienceNeeded *= multiplier;
+            MiningTycoon plugin = MiningTycoon.getInstance();
+            experienceNeeded = LevelCurve.experienceNeeded(plugin, level);
         }
     }
 
@@ -266,6 +276,6 @@ public class PlayerData {
     public void resetForPrestige() {
         this.level = 1;
         this.experience = 0;
-        this.experienceNeeded = 100;
+        this.experienceNeeded = LevelCurve.experienceNeeded(MiningTycoon.getInstance(), 1);
     }
 }

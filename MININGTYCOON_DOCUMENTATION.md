@@ -1,6 +1,6 @@
 # MiningTycoon Plugin Documentation
 
-**Version:** 2.1.2  
+**Version:** 2.1.3  
 **Author:** XPaladiumyX  
 **Website:** skyxnetwork.net  
 **API version:** 1.21  
@@ -74,7 +74,7 @@ skyxnetwork.miningTycoon/
 - Writes go to a temporary file and are moved atomically over the target.
 - The periodic autosave takes a snapshot on the server thread and writes on a single background IO thread.
 - Corrupt files are moved to `{uuid}.yml.corrupt-{timestamp}` instead of being overwritten silently.
-- `database.type: yaml` is the supported backend in 2.1.2. The `database.mysql` block is reserved and currently unused.
+- `database.type: yaml` is the supported backend in 2.1.3. The `database.mysql` block is reserved and currently unused.
 
 ---
 
@@ -83,7 +83,9 @@ skyxnetwork.miningTycoon/
 ### 3.1 Levels and rewards
 
 - Maximum level: `settings.max-level` (live: 2100; defaults to 2100).
-- EXP requirement: starts at 100 and is multiplied by `settings.level-up-multiplier` on each level.
+- EXP requirement: polynomial curve `settings.level-curve.base + coefficient * level^exponent` (live: 100 + 60 * level^2).
+- Item flat EXP bonuses are compressed by `settings.item-exp-compression` (live: exponent 0.45, multiplier 60) so one endgame item cannot skip the curve.
+- Player data has a `data-version`; existing exponential-curve data is migrated once and oversized legacy EXP is reset.
 - Mine blocks award base EXP/coins plus pickaxe, pet and armor bonuses.
 - Lucky Miner, GodPick, global boosts and rebirth multipliers are applied in `BlockBreakListener`.
 - Creative-mode rewards are disabled by default (`settings.rewards-in-creative: false`).
@@ -253,7 +255,7 @@ zones:
 
 ```yaml
 database:
-  type: "yaml"   # only YAML is implemented in 2.1.2
+  type: "yaml"   # only YAML is implemented in 2.1.3
 ```
 
 Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on first start. They can be edited and are reloaded on restart (not by `/miningtycoon reload`).
@@ -272,7 +274,7 @@ Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on 
   - settings (drop messages/level-up sound)
   - leaderboard
   - help
-- Shop, pets and armor buttons open the existing DeluxeMenus chest GUIs; Geyser translates those container UIs. A fully native shop form is not included in 2.1.2.
+- Shop, pets and armor buttons open the existing DeluxeMenus chest GUIs; Geyser translates those container UIs. A fully native shop form is not included in 2.1.3.
 - Java players keep DeluxeMenus when installed; if DeluxeMenus is absent, `/menu` uses the built-in native chest menu.
 - Forms use English or French text based on `settings.language`; clients can still use the chest GUI fallback.
 - See `BEDROCK_REPORT.md` for the compatibility matrix and manual test checklist.
@@ -370,6 +372,6 @@ Useful placeholders:
 mvn clean package
 ```
 
-The shaded JAR is `target/MiningTycoon-2.1.2.jar`. Floodgate/Cumulus are `provided` and must not be shaded; Floodgate supplies the Cumulus classes at runtime.
+The shaded JAR is `target/MiningTycoon-2.1.3.jar`. Floodgate/Cumulus are `provided` and must not be shaded; Floodgate supplies the Cumulus classes at runtime.
 
-Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-2.1.2-deploy-20261209/`.
+Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-2.1.3-deploy-20261209/`.

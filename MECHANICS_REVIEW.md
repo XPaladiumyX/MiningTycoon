@@ -1,7 +1,9 @@
 # MiningTycoon — Full Mechanics Review
 
-**Version reviewed:** 2.1.1 (live Mining server)  
+**Version reviewed:** 2.1.1 (live Mining server), with a 2.1.3 P0-2 status note.  
 **Scope:** progression, mines/zones, gear, economy, rebirth, AFK, community generators, boosts, Bedrock UI, data and performance.
+
+> **Status 2.1.3:** the first P0-2 pass is live: polynomial level curve + compressed flat EXP item bonuses + one-time data migration. The old 1.057 curve table below is the historical diagnosis, not the current settings. Money bonuses/shop prices are unchanged and remain a P1 economy task.
 
 ---
 

@@ -19,6 +19,7 @@ import org.bukkit.persistence.PersistentDataType;
 import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.utils.ColorUtil;
 import skyxnetwork.miningTycoon.utils.ItemBuilder;
+import skyxnetwork.miningTycoon.utils.NumberFormatter;
 
 import java.io.File;
 import java.io.IOException;
@@ -97,6 +98,7 @@ public class ItemManager {
 
                 item.setItemMeta(meta);
                 applyIdentity(item, "pickaxe", key);
+                rewriteExpLore(item, effectiveExpBonus(section.getDouble("expBonus", 0)));
                 pickaxes.put(key, item);
 
             } catch (Exception e) {
@@ -148,6 +150,7 @@ public class ItemManager {
 
                 item.setItemMeta(meta);
                 applyIdentity(item, "armor", key);
+                rewriteExpLore(item, effectiveExpBonus(section.getDouble("expBonus", 0)));
                 armors.put(key, item);
 
             } catch (Exception e) {
@@ -183,6 +186,7 @@ public class ItemManager {
 
                 ItemStack item = builder.build();
                 applyIdentity(item, "pet", key);
+                rewriteExpLore(item, effectiveExpBonus(section.getDouble("expBonus", 0)));
                 pets.put(key, item);
                 String skullTexture = getSkullTexture(item);
                 if (skullTexture != null) {
@@ -229,7 +233,7 @@ public class ItemManager {
 
     // Get bonus values from config
     public double getPickaxeExpBonus(String id) {
-        return pickaxesConfig.getDouble(id + ".expBonus", 0);
+        return effectiveExpBonus(pickaxesConfig.getDouble(id + ".expBonus", 0));
     }
 
     public double getPickaxeMoneyBonus(String id) {
@@ -559,7 +563,7 @@ public class ItemManager {
     }
 
     public double getArmorExpBonus(String id) {
-        return armorConfig.getDouble(id + ".expBonus", 0);
+        return effectiveExpBonus(armorConfig.getDouble(id + ".expBonus", 0));
     }
 
     public double getArmorMoneyBonus(String id) {
@@ -567,7 +571,7 @@ public class ItemManager {
     }
 
     public double getPetExpBonus(String id) {
-        return petsConfig.getDouble(id + ".expBonus", 0);
+        return effectiveExpBonus(petsConfig.getDouble(id + ".expBonus", 0));
     }
 
     public double getPetMoneyBonus(String id) {
@@ -608,11 +612,14 @@ public class ItemManager {
     public void stampInventory(Player player) {
         for (ItemStack item : player.getInventory().getContents()) {
             stampItem(item);
+            refreshExpLore(item);
         }
         for (ItemStack item : player.getInventory().getArmorContents()) {
             stampItem(item);
+            refreshExpLore(item);
         }
         stampItem(player.getInventory().getItemInOffHand());
+        refreshExpLore(player.getInventory().getItemInOffHand());
     }
 
     public void stampItem(ItemStack item) {
@@ -708,6 +715,68 @@ public class ItemManager {
         return name.endsWith("_HELMET") || name.endsWith("_CHESTPLATE")
                 || name.endsWith("_LEGGINGS") || name.endsWith("_BOOTS")
                 || material == Material.TURTLE_HELMET;
+    }
+
+    private double effectiveExpBonus(double flatBonus) {
+        if (flatBonus <= 0) {
+            return 0;
+        }
+        if (!plugin.getConfig().getBoolean("settings.item-exp-compression.enabled", true)) {
+            return flatBonus;
+        }
+        double exponent = plugin.getConfig().getDouble("settings.item-exp-compression.exponent", 0.45);
+        double multiplier = plugin.getConfig().getDouble("settings.item-exp-compression.multiplier", 60.0);
+        return Math.pow(flatBonus, exponent) * multiplier;
+    }
+
+    private void refreshExpLore(ItemStack item) {
+        if (item == null || item.getType().isAir() || !item.hasItemMeta()) {
+            return;
+        }
+        String pickaxeId = getPickaxeId(item);
+        if (pickaxeId != null) {
+            rewriteExpLore(item, getPickaxeExpBonus(pickaxeId));
+            return;
+        }
+        String armorId = getArmorId(item);
+        if (armorId != null) {
+            rewriteExpLore(item, getArmorExpBonus(armorId));
+            return;
+        }
+        String petId = getPetId(item);
+        if (petId != null) {
+            rewriteExpLore(item, getPetExpBonus(petId));
+        }
+    }
+
+    private void rewriteExpLore(ItemStack item, double effectiveBonus) {
+        if (item == null || !item.hasItemMeta()) {
+            return;
+        }
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null || !meta.hasLore()) {
+            return;
+        }
+        List<String> lore = meta.getLore();
+        if (lore == null) {
+            return;
+        }
+        String replacement = "§3+" + NumberFormatter.format(effectiveBonus) + "✦";
+        boolean changed = false;
+        for (int i = 0; i < lore.size(); i++) {
+            String line = lore.get(i);
+            if (line != null && line.contains("✦") && line.contains("§3")) {
+                String updated = line.replaceAll("§3\\+?[0-9.,]+(?:[KMBTQ])?✦", replacement);
+                if (!updated.equals(line)) {
+                    lore.set(i, updated);
+                    changed = true;
+                }
+            }
+        }
+        if (changed) {
+            meta.setLore(lore);
+            item.setItemMeta(meta);
+        }
     }
 
     private String getStoredId(ItemStack item, String expectedType) {

@@ -3,6 +3,7 @@ package skyxnetwork.miningTycoon.data;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import skyxnetwork.miningTycoon.MiningTycoon;
+import skyxnetwork.miningTycoon.utils.LevelCurve;
 
 import java.io.File;
 import java.io.IOException;
@@ -99,7 +100,9 @@ public class DataStorage {
     public PlayerData loadPlayerData(UUID uuid) {
         File file = new File(dataFolder, uuid.toString() + ".yml");
         if (!file.exists()) {
-            return new PlayerData(uuid);
+            PlayerData fresh = new PlayerData(uuid);
+            fresh.setExperienceNeeded(LevelCurve.experienceNeeded(plugin, fresh.getLevel()));
+            return fresh;
         }
 
         FileConfiguration config;
@@ -113,8 +116,22 @@ public class DataStorage {
 
         data.setLevel(config.getInt("level", 1));
         data.setExperience(config.getDouble("experience", 0));
-        data.setExperienceNeeded(config.getDouble("experienceNeeded", 100));
         data.setPrestige(config.getInt("prestige", 0));
+
+        int dataVersion = config.getInt("data-version", 0);
+        data.setDataVersion(dataVersion);
+        double newRequirement = LevelCurve.experienceNeeded(plugin, data.getLevel());
+        data.setExperienceNeeded(newRequirement);
+
+        if (dataVersion < 3) {
+            // Pre-2.1.3 data used the old exponential curve. Its stored EXP
+            // can be billions of times above the new requirement, so do not
+            // let returning players jump straight to the level cap.
+            if (data.getExperience() > newRequirement * 1.5) {
+                data.setExperience(0);
+            }
+            data.setDataVersion(3);
+        }
         data.setRebirthPoints(config.getInt("rebirthPoints", 0));
 
         if (config.contains("completedRebirths")) {
@@ -189,7 +206,8 @@ public class DataStorage {
                 data.getLastKnownBalance(),
                 data.getTotalZentiumEarned(),
                 data.getLastKnownZentium(),
-                data.getCompletedRebirths().stream().sorted().toList()
+                data.getCompletedRebirths().stream().sorted().toList(),
+                data.getDataVersion()
         );
     }
 
@@ -214,6 +232,7 @@ public class DataStorage {
         config.set("totalZentiumEarned", snapshot.totalZentiumEarned());
         config.set("lastKnownZentium", snapshot.lastKnownZentium());
         config.set("completedRebirths", snapshot.completedRebirths());
+        config.set("data-version", snapshot.dataVersion());
 
         try {
             config.save(temporary);
@@ -260,7 +279,8 @@ public class DataStorage {
             double lastKnownBalance,
             double totalZentiumEarned,
             double lastKnownZentium,
-            List<Integer> completedRebirths
+            List<Integer> completedRebirths,
+            int dataVersion
     ) {
     }
 }
