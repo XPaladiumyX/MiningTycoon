@@ -77,7 +77,7 @@ items:
     slot: 3
     display_name: "&e&lClick &7- &fOpen Shop"
     left_click_commands:
-      - '[player] shop'
+      - '[player] mtshop'
   'pets':
     material: hdb-26905
     slot: 20
@@ -90,7 +90,7 @@ items:
     - ""
     - "&e&lCLICK TO OPEN IT"
     left_click_commands:
-      - '[player] pets'
+      - '[player] mtpets'
   'armor':
     material: LEATHER_CHESTPLATE
     slot: 21
@@ -104,7 +104,7 @@ items:
     - ""
     - "&e&lCLICK TO OPEN IT"
     left_click_commands:
-      - '[player] armor'
+      - '[player] mtarmor'
   'lobby':
     material: compass
     slot: 45

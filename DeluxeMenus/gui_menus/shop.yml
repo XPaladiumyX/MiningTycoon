@@ -1,4 +1,6 @@
-open_command: shop
+open_command:
+  - shop
+  - mtshop
 size: 36
 menu_title: '&8Shop'
 items:

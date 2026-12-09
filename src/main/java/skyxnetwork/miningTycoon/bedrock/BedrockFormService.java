@@ -126,9 +126,9 @@ public class BedrockFormService {
                 .title(tr(player, "menu.mines"))
                 .content(tr(player, "fasttp.content"));
         add(form, actions, tr(player, "menu.fasttp"), ICON_FASTTP, () -> openFastTravel(player, 0));
-        add(form, actions, tr(player, "menu.shop"), ICON_SHOP, () -> runMenuCommand(player, "shop"));
-        add(form, actions, tr(player, "menu.pets"), ICON_PETS, () -> runMenuCommand(player, "pets"));
-        add(form, actions, tr(player, "menu.armor"), ICON_ARMOR, () -> runMenuCommand(player, "armor"));
+        add(form, actions, tr(player, "menu.shop"), ICON_SHOP, () -> runMenuCommand(player, "mtshop"));
+        add(form, actions, tr(player, "menu.pets"), ICON_PETS, () -> runMenuCommand(player, "mtpets"));
+        add(form, actions, tr(player, "menu.armor"), ICON_ARMOR, () -> runMenuCommand(player, "mtarmor"));
         add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openMainMenu(player));
 
         handler(form, actions);
@@ -397,26 +397,21 @@ public class BedrockFormService {
             if (player.isOnline()) {
                 player.performCommand(command);
             }
-        }, 20L);
+        }, 5L);
     }
 
     private void runMenuCommand(Player player, String menu) {
-        // DeluxeMenus opens a chest GUI. Opening it in the same tick as the
-        // form response is unreliable on Bedrock; wait one second.
+        // The unique mt* commands are registered by DeluxeMenus. A short delay
+        // lets the Bedrock client finish closing the form before the chest GUI
+        // is opened; there is deliberately no chat-command fallback here.
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (!player.isOnline()) {
                 return;
             }
-            player.performCommand(menu);
-            // If the command handler did not open a container, try the
-            // command-typed path as a fallback (DeluxeMenus also listens there).
-            Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                if (player.isOnline() && player.getOpenInventory().getType()
-                        != org.bukkit.event.inventory.InventoryType.CHEST) {
-                    player.chat("/" + menu);
-                }
-            }, 20L);
-        }, 20L);
+            if (!player.performCommand(menu)) {
+                plugin.getLogger().warning("Bedrock menu command was not handled: " + menu);
+            }
+        }, 5L);
     }
 
     private String portalSummary() {

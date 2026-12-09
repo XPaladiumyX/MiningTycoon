@@ -10,7 +10,7 @@ items:
     lore:
       - "&7Click to change page"
     left_click_commands:
-      - '[player] shop'
+      - '[player] mtshop'
 
   # === CELESTIAL DIAMOND TIER ===
   'CelestialPick':

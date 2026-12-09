@@ -91,9 +91,9 @@ public class NativeMenuGUI implements Listener {
         switch (event.getSlot()) {
             case 10 -> closeAndRun(player, "level");
             case 12 -> closeAndRun(player, "fasttp");
-            case 14 -> closeAndRun(player, "shop");
-            case 16 -> closeAndRun(player, "pets");
-            case 20 -> closeAndRun(player, "armor");
+            case 14 -> closeAndRun(player, "mtshop");
+            case 16 -> closeAndRun(player, "mtpets");
+            case 20 -> closeAndRun(player, "mtarmor");
             case 22 -> closeAndRun(player, "prestige");
             case 24 -> {
                 closeAndRun(player, "droptoggle");

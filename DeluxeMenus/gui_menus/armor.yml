@@ -1,4 +1,6 @@
-open_command: armor
+open_command:
+  - armor
+  - mtarmor
 
 size: 36
 
