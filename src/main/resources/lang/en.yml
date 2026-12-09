@@ -60,7 +60,7 @@ leaderboard:
 
 help:
   title: "§b§lMiningTycoon help"
-  content: "§e/menu §7- open the menu\n§e/fasttp §7- travel to a mine\n§e/level §7- stats\n§e/prestige §7- prestige info\n§e/prestige confirm §7- confirm in a portal\n§e/afk §7- AFK zone\n§e/lobby §7- return to lobby"
+  content: "§e/menu §7- open the menu\n§e/fasttp §7- travel to a mine\n§e/level §7- stats\n§e/prestige §7- prestige info\n§e/prestige confirm §7- confirm in a portal\n§e/afk §7- AFK zone\n§e/contracts §7Daily contracts and bonus\n§e/lobby §7- return to lobby"
 
 common:
   closed: "§7Closed."

@@ -8,6 +8,7 @@ import skyxnetwork.miningTycoon.commands.*;
 import skyxnetwork.miningTycoon.data.DataStorage;
 import skyxnetwork.miningTycoon.gui.AdminGUINew;
 import skyxnetwork.miningTycoon.gui.CollectionLogGUI;
+import skyxnetwork.miningTycoon.gui.DailyContractGUI;
 import skyxnetwork.miningTycoon.gui.LeaderboardGUI;
 import skyxnetwork.miningTycoon.gui.MineMasteryGUI;
 import skyxnetwork.miningTycoon.gui.NativeMenuGUI;
@@ -63,6 +64,8 @@ public final class MiningTycoon extends JavaPlugin {
     private LeaderboardGUI leaderboardGUI;
     private MineMasteryManager mineMasteryManager;
     private MineMasteryGUI mineMasteryGUI;
+    private DailyContractManager dailyContractManager;
+    private DailyContractGUI dailyContractGUI;
 
     // GUI
     private PrestigePortalGUI prestigePortalGUI;
@@ -108,12 +111,14 @@ public final class MiningTycoon extends JavaPlugin {
         collectionLogManager = new CollectionLogManager(this);
         leaderboardService = new LeaderboardService(this);
         mineMasteryManager = new MineMasteryManager(this);
+        dailyContractManager = new DailyContractManager(this);
 
         // Initialize GUI and optional Bedrock form bridge.
         prestigePortalGUI = new PrestigePortalGUI(this);
         collectionLogGUI = new CollectionLogGUI(this);
         leaderboardGUI = new LeaderboardGUI(this);
         mineMasteryGUI = new MineMasteryGUI(this);
+        dailyContractGUI = new DailyContractGUI(this);
         nativeMenuGUI = new NativeMenuGUI(this);
         bedrockSupport = new BedrockSupport(this);
         validationService = new ValidationService(this);
@@ -188,6 +193,7 @@ public final class MiningTycoon extends JavaPlugin {
         pm.registerEvents(collectionLogGUI, this);
         pm.registerEvents(leaderboardGUI, this);
         pm.registerEvents(mineMasteryGUI, this);
+        pm.registerEvents(dailyContractGUI, this);
         pm.registerEvents(nativeMenuGUI, this);
         pm.registerEvents(new BlockPlaceListener(this), this);
         pm.registerEvents(new AdminGUINew(this), this);
@@ -242,6 +248,7 @@ public final class MiningTycoon extends JavaPlugin {
         getCommand("collection").setExecutor(new CollectionCommand(this));
         getCommand("leaderboard").setExecutor(new LeaderboardCommand(this));
         getCommand("mastery").setExecutor(new MasteryCommand(this));
+        getCommand("contracts").setExecutor(new DailyContractCommand(this));
 
         // Permission management
         permissionCommand = new PermissionCommand(this);
@@ -374,5 +381,13 @@ public final class MiningTycoon extends JavaPlugin {
 
     public MineMasteryGUI getMineMasteryGUI() {
         return mineMasteryGUI;
+    }
+
+    public DailyContractManager getDailyContractManager() {
+        return dailyContractManager;
+    }
+
+    public DailyContractGUI getDailyContractGUI() {
+        return dailyContractGUI;
     }
 }

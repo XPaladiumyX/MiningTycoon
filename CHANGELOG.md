@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.4.1 - Daily Contracts polish
+
+- Bedrock contract form now shows the Mine Specialist target mine.
+- Clicking an already claimed Java contract no longer shows the incomplete message.
+- Added a configuration note for daily contract scaling.
+
+## 2.4.0 - Daily Contracts (P1-3)
+
+- Added three daily contracts per player: Ore Rush, Mine Specialist and Mine Tour.
+- Targets scale with level and the player's unlocked mines.
+- Contract rewards scale with level and the current level requirement.
+- Claim each contract for EXP and coins, then claim all three for a daily bonus.
+- Java gets a daily-contract chest GUI, Bedrock gets a native form.
+- Contracts reset at midnight in the configured timezone.
+- Progress and claimed state are stored in player data under `contracts`.
+- Added `/contracts` (`/daily`, `/dc`), menu buttons and join notifications.
+
 ## 2.3.1 - Mine mastery unlock messages
 
 - Added an English chat notification when a player unlocks a mine mastery tier.

@@ -10,6 +10,7 @@ import org.geysermc.floodgate.api.FloodgateApi;
 import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.data.PlayerData;
 import skyxnetwork.miningTycoon.managers.CollectionLogManager;
+import skyxnetwork.miningTycoon.managers.DailyContractManager;
 import skyxnetwork.miningTycoon.managers.LeaderboardService;
 import skyxnetwork.miningTycoon.managers.FastTPManager;
 import skyxnetwork.miningTycoon.managers.PrestigePortalManager;
@@ -50,6 +51,7 @@ public class BedrockFormService {
     private static final String ICON_PROGRESSION = "textures/items/experience_bottle";
     private static final String ICON_MINES = "textures/items/diamond_pickaxe";
     private static final String ICON_MASTERY = "textures/items/diamond_pickaxe";
+    private static final String ICON_CONTRACTS = "textures/items/paper";
     private static final String ICON_SERVICES = "textures/items/lever";
 
     private final MiningTycoon plugin;
@@ -88,6 +90,8 @@ public class BedrockFormService {
                 .content(content);
         add(form, actions, tr(player, "menu.progression"), ICON_PROGRESSION,
                 () -> openProgressionMenu(player));
+        add(form, actions, "§b§lDaily Contracts", ICON_CONTRACTS,
+                () -> openContracts(player));
         add(form, actions, tr(player, "menu.mines"), ICON_MINES,
                 () -> openMinesMenu(player));
         add(form, actions, tr(player, "menu.services"), ICON_SERVICES,
@@ -114,6 +118,7 @@ public class BedrockFormService {
                 .content(content);
         add(form, actions, tr(player, "menu.stats"), ICON_STATS, () -> openStats(player));
         add(form, actions, tr(player, "menu.prestige"), ICON_PRESTIGE, () -> openPrestige(player));
+        add(form, actions, "§b§lDaily Contracts", ICON_CONTRACTS, () -> openContracts(player));
         add(form, actions, tr(player, "menu.leaderboard"), ICON_LEADERBOARD, () -> openLeaderboard(player));
         add(form, actions, "§b§lMine Mastery", ICON_MASTERY, () -> openMastery(player, 0));
         add(form, actions, tr(player, "collection.title"), ICON_HELP, () -> openCollection(player));
@@ -186,6 +191,102 @@ public class BedrockFormService {
 
         handler(form, actions);
         send(player, form.build());
+    }
+
+    public void openContracts(Player player) {
+        if (!plugin.getDailyContractManager().isEnabled()) {
+            player.sendMessage("§cDaily contracts are currently disabled.");
+            return;
+        }
+        plugin.getDailyContractManager().ensureDaily(player);
+        PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
+        List<PlayerData.ContractState> contracts = data.getDailyContracts();
+        int claimed = plugin.getDailyContractManager().claimedCount(data);
+        boolean allClaimed = plugin.getDailyContractManager().allClaimed(data);
+        boolean bonusClaimed = data.isContractBonusClaimed();
+        String bonusLine = bonusClaimed ? "§7Daily bonus: §aClaimed"
+                : allClaimed ? "§7Daily bonus: §eReady to claim"
+                : "§7Daily bonus: §7complete all 3 contracts";
+        String specialistLine = "";
+        for (PlayerData.ContractState contract : contracts) {
+            if (DailyContractManager.Type.fromKey(contract.getType())
+                    == DailyContractManager.Type.MINE_ZONE) {
+                specialistLine = "\n§7Specialist mine: §b"
+                        + plugin.getCollectionLogManager().getMineName(contract.getZone());
+                break;
+            }
+        }
+        List<Runnable> actions = new ArrayList<>();
+        SimpleForm.Builder form = SimpleForm.builder()
+                .title("§b§lDaily Contracts")
+                .content("§7Date: §e" + data.getContractDate()
+                        + "\n§7Resets in: §e" + formatReset(plugin.getDailyContractManager().secondsUntilReset())
+                        + "\n§7Claimed: §e" + claimed + "§7/§e" + DailyContractManager.CONTRACT_COUNT
+                        + specialistLine
+                        + "\n" + bonusLine
+                        + "\n§7Rewards include EXP and coins.");
+
+        for (int index = 0; index < contracts.size(); index++) {
+            PlayerData.ContractState contract = contracts.get(index);
+            DailyContractManager.Type type = DailyContractManager.Type.fromKey(contract.getType());
+            boolean ready = !contract.isClaimed() && contract.getProgress() >= contract.getTarget();
+            String state = contract.isClaimed() ? "§a✓ " : ready ? "§e! " : "§b";
+            String label = state + type.label()
+                    + " §8[§e" + NumberFormatter.format(contract.getProgress())
+                    + "§7/§e" + NumberFormatter.format(contract.getTarget()) + "§8] §e"
+                    + NumberFormatter.format(contract.getRewardExp()) + " EXP";
+            Runnable action;
+            if (ready) {
+                final int contractIndex = index;
+                action = () -> {
+                    if (plugin.getDailyContractManager().claim(player, contractIndex)) {
+                        openContracts(player);
+                    }
+                };
+            } else if (contract.isClaimed()) {
+                action = null;
+            } else {
+                action = () -> {
+                    player.sendMessage("§7This contract is not complete yet.");
+                    openContracts(player);
+                };
+            }
+            add(form, actions, label, contractIcon(contract), action);
+        }
+
+        if (allClaimed && !bonusClaimed) {
+            add(form, actions, "§d§lClaim Daily Bonus §8(§e"
+                            + NumberFormatter.format(plugin.getDailyContractManager().bonusExp(data))
+                            + " EXP§8, §6"
+                            + NumberFormatter.format(plugin.getDailyContractManager().bonusCoins(data))
+                            + " coins§8)",
+                    "textures/items/nether_star", () -> {
+                        if (plugin.getDailyContractManager().claimBonus(player)) {
+                            openContracts(player);
+                        }
+                    });
+        }
+
+        add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openProgressionMenu(player));
+        handler(form, actions);
+        send(player, form.build());
+    }
+
+    private String contractIcon(PlayerData.ContractState contract) {
+        return switch (DailyContractManager.Type.fromKey(contract.getType())) {
+            case ORE_RUSH -> ICON_MINES;
+            case MINE_ZONE -> blockIcon(contract.getZone());
+            case MINE_TOUR -> ICON_LOBBY;
+        };
+    }
+
+    private String formatReset(long seconds) {
+        long hours = seconds / 3600;
+        long minutes = (seconds % 3600) / 60;
+        if (hours > 0) {
+            return hours + "h " + minutes + "m";
+        }
+        return Math.max(1, minutes) + "m";
     }
 
     public void openMastery(Player player, int requestedPage) {

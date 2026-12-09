@@ -39,6 +39,7 @@ public class IndexCommand implements CommandExecutor {
         player.sendMessage("§e/afk off §7- Remove AFK status");
         player.sendMessage("§e/playerhide §7- Toggle visibility of other players");
         player.sendMessage("§e/booststatus §7- Show if a Global Boost is active");
+        player.sendMessage("§e/contracts §7Daily contracts and bonus");
         player.sendMessage("§8§m-----------------------------");
 
         return true;

@@ -104,6 +104,7 @@ public class BlockBreakListener implements Listener {
         double masteryMultiplier = 1.0;
         if (!isDefaultBlock) {
             plugin.getMineMasteryManager().recordMine(player, requiredZone);
+            plugin.getDailyContractManager().recordMine(player, requiredZone);
             masteryMultiplier = plugin.getMineMasteryManager().getGlobalMultiplier(data);
         }
 
@@ -295,6 +296,7 @@ public class BlockBreakListener implements Listener {
 
                         PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
                         plugin.getMineMasteryManager().recordMine(player, reward.getZone());
+                        plugin.getDailyContractManager().recordMine(player, reward.getZone());
                         double mastery = plugin.getMineMasteryManager().getGlobalMultiplier(data);
                         data.addExperience(exp * mastery);
 

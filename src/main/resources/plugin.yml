@@ -1,5 +1,5 @@
 name: MiningTycoon
-version: '2.3.1'
+version: '2.4.1'
 main: skyxnetwork.miningTycoon.MiningTycoon
 api-version: '1.21'
 prefix: MiningTycoon
@@ -71,6 +71,12 @@ commands:
     usage: /mastery
     aliases: [ mm ]
     permission: miningtycoon.mastery
+
+  contracts:
+    description: Open the daily contracts
+    usage: /contracts
+    aliases: [ daily, dc ]
+    permission: miningtycoon.contracts
 
   leveladmin:
     description: Manage player levels
@@ -146,6 +152,10 @@ permissions:
 
   miningtycoon.mastery:
     description: Access to mine mastery
+    default: true
+
+  miningtycoon.contracts:
+    description: Access to daily contracts
     default: true
 
   miningtycoon.admin:

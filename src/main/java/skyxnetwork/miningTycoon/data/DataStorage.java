@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.List;
 import java.util.UUID;
@@ -163,6 +164,31 @@ public class DataStorage {
             }
         }
         data.setMineMastery(mastery);
+        data.setContractDate(config.getString("contracts.date", ""));
+        List<PlayerData.ContractState> contracts = new ArrayList<>();
+        for (Map<?, ?> entry : config.getMapList("contracts.entries")) {
+            PlayerData.ContractState contract = new PlayerData.ContractState();
+            contract.setType(asString(entry.get("type")));
+            contract.setTarget(asInt(entry.get("target"), 1));
+            contract.setZone(asInt(entry.get("zone"), 0));
+            contract.setProgress(asInt(entry.get("progress"), 0));
+            contract.setRewardCoins(asDouble(entry.get("reward-coins"), 0));
+            contract.setRewardExp(asDouble(entry.get("reward-exp"), 0));
+            contract.setClaimed(Boolean.parseBoolean(asString(entry.get("claimed"))));
+            List<Integer> visited = new ArrayList<>();
+            Object rawVisited = entry.get("visited");
+            if (rawVisited instanceof List<?> list) {
+                for (Object value : list) {
+                    visited.add(asInt(value, 0));
+                }
+            }
+            contract.setVisitedZones(visited);
+            if (!contract.getType().isBlank()) {
+                contracts.add(contract);
+            }
+        }
+        data.setDailyContracts(contracts);
+        data.setContractBonusClaimed(config.getBoolean("contracts.bonus-claimed", false));
         data.setExpMultiplierBonus(config.getDouble("expMultiplierBonus", 0.0));
         data.setDropMessagesEnabled(config.getBoolean("dropMessagesEnabled", true));
         data.setLevelUpSoundEnabled(config.getBoolean("levelUpSoundEnabled", true));
@@ -246,6 +272,18 @@ public class DataStorage {
                 data.getDiscoveredPets().stream().sorted().toList(),
                 data.getDiscoveredMines().stream().sorted().toList(),
                 new java.util.HashMap<>(data.getMineMastery()),
+                data.getContractDate(),
+                data.getDailyContracts().stream().map(contract -> new ContractSnapshot(
+                        contract.getType(),
+                        contract.getTarget(),
+                        contract.getZone(),
+                        contract.getProgress(),
+                        contract.getRewardCoins(),
+                        contract.getRewardExp(),
+                        contract.isClaimed(),
+                        new ArrayList<>(contract.getVisitedZones().stream().sorted().toList())
+                )).toList(),
+                data.isContractBonusClaimed(),
                 data.getDataVersion()
         );
     }
@@ -276,6 +314,22 @@ public class DataStorage {
         config.set("collection.pets", snapshot.discoveredPets());
         config.set("collection.mines", snapshot.discoveredMines());
         config.set("mastery.mines", snapshot.mineMastery());
+        config.set("contracts.date", snapshot.contractDate());
+        List<Map<String, Object>> contractEntries = new ArrayList<>();
+        for (ContractSnapshot contract : snapshot.contracts()) {
+            Map<String, Object> entry = new LinkedHashMap<>();
+            entry.put("type", contract.type());
+            entry.put("target", contract.target());
+            entry.put("zone", contract.zone());
+            entry.put("progress", contract.progress());
+            entry.put("reward-coins", contract.rewardCoins());
+            entry.put("reward-exp", contract.rewardExp());
+            entry.put("claimed", contract.claimed());
+            entry.put("visited", contract.visitedZones());
+            contractEntries.add(entry);
+        }
+        config.set("contracts.entries", contractEntries);
+        config.set("contracts.bonus-claimed", snapshot.contractBonusClaimed());
         config.set("data-version", snapshot.dataVersion());
 
         try {
@@ -292,6 +346,32 @@ public class DataStorage {
             Files.move(source, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (AtomicMoveNotSupportedException unsupported) {
             Files.move(source, target, StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+
+    private String asString(Object value) {
+        return value == null ? "" : String.valueOf(value);
+    }
+
+    private int asInt(Object value, int fallback) {
+        if (value instanceof Number number) {
+            return number.intValue();
+        }
+        try {
+            return Integer.parseInt(String.valueOf(value));
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
+    }
+
+    private double asDouble(Object value, double fallback) {
+        if (value instanceof Number number) {
+            return number.doubleValue();
+        }
+        try {
+            return Double.parseDouble(String.valueOf(value));
+        } catch (NumberFormatException ignored) {
+            return fallback;
         }
     }
 
@@ -329,7 +409,22 @@ public class DataStorage {
             List<String> discoveredPets,
             List<Integer> discoveredMines,
             Map<Integer, Integer> mineMastery,
+            String contractDate,
+            List<ContractSnapshot> contracts,
+            boolean contractBonusClaimed,
             int dataVersion
+    ) {
+    }
+
+    private record ContractSnapshot(
+            String type,
+            int target,
+            int zone,
+            int progress,
+            double rewardCoins,
+            double rewardExp,
+            boolean claimed,
+            List<Integer> visitedZones
     ) {
     }
 }

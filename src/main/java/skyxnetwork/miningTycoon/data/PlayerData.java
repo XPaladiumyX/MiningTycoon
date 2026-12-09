@@ -4,9 +4,11 @@ import org.bukkit.Location;
 import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.utils.LevelCurve;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -28,6 +30,9 @@ public class PlayerData {
     private final Set<String> discoveredPets = new HashSet<>();
     private final Set<Integer> discoveredMines = new HashSet<>();
     private final Map<Integer, Integer> mineMastery = new HashMap<>();
+    private String contractDate = "";
+    private final List<ContractState> dailyContracts = new ArrayList<>();
+    private boolean contractBonusClaimed;
     private double expMultiplierBonus; // Cumulative from rebirths (e.g., 0.36 = 36%)
     private boolean dropMessagesEnabled;
     private boolean levelUpSoundEnabled;
@@ -251,6 +256,37 @@ public class PlayerData {
         }
     }
 
+    public String getContractDate() {
+        return contractDate;
+    }
+
+    public void setContractDate(String contractDate) {
+        this.contractDate = contractDate == null ? "" : contractDate;
+    }
+
+    public List<ContractState> getDailyContracts() {
+        return dailyContracts;
+    }
+
+    public void setDailyContracts(Collection<ContractState> contracts) {
+        dailyContracts.clear();
+        if (contracts != null) {
+            for (ContractState contract : contracts) {
+                if (contract != null && contract.getType() != null && !contract.getType().isBlank()) {
+                    dailyContracts.add(contract);
+                }
+            }
+        }
+    }
+
+    public boolean isContractBonusClaimed() {
+        return contractBonusClaimed;
+    }
+
+    public void setContractBonusClaimed(boolean contractBonusClaimed) {
+        this.contractBonusClaimed = contractBonusClaimed;
+    }
+
     public boolean isDropMessagesEnabled() {
         return dropMessagesEnabled;
     }
@@ -390,5 +426,102 @@ public class PlayerData {
         this.level = 1;
         this.experience = 0;
         this.experienceNeeded = LevelCurve.experienceNeeded(MiningTycoon.getInstance(), 1);
+    }
+
+    /**
+     * One daily contract entry. The definition is frozen when the day starts,
+     * so levelling up during the day cannot change the objective or reward.
+     */
+    public static class ContractState {
+        private String type = "";
+        private int target = 1;
+        private int zone;
+        private int progress;
+        private double rewardCoins;
+        private double rewardExp;
+        private boolean claimed;
+        private final Set<Integer> visitedZones = new HashSet<>();
+
+        public ContractState() {
+        }
+
+        public ContractState(String type, int target, int zone, double rewardCoins, double rewardExp) {
+            this.type = type == null ? "" : type;
+            this.target = Math.max(1, target);
+            this.zone = Math.max(0, Math.min(40, zone));
+            this.rewardCoins = Math.max(0, rewardCoins);
+            this.rewardExp = Math.max(0, rewardExp);
+        }
+
+        public String getType() {
+            return type;
+        }
+
+        public void setType(String type) {
+            this.type = type == null ? "" : type;
+        }
+
+        public int getTarget() {
+            return target;
+        }
+
+        public void setTarget(int target) {
+            this.target = Math.max(1, target);
+        }
+
+        public int getZone() {
+            return zone;
+        }
+
+        public void setZone(int zone) {
+            this.zone = Math.max(0, Math.min(40, zone));
+        }
+
+        public int getProgress() {
+            return progress;
+        }
+
+        public void setProgress(int progress) {
+            this.progress = Math.max(0, progress);
+        }
+
+        public double getRewardCoins() {
+            return rewardCoins;
+        }
+
+        public void setRewardCoins(double rewardCoins) {
+            this.rewardCoins = Math.max(0, rewardCoins);
+        }
+
+        public double getRewardExp() {
+            return rewardExp;
+        }
+
+        public void setRewardExp(double rewardExp) {
+            this.rewardExp = Math.max(0, rewardExp);
+        }
+
+        public boolean isClaimed() {
+            return claimed;
+        }
+
+        public void setClaimed(boolean claimed) {
+            this.claimed = claimed;
+        }
+
+        public Set<Integer> getVisitedZones() {
+            return visitedZones;
+        }
+
+        public void setVisitedZones(Collection<Integer> zones) {
+            visitedZones.clear();
+            if (zones != null) {
+                for (Integer zone : zones) {
+                    if (zone != null && zone > 0 && zone <= 40) {
+                        visitedZones.add(zone);
+                    }
+                }
+            }
+        }
     }
 }

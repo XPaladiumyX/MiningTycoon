@@ -1,6 +1,6 @@
 # MiningTycoon Plugin Documentation
 
-**Version:** 2.3.1  
+**Version:** 2.4.1  
 **Author:** XPaladiumyX  
 **Website:** skyxnetwork.net  
 **API version:** 1.21  
@@ -74,7 +74,7 @@ skyxnetwork.miningTycoon/
 - Writes go to a temporary file and are moved atomically over the target.
 - The periodic autosave takes a snapshot on the server thread and writes on a single background IO thread.
 - Corrupt files are moved to `{uuid}.yml.corrupt-{timestamp}` instead of being overwritten silently.
-- `database.type: yaml` is the supported backend in 2.3.1. The `database.mysql` block is reserved and currently unused.
+- `database.type: yaml` is the supported backend in 2.4.1. The `database.mysql` block is reserved and currently unused.
 
 ---
 
@@ -103,6 +103,22 @@ skyxnetwork.miningTycoon/
 - Mining a block, including VeinMiner blocks, advances the matching mine.
 - Java gets a paginated chest GUI; Bedrock gets a paginated native form.
 - The tier thresholds and bonus are configurable under `mastery` in `config.yml`.
+
+### 3.0.2 Daily Contracts
+
+`/contracts` (or `/daily`, `/dc`) opens the daily contract board:
+
+- Each player gets three contracts per day: Ore Rush, Mine Specialist and Mine Tour.
+- Ore Rush asks for a number of ore blocks mined anywhere.
+- Mine Specialist asks for a number of ore blocks mined in a chosen unlocked mine.
+- Mine Tour asks the player to mine in several different mines.
+- Targets scale with level and the player's highest unlocked mine.
+- Each contract rewards EXP and coins. Claiming all three unlocks a daily bonus.
+- Rewards are frozen when the day starts, so levelling up cannot change an active contract.
+- Contracts reset at midnight in `contracts.timezone` (UTC by default).
+- Progress, claimed state and visited mines are stored under `contracts` in player data.
+- Java gets a chest GUI; Bedrock gets a native form with the specialist mine shown.
+- Filler blocks do not count as ore blocks.
 
 ### 3.1 Levels and rewards
 
@@ -190,6 +206,7 @@ Enchant-like upgrades are stored in lore for backward compatibility: Tempo, Vein
 | `/collection` (`/cl`) | Collection log for mines, pickaxes, armor sets and pets |
 | `/leaderboard` (`/lb`) | All leaderboards: levels, prestige, rebirth, AFK, playtime, money, balance, current Zentium. Java GUI with paginated player heads; Bedrock category form. |
 | `/mastery` (`/mm`) | Per-mine mastery tiers, stars and the global bonus. Java GUI and Bedrock form. |
+| `/contracts` (`/daily`, `/dc`) | Three daily contracts, claimable rewards and a completion bonus. Java GUI and Bedrock form. |
 
 ### Admin commands
 
@@ -283,7 +300,7 @@ zones:
 
 ```yaml
 database:
-  type: "yaml"   # only YAML is implemented in 2.3.1
+  type: "yaml"   # only YAML is implemented in 2.4.1
 ```
 
 Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on first start. They can be edited and are reloaded on restart (not by `/miningtycoon reload`).
@@ -302,7 +319,7 @@ Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on 
   - settings (drop messages/level-up sound)
   - leaderboard
   - help
-- Shop, pets and armor buttons open the existing DeluxeMenus chest GUIs; Geyser translates those container UIs. A fully native shop form is not included in 2.3.1.
+- Shop, pets and armor buttons open the existing DeluxeMenus chest GUIs; Geyser translates those container UIs. A fully native shop form is not included in 2.4.1.
 - Java players keep DeluxeMenus when installed; if DeluxeMenus is absent, `/menu` uses the built-in native chest menu.
 - Forms use English or French text based on `settings.language`; clients can still use the chest GUI fallback.
 - See `BEDROCK_REPORT.md` for the compatibility matrix and manual test checklist.
@@ -400,6 +417,6 @@ Useful placeholders:
 mvn clean package
 ```
 
-The shaded JAR is `target/MiningTycoon-2.3.1.jar`. Floodgate/Cumulus are `provided` and must not be shaded; Floodgate supplies the Cumulus classes at runtime.
+The shaded JAR is `target/MiningTycoon-2.4.1.jar`. Floodgate/Cumulus are `provided` and must not be shaded; Floodgate supplies the Cumulus classes at runtime.
 
-Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-2.3.1-deploy-20261209/`.
+Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-2.4.1-deploy-20261209/`.

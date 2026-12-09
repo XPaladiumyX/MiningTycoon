@@ -63,6 +63,10 @@ public class NativeMenuGUI implements Listener {
                 .setName("&d&lCollection Log")
                 .setLore("&7Mines, pickaxes, armor and pets", "&eClick to open")
                 .build());
+        inventory.setItem(27, new ItemBuilder(Material.PAPER)
+                .setName("&b&lDaily Contracts")
+                .setLore("&7Complete 3 daily objectives", "&eClick to open")
+                .build());
         inventory.setItem(28, new ItemBuilder(Material.PAPER)
                 .setName("&6&lLeaderboards")
                 .setLore("&7Levels, prestige, rebirth, AFK, money", "&eClick to view")
@@ -113,6 +117,7 @@ public class NativeMenuGUI implements Listener {
             }
             case 25 -> closeAndRun(player, "mastery");
             case 26 -> closeAndRun(player, "collection");
+            case 27 -> closeAndRun(player, "contracts");
             case 28 -> closeAndRun(player, "leaderboard");
             case 30 -> closeAndRun(player, "index");
             case 32 -> closeAndRun(player, "lobby");

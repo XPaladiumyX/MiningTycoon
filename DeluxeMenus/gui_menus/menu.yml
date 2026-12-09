@@ -140,6 +140,18 @@ items:
     - "&e&lCLICK TO OPEN IT"
     left_click_commands:
       - '[player] mastery'
+  'contracts':
+    material: PAPER
+    slot: 25
+    item_flags: [HIDE_ATTRIBUTES]
+    display_name: "&bDaily Contracts"
+    lore:
+    - "&7Complete 3 daily objectives"
+    - "&7Earn EXP and coins"
+    - ""
+    - "&e&lCLICK TO OPEN IT"
+    left_click_commands:
+      - '[player] contracts'
   'lobby':
     material: compass
     slot: 45

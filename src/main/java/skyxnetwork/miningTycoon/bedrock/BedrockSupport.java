@@ -116,6 +116,20 @@ public class BedrockSupport {
         }
     }
 
+    public boolean openContracts(Player player) {
+        if (!isBedrock(player)) {
+            return false;
+        }
+        try {
+            forms.openContracts(player);
+            return true;
+        } catch (Throwable throwable) {
+            plugin.getLogger().warning("Could not open the Bedrock daily-contract form for " + player.getName()
+                    + ": " + throwable.getClass().getSimpleName());
+            return false;
+        }
+    }
+
     public boolean openCollection(Player player) {
         if (!isBedrock(player)) {
             return false;
