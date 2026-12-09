@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>MiningTycoon — Plan d'action validé</title>
+<style>
+  @page { size: A4; margin: 16mm; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; color:#1c2430; line-height:1.5; max-width:1000px; margin:0 auto; padding:24px; }
+  h1 { color:#6b3fa0; border-bottom:3px solid #6b3fa0; padding-bottom:8px; }
+  h2 { color:#2d5f8b; margin-top:28px; border-bottom:1px solid #d8e0ea; padding-bottom:4px; }
+  h3 { color:#3a6f4e; }
+  table { border-collapse:collapse; width:100%; margin:14px 0; font-size:14px; }
+  th, td { border:1px solid #ccd6e0; padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#eef3f8; }
+  tr:nth-child(even) td { background:#fafbfd; }
+  code { background:#f0f2f5; padding:2px 5px; border-radius:4px; font-size:0.92em; }
+  pre { background:#101820; color:#e8eef5; padding:14px; border-radius:8px; overflow:auto; }
+  blockquote { border-left:4px solid #6b3fa0; margin-left:0; padding-left:14px; color:#4a5568; background:#f7f3fb; }
+  hr { border:0; border-top:1px solid #d8e0ea; margin:26px 0; }
+  .print-note { background:#fff8e1; border:1px solid #f0c36d; padding:10px 12px; border-radius:6px; }
+  @media print { .print-note { display:none; } body { padding:0; } }
+</style>
+</head>
+<body>
+<div class="print-note">Astuce : Ctrl+P (ou Cmd+P) → « Enregistrer au format PDF » pour obtenir une version PDF de ce document.</div>
+<h1 id="miningtycoon-plan-daction-valide">MiningTycoon — Plan d’action validé</h1>
+<p><strong>Date :</strong> 9 décembre 2026<br />
+<strong>Statut :</strong> validé par XPaladiumyX<br />
+<strong>Version live :</strong> 2.1.1<br />
+<strong>Branche release :</strong> <code>release-prep</code><br />
+<strong>Branche 2.2 :</strong> <code>feature/retention-2.2</code></p>
+<hr />
+<h2 id="1-resume-executif">1. Résumé exécutif</h2>
+<p>Le jeu a déjà beaucoup de contenu : 5 zones, 40 mines, 34 pickaxes, 105 pièces d’armure (35 sets), 37 pets, 5 rebirths, AFK, générateurs communautaires et boosts.</p>
+<p>Le problème n’est pas le volume, mais <strong>l’accessibilité et la pertinence</strong> :</p>
+<ol>
+<li>la courbe de niveaux bloque la progression vers le niveau 500 ;</li>
+<li>le rebirth 1 est farmable à l’infini sur le live ;</li>
+<li>les bonus plats des items rendent l’armure et les pets négligeables ;</li>
+<li>l’économie n’a pas de sinks récurrents ;</li>
+<li>les zones 19–40 et les rebirths 3–5 sont quasiment inaccessibles.</li>
+</ol>
+<p><strong>Décision validée :</strong> corriger d’abord la progression et le rebirth, puis ajouter le contenu.</p>
+<hr />
+<h2 id="2-decisions-validees">2. Décisions validées</h2>
+<table>
+<thead>
+<tr>
+<th>Sujet</th>
+<th>Décision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rebirth one-time</td>
+<td>Oui, déployer la correction déjà codée</td>
+</tr>
+<tr>
+<td>Niveau max</td>
+<td>Garder 2100, mais rebalancer la courbe</td>
+</tr>
+<tr>
+<td>Bonus d’items</td>
+<td>Passer à des multiplicateurs plafonnés / bonus scalés</td>
+</tr>
+<tr>
+<td>Monétisation</td>
+<td>Aucune</td>
+</tr>
+<tr>
+<td>Nouvelles zones</td>
+<td>Après stabilisation de la courbe</td>
+</tr>
+<tr>
+<td>Bedrock shop/pets/armor</td>
+<td>Forms natives prévues en 2.3</td>
+</tr>
+<tr>
+<td>Contenu long terme</td>
+<td>Collection, mastery, contrats, sets, pets, saisons</td>
+</tr>
+<tr>
+<td>Ordre</td>
+<td>P0 → P1 → P2 → P3</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-diagnostic-chiffre">3. Diagnostic chiffré</h2>
+<h3 id="31-mur-de-progression">3.1 Mur de progression</h3>
+<p>Configuration actuelle :
+- <code>max-level: 2100</code>
+- <code>level-up-multiplier: 1.057</code>
+- meilleure pickaxe live : <strong>+120 000 000 EXP/bloc</strong>
+- meilleure armure : +1,6 M/piece
+- meilleur pet : +1,2 M
+- total ~<strong>126 M EXP/bloc</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Niveau</th>
+<th style="text-align: right;">EXP cumulée</th>
+<th style="text-align: right;">Blocs à 126M/bloc</th>
+<th style="text-align: right;">Temps à 1 bloc/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">7,1e12</td>
+<td style="text-align: right;">56 000</td>
+<td style="text-align: right;">~15 h</td>
+</tr>
+<tr>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">1,8e15</td>
+<td style="text-align: right;">14,3 M</td>
+<td style="text-align: right;">~165 jours</td>
+</tr>
+<tr>
+<td style="text-align: right;">550</td>
+<td style="text-align: right;">2,9e16</td>
+<td style="text-align: right;">230 M</td>
+<td style="text-align: right;">~7 ans</td>
+</tr>
+<tr>
+<td style="text-align: right;">600</td>
+<td style="text-align: right;">4,6e17</td>
+<td style="text-align: right;">3,7 Md</td>
+<td style="text-align: right;">~116 ans</td>
+</tr>
+<tr>
+<td style="text-align: right;">900</td>
+<td style="text-align: right;">7,7e24</td>
+<td style="text-align: right;">6,1e16</td>
+<td style="text-align: right;">impossible</td>
+</tr>
+<tr>
+<td style="text-align: right;">1260</td>
+<td style="text-align: right;">3,6e33</td>
+<td style="text-align: right;">2,8e25</td>
+<td style="text-align: right;">impossible</td>
+</tr>
+<tr>
+<td style="text-align: right;">2100</td>
+<td style="text-align: right;">6,0e53</td>
+<td style="text-align: right;">4,8e45</td>
+<td style="text-align: right;">impossible</td>
+</tr>
+</tbody>
+</table>
+<p>Conclusion : sans rebalance, les zones 19–40 et les rebirths 3–5 sont du contenu mort.</p>
+<h3 id="32-rebirth-farm">3.2 Rebirth farm</h3>
+<p>Sur le live 2.1.1, le rebirth 1 n’a pas de verrou de complétion.</p>
+<p>Un joueur peut :
+1. rebirth au niveau 140 ;
+2. remonter au niveau 140 en un bloc avec une bonne pickaxe ;
+3. refaire le rebirth 1 ;
+4. répéter pour un multiplicateur EXP et des points infinis.</p>
+<p>La correction existe déjà sur <code>feature/retention-2.2</code> :
+- <code>completedRebirths</code>
+- migration depuis l’ancien compteur
+- <code>prestige.one-time-portals: true</code>
+- affichage <code>✔ completed</code></p>
+<h3 id="33-economie">3.3 Économie</h3>
+<ul>
+<li>La pickaxe représente environ 95 % de la puissance.</li>
+<li>L’armure et les pets sont trop bon marché et vite négligés.</li>
+<li>Après la meilleure pickaxe, les coins ne servent plus à rien.</li>
+<li>Le Zentium n’a pas de sink.</li>
+<li>Les générateurs et l’AFK impriment de l’argent sans dépense récurrente.</li>
+</ul>
+<hr />
+<h2 id="4-priorites">4. Priorités</h2>
+<h3 id="p0-a-faire-avant-tout-nouveau-contenu">P0 — À faire avant tout nouveau contenu</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Tâche</th>
+<th>Pourquoi</th>
+<th>Critère d’acceptation</th>
+<th>Effort</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P0-1</td>
+<td>Déployer le rebirth one-time</td>
+<td>Empêche le farm infini</td>
+<td>Un portail ne peut être validé qu’une fois ; migration des joueurs existants</td>
+<td>S</td>
+</tr>
+<tr>
+<td>P0-2</td>
+<td>Rebalancer la courbe XP et les bonus d’items</td>
+<td>Rendre 500–2100 jouable</td>
+<td>Niveau 500 atteignable en temps raisonnable ; 2100 objectif long ; plus de contenu mort</td>
+<td>L</td>
+</tr>
+<tr>
+<td>P0-3</td>
+<td>Ajouter <code>/mt validate</code></td>
+<td>Éviter les IDs shop/items incohérents</td>
+<td>Tous les <code>giveitem</code>/<code>givearmor</code>/<code>givepet</code> sont vérifiés au démarrage</td>
+<td>S</td>
+</tr>
+<tr>
+<td>P0-4</td>
+<td>Ajouter <code>data-version</code></td>
+<td>Sécuriser les migrations</td>
+<td>Les fichiers joueurs ont une version et une migration explicite</td>
+<td>S</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Choix recommandé pour P0-2 :</strong>
+- courbe par paliers (early plus rapide, late plus lent) ;
+- bonus d’items convertis en multiplicateurs plafonnés ;
+- ou bonus plats scalés par zone avec un plafond <code>baseReward × N</code> ;
+- objectif : niveau 500 en ~30–50 h, niveau 2100 en ~250–400 h avec le stuff endgame.</p>
+<h3 id="p1-rendre-le-contenu-existant-pertinent-22">P1 — Rendre le contenu existant pertinent (2.2)</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Tâche</th>
+<th>Pourquoi</th>
+<th>Effort</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1-1</td>
+<td>Collection log</td>
+<td>Donner un objectif aux 40 mines, 37 pets, 35 sets, 34 pickaxes</td>
+<td>M</td>
+</tr>
+<tr>
+<td>P1-2</td>
+<td>Mine mastery</td>
+<td>Faire jouer toutes les mines, pas seulement la meilleure</td>
+<td>M</td>
+</tr>
+<tr>
+<td>P1-3</td>
+<td>Contrats quotidiens</td>
+<td>Boucle de connexion de 10–20 min</td>
+<td>M</td>
+</tr>
+<tr>
+<td>P1-4</td>
+<td>Niveaux de pets + évolution</td>
+<td>Les pets deviennent une progression, pas un statique</td>
+<td>M</td>
+</tr>
+<tr>
+<td>P1-5</td>
+<td>Bonus de set d’armure 2/3 pièces</td>
+<td>Les 35 sets deviennent des choix</td>
+<td>M</td>
+</tr>
+<tr>
+<td>P1-6</td>
+<td>Spécialisation pickaxe (Fortune/Velocity)</td>
+<td>Plusieurs builds au lieu d’une seule meilleure pickaxe</td>
+<td>M</td>
+</tr>
+<tr>
+<td>P1-7</td>
+<td>Sink Zentium</td>
+<td>Donner une utilité à la monnaie premium</td>
+<td>S</td>
+</tr>
+<tr>
+<td>P1-8</td>
+<td>Perfs : AFK batch, cache WG, cache leaderboard</td>
+<td>Tenir 100+ joueurs</td>
+<td>M</td>
+</tr>
+</tbody>
+</table>
+<h3 id="p2-extension-de-contenu-23">P2 — Extension de contenu (2.3)</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Contenu</th>
+<th>Détail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P2-1</td>
+<td>5 nouvelles zones</td>
+<td>Deep Dark, Crystal, Storm, Frozen, Celestial</td>
+</tr>
+<tr>
+<td>P2-2</td>
+<td>40–60 nouvelles mines</td>
+<td>8–10 mines par zone</td>
+</tr>
+<tr>
+<td>P2-3</td>
+<td>3 nouveaux rebirths</td>
+<td>Niveaux 6–8, multiplicateurs + cosmétiques</td>
+</tr>
+<tr>
+<td>P2-4</td>
+<td>20+ pets</td>
+<td>Familles par zone, évolutions</td>
+</tr>
+<tr>
+<td>P2-5</td>
+<td>15 sets d’armure</td>
+<td>Bonus 2/3 pièces</td>
+</tr>
+<tr>
+<td>P2-6</td>
+<td>15 pickaxes</td>
+<td>Branches endgame</td>
+</tr>
+<tr>
+<td>P2-7</td>
+<td>Classements saisonniers</td>
+<td>Reset mensuel, récompenses cosmétiques</td>
+</tr>
+<tr>
+<td>P2-8</td>
+<td>Événements</td>
+<td>Météore, double-ore, boss de mine</td>
+</tr>
+<tr>
+<td>P2-9</td>
+<td>Teams/guilds</td>
+<td>Mines de groupe, progression sociale</td>
+</tr>
+</tbody>
+</table>
+<h3 id="p3-endgame-et-polish">P3 — Endgame et polish</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Tâche</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P3-1</td>
+<td>Arbre de talents de prestige</td>
+</tr>
+<tr>
+<td>P3-2</td>
+<td>Battle pass gratuit (sans monétisation)</td>
+</tr>
+<tr>
+<td>P3-3</td>
+<td>Trading / auction house avec anti-dupe</td>
+</tr>
+<tr>
+<td>P3-4</td>
+<td>Cosmétiques : trails, auras de pets, préfixes</td>
+</tr>
+<tr>
+<td>P3-5</td>
+<td>Éditeur d’items admin + audit log</td>
+</tr>
+<tr>
+<td>P3-6</td>
+<td>Forms Bedrock natives shop/pets/armor</td>
+</tr>
+<tr>
+<td>P3-7</td>
+<td>Onboarding mobile et actions rapides</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-objectif-de-progression-recommande">5. Objectif de progression recommandé</h2>
+<table>
+<thead>
+<tr>
+<th>Palier</th>
+<th style="text-align: right;">Objectif de temps</th>
+<th>Objectif de contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Niveau 100</td>
+<td style="text-align: right;">15–30 min</td>
+<td>Zones 1–3</td>
+</tr>
+<tr>
+<td>Niveau 300</td>
+<td style="text-align: right;">2–4 h</td>
+<td>Zones 4–6</td>
+</tr>
+<tr>
+<td>Niveau 500</td>
+<td style="text-align: right;">30–50 h</td>
+<td>Zones 7–10, rebirths 1–2</td>
+</tr>
+<tr>
+<td>Niveau 1000</td>
+<td style="text-align: right;">100–160 h</td>
+<td>Zones 11–20, rebirths 3–4</td>
+</tr>
+<tr>
+<td>Niveau 1500</td>
+<td style="text-align: right;">200–280 h</td>
+<td>Zones 21–30</td>
+</tr>
+<tr>
+<td>Niveau 2100</td>
+<td style="text-align: right;">300–450 h</td>
+<td>Zones 31–40, rebirth 5</td>
+</tr>
+</tbody>
+</table>
+<p>Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation avant modification.</p>
+<hr />
+<h2 id="6-ordre-dexecution">6. Ordre d’exécution</h2>
+<ol>
+<li><strong>Déployer P0-1</strong> : rebirth one-time sur le live.</li>
+<li><strong>Simuler et rebalancer P0-2</strong> : courbe + bonus d’items.</li>
+<li><strong>Ajouter P0-3/P0-4</strong> : validateur et data-version.</li>
+<li><strong>Développer P1</strong> : collection, mastery, contrats, pets, sets, spécialisations.</li>
+<li><strong>Tester 2.2</strong> en conditions réelles.</li>
+<li><strong>Développer P2</strong> : 5 zones, mines, rebirths, pets/armures/pickaxes.</li>
+<li><strong>P3</strong> : endgame, social, cosmétiques, admin, Bedrock natif.</li>
+</ol>
+<hr />
+<h2 id="7-deja-fait">7. Déjà fait</h2>
+<ul>
+<li>2.1.1 live : forms Bedrock catégorisées, icônes, couleurs.</li>
+<li>Boutons Shop/Pets/Armor corrigés via <code>dm open</code>.</li>
+<li>Icônes deepslate/barrier/compass/dyes corrigées.</li>
+<li>Sauvegardes atomiques + autosave.</li>
+<li>Identité PDC des items custom.</li>
+<li><code>/prestige confirm</code>.</li>
+<li>Permissions admin allowlist.</li>
+<li><code>feature/retention-2.2</code> : admin player management + rebirth completion (pas encore live).</li>
+</ul>
+<hr />
+<h2 id="8-checklist-de-validation">8. Checklist de validation</h2>
+<ul>
+<li>[ ] P0-1 rebirth one-time déployé et testé</li>
+<li>[ ] P0-2 courbe simulée et validée</li>
+<li>[ ] P0-3 validateur opérationnel</li>
+<li>[ ] P0-4 data-version en place</li>
+<li>[ ] P1-1 collection log</li>
+<li>[ ] P1-2 mine mastery</li>
+<li>[ ] P1-3 contrats quotidiens</li>
+<li>[ ] P1-4 pets niveaux/évolution</li>
+<li>[ ] P1-5 bonus de sets</li>
+<li>[ ] P1-6 spécialisations pickaxe</li>
+<li>[ ] P1-7 sink Zentium</li>
+<li>[ ] P1-8 perfs validées</li>
+<li>[ ] P2 extension 5 zones</li>
+<li>[ ] P3 endgame</li>
+</ul>
+<hr />
+<h2 id="9-fichiers-de-reference">9. Fichiers de référence</h2>
+<ul>
+<li><code>MECHANICS_REVIEW.md</code> — analyse complète</li>
+<li><code>CONTENT_ROADMAP.md</code> — roadmap de contenu</li>
+<li><code>AUDIT_REPORT.md</code> — audit technique</li>
+<li><code>BEDROCK_REPORT.md</code> — compatibilité Bedrock</li>
+<li><code>RELEASE_CHECKLIST.md</code> — checklist de release</li>
+<li><code>FEATURE_PROPOSALS.md</code> — 32 idées bonus</li>
+</ul>
+<hr />
+<p><strong>Validé par :</strong> XPaladiumyX<br />
+<strong>Prochaine action immédiate :</strong> déployer P0-1, puis lancer la simulation P0-2.</p>
+</body>
+</html>
