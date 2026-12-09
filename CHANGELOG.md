@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.1 - Mine mastery unlock messages
+
+- Added an English chat notification when a player unlocks a mine mastery tier.
+- The message shows the mine name, the new tier, total stars and the current global bonus.
+- Completing the final tier of a mine sends a dedicated mine mastered message.
+- No data or gameplay changes.
+
 ## 2.3.0 - Mine Mastery (P1-2)
 
 - Added per-mine block counters for all 40 mines.

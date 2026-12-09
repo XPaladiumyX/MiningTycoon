@@ -88,9 +88,19 @@ public class MineMasteryManager {
         int after = getTier(data, zone);
         if (after > before) {
             String name = plugin.getCollectionLogManager().getMineName(zone);
+            int stars = getStars(data);
+            double bonus = (getGlobalMultiplier(data) - 1) * 100;
             ActionBarUtil.sendActionBar(player, "§bMine Mastery §8» §f" + name
                     + " §7tier §e" + after + "§7/§e" + getMaxTier()
-                    + " §8(" + String.format("%.1f", (getGlobalMultiplier(data) - 1) * 100) + "% global)");
+                    + " §8(" + String.format("%.1f", bonus) + "% global)");
+            player.sendMessage("§b§lMINE MASTERY §8» §f" + name
+                    + " §7reached §bTier " + after + " §7and earned §e1 star§7. §8(§e"
+                    + stars + "§7/§e" + getMaxStars() + " stars, §a+"
+                    + String.format("%.1f", bonus) + "% §7global bonus§8)");
+            if (after >= getMaxTier()) {
+                player.sendMessage("§b§lMINE MASTERY §8» §aMine mastered: §f" + name
+                        + "§a, all tiers complete!");
+            }
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.35f, 1.6f);
         }
     }
