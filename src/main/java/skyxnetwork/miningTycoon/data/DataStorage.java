@@ -116,6 +116,14 @@ public class DataStorage {
         data.setExperienceNeeded(config.getDouble("experienceNeeded", 100));
         data.setPrestige(config.getInt("prestige", 0));
         data.setRebirthPoints(config.getInt("rebirthPoints", 0));
+
+        if (config.contains("completedRebirths")) {
+            data.setCompletedRebirths(config.getIntegerList("completedRebirths"));
+        } else {
+            // Migration from pre-2.2 data: infer completed portals from the
+            // prestige counter so existing players are not blocked or farmed.
+            data.setCompletedRebirths(inferCompletedRebirths(data.getPrestige()));
+        }
         data.setExpMultiplierBonus(config.getDouble("expMultiplierBonus", 0.0));
         data.setDropMessagesEnabled(config.getBoolean("dropMessagesEnabled", true));
         data.setLevelUpSoundEnabled(config.getBoolean("levelUpSoundEnabled", true));
@@ -180,7 +188,8 @@ public class DataStorage {
                 data.getTotalMoneyEarned(),
                 data.getLastKnownBalance(),
                 data.getTotalZentiumEarned(),
-                data.getLastKnownZentium()
+                data.getLastKnownZentium(),
+                data.getCompletedRebirths().stream().sorted().toList()
         );
     }
 
@@ -204,6 +213,7 @@ public class DataStorage {
         config.set("lastKnownBalance", snapshot.lastKnownBalance());
         config.set("totalZentiumEarned", snapshot.totalZentiumEarned());
         config.set("lastKnownZentium", snapshot.lastKnownZentium());
+        config.set("completedRebirths", snapshot.completedRebirths());
 
         try {
             config.save(temporary);
@@ -220,6 +230,16 @@ public class DataStorage {
         } catch (AtomicMoveNotSupportedException unsupported) {
             Files.move(source, target, StandardCopyOption.REPLACE_EXISTING);
         }
+    }
+
+    private List<Integer> inferCompletedRebirths(int prestige) {
+        List<Integer> result = new ArrayList<>();
+        if (prestige >= 1) result.add(1);
+        if (prestige >= 3) result.add(2);
+        if (prestige >= 6) result.add(3);
+        if (prestige >= 10) result.add(4);
+        if (prestige >= 15) result.add(5);
+        return result;
     }
 
     private record PendingWrite(UUID uuid, PlayerSnapshot snapshot) {
@@ -239,7 +259,8 @@ public class DataStorage {
             double totalMoneyEarned,
             double lastKnownBalance,
             double totalZentiumEarned,
-            double lastKnownZentium
+            double lastKnownZentium,
+            List<Integer> completedRebirths
     ) {
     }
 }

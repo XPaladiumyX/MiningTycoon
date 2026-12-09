@@ -83,6 +83,12 @@ public class PrestigeManager {
             return;
         }
 
+        boolean oneTime = plugin.getConfig().getBoolean("prestige.one-time-portals", true);
+        if (oneTime && data.isRebirthCompleted(rebirthNumber)) {
+            player.sendMessage("§c⛔ You have already completed rebirth " + rebirthNumber + ".");
+            return;
+        }
+
         if (config.isResetLevel()) {
             // Reset player money to 0 on rebirth
             if (plugin.getEconomyManager().isEnabled()) {
@@ -95,6 +101,7 @@ public class PrestigeManager {
         int rebirthPoints = config.getRewards().getOrDefault("rebirth-points", rebirthNumber);
         data.addPrestige(rebirthPoints);
         data.addExpMultiplierBonus(config.getExpMultiplierBonus());
+        data.markRebirthCompleted(rebirthNumber);
 
         for (Map.Entry<String, Integer> reward : config.getRewards().entrySet()) {
             String rewardType = reward.getKey();

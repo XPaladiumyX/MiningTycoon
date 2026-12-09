@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.2 - Rebirth completion
+
+- Each rebirth portal can only be completed once per player (`prestige.one-time-portals: true`).
+- Existing prestige counters are migrated to `completedRebirths` on first load (1/3/6/10/15 thresholds).
+- `/prestige` now shows completed rebirths.
+- Prevents farming rebirth 1 for infinite EXP multipliers and prestige points.
+
 ## 2.1.1 - Bedrock form polish
 
 - Rebuilt the Bedrock main menu as colour-coded categories: Progression, Mines & Shop, Services.

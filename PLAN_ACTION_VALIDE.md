@@ -2,7 +2,7 @@
 
 **Date :** 9 décembre 2026  
 **Statut :** validé par XPaladiumyX  
-**Version live :** 2.1.1  
+**Version live :** 2.1.2  
 **Branche release :** `release-prep`  
 **Branche 2.2 :** `feature/retention-2.2`
 
@@ -183,13 +183,14 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 - Identité PDC des items custom.
 - `/prestige confirm`.
 - Permissions admin allowlist.
-- `feature/retention-2.2` : admin player management + rebirth completion (pas encore live).
+- 2.1.2 live : rebirth one-time + migration `completedRebirths`.
+- `feature/retention-2.2` : admin player management (pas encore live).
 
 ---
 
 ## 8. Checklist de validation
 
-- [ ] P0-1 rebirth one-time déployé et testé
+- [x] P0-1 rebirth one-time déployé et testé
 - [ ] P0-2 courbe simulée et validée
 - [ ] P0-3 validateur opérationnel
 - [ ] P0-4 data-version en place
@@ -218,4 +219,4 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 ---
 
 **Validé par :** XPaladiumyX  
-**Prochaine action immédiate :** déployer P0-1, puis lancer la simulation P0-2.
+**Prochaine action immédiate :** lancer la simulation P0-2 (courbe XP + bonus d’items).

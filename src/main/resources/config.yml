@@ -369,6 +369,10 @@ prestige:
     yaw: -180
     pitch: 0.5
 
+  # Each rebirth portal can only be completed once per player.
+  # Existing prestige counters are migrated on first load.
+  one-time-portals: true
+
   portals:
 
     # ── Rebirth 1 — Fin Zone 1 — Level 240 ──────────────────────────────────

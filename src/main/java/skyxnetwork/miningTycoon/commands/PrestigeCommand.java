@@ -73,11 +73,12 @@ public class PrestigeCommand implements CommandExecutor {
         for (int i = 1; i <= rebirthCount; i++) {
             PrestigeManager.RebirthConfig config = plugin.getPrestigeManager().getRebirthConfig(i);
             if (config != null) {
+                boolean completed = data.isRebirthCompleted(i);
                 boolean canRebirth = data.getLevel() >= config.getLevelRequirement();
-                String status = canRebirth ? "§a✓" : "§c✗";
+                String status = completed ? "§a✔ completed" : canRebirth ? "§a✓" : "§c✗";
                 int multiplier = (int) (config.getExpMultiplierBonus() * 100);
                 int points = config.getRewards().getOrDefault("rebirth-points", 0);
-                player.sendMessage("§f" + i + ". §dRebirth " + i + " §7(Level " + config.getLevelRequirement() + "+)" + status);
+                player.sendMessage("§f" + i + ". §dRebirth " + i + " §7(Level " + config.getLevelRequirement() + "+) " + status);
                 player.sendMessage("    §7EXP Bonus: §e+" + multiplier + "%  §7Points: §6+" + points);
             }
         }
