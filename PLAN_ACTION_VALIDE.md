@@ -2,7 +2,7 @@
 
 **Date :** 9 décembre 2026  
 **Statut :** validé par XPaladiumyX  
-**Version live :** 2.6.0  
+**Version live :** 2.6.1  
 **Branche release :** `release-prep`  
 **Branche 2.2 :** `feature/retention-2.2`
 
@@ -199,6 +199,7 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 - 2.5.0 live : niveaux de pets, 4 stades d’évolution, bonus croissants, GUI et formulaire Bedrock.
 - 2.5.1 live : polish des pets, lore dynamique et messages d’évolution enrichis.
 - 2.6.0 live : progression des pets stockée sur l’item pour le trade et l’auction house, migration des anciens niveaux.
+- 2.6.1 live : vérification et rafraîchissement trade des pioches et armures.
 - `feature/retention-2.2` : admin player management (pas encore live).
 
 ---

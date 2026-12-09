@@ -42,6 +42,7 @@ public class CollectionLogListener implements Listener {
         }
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (player.isOnline()) {
+                plugin.getItemManager().stampInventory(player);
                 plugin.getCollectionLogManager().scanInventory(player);
                 plugin.getPetLevelManager().refreshInventoryLore(player);
             }

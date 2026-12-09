@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.6.1 - Trade compatibility refresh
+
+- Refreshes pickaxe and armor item identity and lore after inventory changes and trades.
+- Confirms pickaxes and armor already derive their bonuses from the item itself, so stats follow trades and auction storage.
+- No changes to pet progression.
+
 ## 2.6.0 - Tradeable pet progression
 
 - Pet level, EXP and evolution are now stored on the pet item instead of player data.
