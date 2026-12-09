@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.3 - Leaderboard back button fix
+
+- Fixed the Java leaderboard Back button: type-view titles no longer bypass the click handler.
+- No data or gameplay changes.
+
 ## 2.2.2 - Leaderboard layout and pages
 
 - Java leaderboard entries are now centered in two rows of five, with realistic player heads.

@@ -130,7 +130,7 @@ public class LeaderboardGUI implements Listener {
             return;
         }
         String title = event.getView().getTitle();
-        if (!title.startsWith("§8§lLeaderboard")) {
+        if (!isLeaderboardTitle(title)) {
             return;
         }
         event.setCancelled(true);
@@ -171,6 +171,18 @@ public class LeaderboardGUI implements Listener {
         } else if (event.getSlot() == 53) {
             openType(player, type, page + 1);
         }
+    }
+
+    private boolean isLeaderboardTitle(String title) {
+        if (title.equals(MAIN_TITLE)) {
+            return true;
+        }
+        for (LeaderboardService.Type type : LeaderboardService.Type.values()) {
+            if (title.startsWith(TYPE_PREFIX + type.label())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private int parsePage(String title) {
