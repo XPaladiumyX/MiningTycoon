@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.2.1 - AFK zone teleport timing
+
+- AFK zone detection and teleport run every tick again, so players are sent to the top immediately.
+- EXP, coin, AFK-time and title updates stay batched once per second to keep the P1-8 performance gains.
+- The reward amount still matches the previous per-tick rates.
+
 ## 3.2.0 - P1-8 performance
 
 - AFK rewards now run in one 20-tick batch per second instead of every tick.

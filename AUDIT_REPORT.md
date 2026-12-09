@@ -52,7 +52,7 @@
 |---|---|---|---|
 | High | `tasks/LevelCheckTask.java:23-42` | Iterated every preloaded offline `PlayerData` every second, calling `Bukkit.getPlayer` twice per entry. | **Fixed:** only online players are iterated. |
 | High | `managers/AFKManager.java:70-107` | Synchronous full-file AFK save every 60–150s. | **Fixed:** async snapshot writer. |
-| Medium | `tasks/AFKRewardTask.java:27-104` | Ran every tick and performed inventory lookups, Vault deposits and title sends per player in the zone. | **Fixed:** 20-tick batch with the same per-tick reward rates, one inventory scan, one economy call and one title per second. |
+| Medium | `tasks/AFKRewardTask.java:27-104` | Ran every tick and performed inventory lookups, Vault deposits and title sends per player in the zone. | **Fixed:** tick-level teleport, once-per-second reward flush with the same per-tick rates, one inventory scan, one economy call and one title per second. |
 | Medium | `listeners/BlockBreakListener.java:274-301` | Every VeinMiner proc scans a 3×3×3 cube and calls `getBlockAt`/reward lookups; acceptable at current scale. | Remaining: batch/cache at high player counts. |
 | Medium | `placeholders/MiningTycoonPlaceholders.java:155-330` | Each top placeholder sorted the full player map; a scoreboard requesting 10 placeholders sorted 10 times. | **Fixed:** 5-second cached leaderboard snapshots shared by GUIs, Bedrock forms, My Stats and placeholders. |
 | Medium | `listeners/PlayerMoveListener.java` + `managers/WorldGuardManager.java` | WorldGuard regions were queried up to three times per block movement. | **Fixed:** per-block cache (5 s) plus one from/to query per movement event; cache is cleared on reload. |

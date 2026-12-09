@@ -305,8 +305,7 @@ public final class MiningTycoon extends JavaPlugin {
     private void startTasks() {
         new LevelCheckTask(this).runTaskTimer(this, 20L, 20L);
         new RegionTimeTask(this).runTaskTimer(this, 100L, 100L);
-        new AFKRewardTask(this).runTaskTimer(this,
-                AFKRewardTask.BATCH_TICKS, AFKRewardTask.BATCH_TICKS);
+        new AFKRewardTask(this).runTaskTimer(this, 1L, 1L);
         new AFKCheckTask(this).runTaskTimer(this, 20L, 20L);
         new MiningHasteTask(this).runTaskTimer(this, 40L, 20L);
 
