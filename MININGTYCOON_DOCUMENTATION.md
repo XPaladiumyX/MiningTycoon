@@ -132,7 +132,7 @@ skyxnetwork.miningTycoon/
 - Every level grants +2% to the pet bonus, and each evolution adds another bonus.
 - At max level a pet reaches Stage IV and keeps its final bonus.
 - Java gets a paginated chest GUI; Bedrock gets a paginated native form with a detail view.
-- Pet level, stage, EXP and effective bonus are shown in the pet item lore and collection log.
+- Pet level, stage, EXP and effective bonus are shown in the pet item lore and the Pet Levels menu. The collection log tracks species discovery and points to `/petlevels`.
 - Level-ups use action bar feedback; evolutions and max level use chat messages.
 - Level, EXP and evolution are stored on the pet item itself, so trade and auction systems transfer the stats with the item.
 - Each pet copy has independent progression.
