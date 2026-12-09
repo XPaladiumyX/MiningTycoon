@@ -94,6 +94,11 @@ public class BlockBreakListener implements Listener {
             }
         }
 
+        if (!isDefaultBlock) {
+            plugin.getCollectionLogManager().scanEquipment(player);
+            plugin.getCollectionLogManager().discoverMine(player, requiredZone);
+        }
+
         event.setCancelled(true);
 
         boolean overlevel = !isDefaultBlock && isOverlevel(data, requiredZone);

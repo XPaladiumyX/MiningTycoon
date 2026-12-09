@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.0 - Collection Log (P1-1)
+
+- Added a persistent collection log for 40 mines, 34 pickaxes, 35 armor sets (105 pieces) and 37 pets.
+- Discoveries are stored per player in `collection.pickaxes`, `collection.armor`, `collection.pets` and `collection.mines`.
+- Mines are discovered by mining them or using fast travel; equipment is scanned on join, on mining and when opening the log.
+- Added `/collection` (`/cl`) with a Java chest GUI and a native Bedrock form.
+- Added a Collection Log entry to the Java main menu and Bedrock progression form.
+- Added progress summaries and discovery sounds/action bars.
+- No stat bonuses attached yet; this is a collection/objective system.
+
 ## 2.1.5 - Validation and explicit data migrations
 
 - Added `/miningtycoon validate`: checks item YAML, duplicate custom-model-data, DeluxeMenus giveitem/givearmor/givepet IDs, mines, FastTP, portals, settings and player-data versions.

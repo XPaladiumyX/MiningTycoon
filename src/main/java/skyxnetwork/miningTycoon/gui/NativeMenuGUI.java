@@ -55,6 +55,10 @@ public class NativeMenuGUI implements Listener {
                 .setName("&e&lSettings")
                 .setLore("&7Toggle drop messages", "&eClick to change")
                 .build());
+        inventory.setItem(26, new ItemBuilder(Material.KNOWLEDGE_BOOK)
+                .setName("&d&lCollection Log")
+                .setLore("&7Mines, pickaxes, armor and pets", "&eClick to open")
+                .build());
         inventory.setItem(28, new ItemBuilder(Material.PAPER)
                 .setName("&6&lLeaderboard")
                 .setLore("&7Top levels", "&eClick to view")
@@ -103,6 +107,7 @@ public class NativeMenuGUI implements Listener {
                     }
                 });
             }
+            case 26 -> closeAndRun(player, "collection");
             case 28 -> closeAndRun(player, "mt top level");
             case 30 -> closeAndRun(player, "index");
             case 32 -> closeAndRun(player, "lobby");

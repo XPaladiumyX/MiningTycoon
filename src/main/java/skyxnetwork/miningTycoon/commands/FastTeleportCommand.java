@@ -95,6 +95,7 @@ public class FastTeleportCommand implements CommandExecutor {
         }
 
         player.teleport(plugin.getFastTPManager().getLocation(zone));
+        plugin.getCollectionLogManager().discoverMine(player, zone);
         player.sendMessage("§7[§e!§7] §aTeleported to zone " + zone + "!");
         return true;
     }
@@ -297,6 +298,7 @@ public class FastTeleportCommand implements CommandExecutor {
 
         player.closeInventory();
         player.teleport(plugin.getFastTPManager().getLocation(zone));
+        plugin.getCollectionLogManager().discoverMine(player, zone);
         player.sendMessage("§7[§e!§7] §aTeleported to zone " + zone + "!");
     }
 }

@@ -88,6 +88,20 @@ public class BedrockSupport {
         }
     }
 
+    public boolean openCollection(Player player) {
+        if (!isBedrock(player)) {
+            return false;
+        }
+        try {
+            forms.openCollection(player);
+            return true;
+        } catch (Throwable throwable) {
+            plugin.getLogger().warning("Could not open the Bedrock collection form for " + player.getName()
+                    + ": " + throwable.getClass().getSimpleName());
+            return false;
+        }
+    }
+
     public Lang lang() {
         return lang;
     }

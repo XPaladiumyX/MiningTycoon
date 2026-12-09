@@ -10,6 +10,7 @@ import org.geysermc.cumulus.util.FormImage;
 import org.geysermc.floodgate.api.FloodgateApi;
 import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.data.PlayerData;
+import skyxnetwork.miningTycoon.managers.CollectionLogManager;
 import skyxnetwork.miningTycoon.managers.FastTPManager;
 import skyxnetwork.miningTycoon.managers.PrestigePortalManager;
 import skyxnetwork.miningTycoon.utils.Lang;
@@ -114,6 +115,7 @@ public class BedrockFormService {
         add(form, actions, tr(player, "menu.stats"), ICON_STATS, () -> openStats(player));
         add(form, actions, tr(player, "menu.prestige"), ICON_PRESTIGE, () -> openPrestige(player));
         add(form, actions, tr(player, "menu.leaderboard"), ICON_LEADERBOARD, () -> openLeaderboard(player));
+        add(form, actions, tr(player, "collection.title"), ICON_HELP, () -> openCollection(player));
         add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openMainMenu(player));
 
         handler(form, actions);
@@ -183,6 +185,125 @@ public class BedrockFormService {
 
         handler(form, actions);
         send(player, form.build());
+    }
+
+    public void openCollection(Player player) {
+        plugin.getCollectionLogManager().scanInventory(player);
+        CollectionLogManager.Progress progress = plugin.getCollectionLogManager().getProgress(player);
+        List<Runnable> actions = new ArrayList<>();
+        SimpleForm.Builder form = SimpleForm.builder()
+                .title(tr(player, "collection.title"))
+                .content(tr(player, "collection.content", progress.summary()));
+        add(form, actions, tr(player, "collection.mines"), ICON_MINES,
+                () -> openCollectionCategory(player, "mines", 0));
+        add(form, actions, tr(player, "collection.pickaxes"), ICON_MINES,
+                () -> openCollectionCategory(player, "pickaxes", 0));
+        add(form, actions, tr(player, "collection.armor"), ICON_ARMOR,
+                () -> openCollectionCategory(player, "armor", 0));
+        add(form, actions, tr(player, "collection.pets"), ICON_PETS,
+                () -> openCollectionCategory(player, "pets", 0));
+        add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openProgressionMenu(player));
+        handler(form, actions);
+        send(player, form.build());
+    }
+
+    private void openCollectionCategory(Player player, String type, int requestedPage) {
+        CollectionLogManager manager = plugin.getCollectionLogManager();
+        int total = collectionSize(type);
+        int perPage = 8;
+        int pages = Math.max(1, (int) Math.ceil(total / (double) perPage));
+        int page = Math.max(0, Math.min(pages - 1, requestedPage));
+        List<Runnable> actions = new ArrayList<>();
+        String categoryName = switch (type) {
+            case "mines" -> tr(player, "collection.mines");
+            case "pickaxes" -> tr(player, "collection.pickaxes");
+            case "armor" -> tr(player, "collection.armor");
+            default -> tr(player, "collection.pets");
+        };
+        SimpleForm.Builder form = SimpleForm.builder()
+                .title(tr(player, "collection.page", categoryName,
+                        String.valueOf(page + 1), String.valueOf(pages)))
+                .content(tr(player, "collection.content", manager.getProgress(player).summary()));
+
+        int start = page * perPage;
+        int end = Math.min(total, start + perPage);
+        for (int index = start; index < end; index++) {
+            CollectionEntry entry = collectionEntry(player, type, index);
+            form.button(entry.label(), FormImage.Type.PATH, entry.icon());
+            actions.add(null);
+        }
+        if (page > 0) {
+            final int previous = page - 1;
+            add(form, actions, tr(player, "fasttp.previous"), ICON_BACK,
+                    () -> openCollectionCategory(player, type, previous));
+        }
+        if (page < pages - 1) {
+            final int following = page + 1;
+            add(form, actions, tr(player, "fasttp.next"), ICON_BACK,
+                    () -> openCollectionCategory(player, type, following));
+        }
+        add(form, actions, tr(player, "collection.back"), ICON_BACK, () -> openCollection(player));
+        handler(form, actions);
+        send(player, form.build());
+    }
+
+    private int collectionSize(String type) {
+        return switch (type) {
+            case "mines" -> 40;
+            case "pickaxes" -> plugin.getItemManager().getAllPickaxeIds().size();
+            case "armor" -> plugin.getCollectionLogManager().getArmorSets().size();
+            default -> plugin.getItemManager().getAllPetIds().size();
+        };
+    }
+
+    private CollectionEntry collectionEntry(Player player, String type, int index) {
+        CollectionLogManager manager = plugin.getCollectionLogManager();
+        var data = plugin.getPlayerDataManager().getPlayerData(player);
+        if (type.equals("mines")) {
+            int zone = index + 1;
+            boolean found = manager.isMineDiscovered(data, zone);
+            String name = manager.getMineName(zone);
+            String label = (found ? tr(player, "collection.found") : tr(player, "collection.missing"))
+                    + " §r" + name;
+            return new CollectionEntry(label, blockIcon(zone));
+        }
+        if (type.equals("pickaxes")) {
+            java.util.List<String> ids = new java.util.ArrayList<>(plugin.getItemManager().getAllPickaxeIds());
+            String id = ids.get(index);
+            boolean found = manager.isPickaxeDiscovered(data, id);
+            String name = manager.prettyItemName(plugin.getItemManager().getPickaxe(id));
+            String label = (found ? tr(player, "collection.found") : tr(player, "collection.missing"))
+                    + " §r" + name;
+            return new CollectionEntry(label, materialIcon(plugin.getItemManager().getPickaxe(id)));
+        }
+        if (type.equals("armor")) {
+            CollectionLogManager.ArmorSet set = manager.getArmorSets().get(index);
+            int owned = set.owned(data);
+            boolean complete = set.isComplete(data);
+            String label = (complete ? tr(player, "collection.found") : tr(player, "collection.missing"))
+                    + " §r" + set.name() + " §7(" + owned + "/" + set.pieces().size() + ")";
+            var icon = set.pieces().isEmpty() ? null : plugin.getItemManager().getArmor(set.pieces().get(0));
+            return new CollectionEntry(label, materialIcon(icon));
+        }
+        java.util.List<String> ids = new java.util.ArrayList<>(plugin.getItemManager().getAllPetIds());
+        String id = ids.get(index);
+        boolean found = manager.isPetDiscovered(data, id);
+        String name = manager.prettyItemName(plugin.getItemManager().getPet(id));
+        String label = (found ? tr(player, "collection.found") : tr(player, "collection.missing"))
+                + " §r" + name;
+        return new CollectionEntry(label, "textures/items/bone");
+    }
+
+    private String materialIcon(org.bukkit.inventory.ItemStack item) {
+        if (item == null || item.getType() == Material.AIR) {
+            return "textures/items/paper";
+        }
+        Material material = item.getType();
+        String name = material.name().toLowerCase(Locale.ROOT);
+        return "textures/" + (material.isBlock() ? "blocks" : "items") + "/" + name;
+    }
+
+    private record CollectionEntry(String label, String icon) {
     }
 
     public void openPrestige(Player player) {

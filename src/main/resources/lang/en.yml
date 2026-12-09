@@ -64,3 +64,19 @@ help:
 
 common:
   closed: "§7Closed."
+
+collection:
+  title: "§d§lCollection Log"
+  content: "§7Track your discoveries across the mining world.
+
+§e%s"
+  mines: "§b§lMines"
+  pickaxes: "§6§lPickaxes"
+  armor: "§a§lArmor Sets"
+  pets: "§d§lPets"
+  back: "§7« Back"
+  page: "§d§lCollection: %s §7(%s/%s)"
+  found: "§a✔ Discovered"
+  missing: "§c✖ Not discovered"
+  set: "§7Pieces: §e%s§7/§e%s"
+  summary: "§7Mines §e%s§7/§e%s §8| §7Pickaxes §e%s§7/§e%s\n§7Sets §e%s§7/§e%s §8| §7Pets §e%s§7/§e%s"

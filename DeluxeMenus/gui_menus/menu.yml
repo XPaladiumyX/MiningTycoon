@@ -105,6 +105,17 @@ items:
     - "&e&lCLICK TO OPEN IT"
     left_click_commands:
       - '[player] mtarmor'
+  'collection':
+    material: KNOWLEDGE_BOOK
+    slot: 22
+    item_flags: [HIDE_ATTRIBUTES]
+    display_name: "&dCollection Log"
+    lore:
+    - "&7Mines, pickaxes, armor and pets"
+    - ""
+    - "&e&lCLICK TO OPEN IT"
+    left_click_commands:
+      - '[player] collection'
   'lobby':
     material: compass
     slot: 45

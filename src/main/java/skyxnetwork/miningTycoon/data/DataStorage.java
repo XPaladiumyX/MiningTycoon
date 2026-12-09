@@ -144,6 +144,10 @@ public class DataStorage {
             // prestige counter so existing players are not blocked or farmed.
             data.setCompletedRebirths(inferCompletedRebirths(data.getPrestige()));
         }
+        data.setDiscoveredPickaxes(config.getStringList("collection.pickaxes"));
+        data.setDiscoveredArmor(config.getStringList("collection.armor"));
+        data.setDiscoveredPets(config.getStringList("collection.pets"));
+        data.setDiscoveredMines(config.getIntegerList("collection.mines"));
         data.setExpMultiplierBonus(config.getDouble("expMultiplierBonus", 0.0));
         data.setDropMessagesEnabled(config.getBoolean("dropMessagesEnabled", true));
         data.setLevelUpSoundEnabled(config.getBoolean("levelUpSoundEnabled", true));
@@ -222,6 +226,10 @@ public class DataStorage {
                 data.getTotalZentiumEarned(),
                 data.getLastKnownZentium(),
                 data.getCompletedRebirths().stream().sorted().toList(),
+                data.getDiscoveredPickaxes().stream().sorted().toList(),
+                data.getDiscoveredArmor().stream().sorted().toList(),
+                data.getDiscoveredPets().stream().sorted().toList(),
+                data.getDiscoveredMines().stream().sorted().toList(),
                 data.getDataVersion()
         );
     }
@@ -247,6 +255,10 @@ public class DataStorage {
         config.set("totalZentiumEarned", snapshot.totalZentiumEarned());
         config.set("lastKnownZentium", snapshot.lastKnownZentium());
         config.set("completedRebirths", snapshot.completedRebirths());
+        config.set("collection.pickaxes", snapshot.discoveredPickaxes());
+        config.set("collection.armor", snapshot.discoveredArmor());
+        config.set("collection.pets", snapshot.discoveredPets());
+        config.set("collection.mines", snapshot.discoveredMines());
         config.set("data-version", snapshot.dataVersion());
 
         try {
@@ -295,6 +307,10 @@ public class DataStorage {
             double totalZentiumEarned,
             double lastKnownZentium,
             List<Integer> completedRebirths,
+            List<String> discoveredPickaxes,
+            List<String> discoveredArmor,
+            List<String> discoveredPets,
+            List<Integer> discoveredMines,
             int dataVersion
     ) {
     }

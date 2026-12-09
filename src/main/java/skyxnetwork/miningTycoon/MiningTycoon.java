@@ -7,6 +7,7 @@ import skyxnetwork.miningTycoon.bedrock.BedrockSupport;
 import skyxnetwork.miningTycoon.commands.*;
 import skyxnetwork.miningTycoon.data.DataStorage;
 import skyxnetwork.miningTycoon.gui.AdminGUINew;
+import skyxnetwork.miningTycoon.gui.CollectionLogGUI;
 import skyxnetwork.miningTycoon.gui.NativeMenuGUI;
 import skyxnetwork.miningTycoon.gui.PrestigePortalGUI;
 import skyxnetwork.miningTycoon.listeners.AFKActivityListener;
@@ -53,6 +54,8 @@ public final class MiningTycoon extends JavaPlugin {
     private BedrockSupport bedrockSupport;
     private NativeMenuGUI nativeMenuGUI;
     private ValidationService validationService;
+    private CollectionLogManager collectionLogManager;
+    private CollectionLogGUI collectionLogGUI;
 
     // GUI
     private PrestigePortalGUI prestigePortalGUI;
@@ -95,9 +98,11 @@ public final class MiningTycoon extends JavaPlugin {
         areaGateManager = new AreaGateManager(this);
         fastTPManager = new FastTPManager(this);
         communityGeneratorConfig = new CommunityGeneratorConfig(this);
+        collectionLogManager = new CollectionLogManager(this);
 
         // Initialize GUI and optional Bedrock form bridge.
         prestigePortalGUI = new PrestigePortalGUI(this);
+        collectionLogGUI = new CollectionLogGUI(this);
         nativeMenuGUI = new NativeMenuGUI(this);
         bedrockSupport = new BedrockSupport(this);
         validationService = new ValidationService(this);
@@ -168,6 +173,7 @@ public final class MiningTycoon extends JavaPlugin {
         pm.registerEvents(new AFKActivityListener(this), this);
         pm.registerEvents(new PrestigePortalListener(this), this);
         pm.registerEvents(prestigePortalGUI, this);
+        pm.registerEvents(collectionLogGUI, this);
         pm.registerEvents(nativeMenuGUI, this);
         pm.registerEvents(new BlockPlaceListener(this), this);
         pm.registerEvents(new AdminGUINew(this), this);
@@ -219,6 +225,7 @@ public final class MiningTycoon extends JavaPlugin {
         getCommand("prestigeadmin").setTabCompleter(tabCompleter);
         getCommand("givemenu").setExecutor(new GiveMenuCommand(this));
         getCommand("menu").setExecutor(new MenuCommand(this));
+        getCommand("collection").setExecutor(new CollectionCommand(this));
 
         // Permission management
         permissionCommand = new PermissionCommand(this);
@@ -327,5 +334,13 @@ public final class MiningTycoon extends JavaPlugin {
 
     public ValidationService getValidationService() {
         return validationService;
+    }
+
+    public CollectionLogManager getCollectionLogManager() {
+        return collectionLogManager;
+    }
+
+    public CollectionLogGUI getCollectionLogGUI() {
+        return collectionLogGUI;
     }
 }

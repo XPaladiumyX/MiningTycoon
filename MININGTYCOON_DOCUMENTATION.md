@@ -1,6 +1,6 @@
 # MiningTycoon Plugin Documentation
 
-**Version:** 2.1.5  
+**Version:** 2.2.0  
 **Author:** XPaladiumyX  
 **Website:** skyxnetwork.net  
 **API version:** 1.21  
@@ -74,11 +74,23 @@ skyxnetwork.miningTycoon/
 - Writes go to a temporary file and are moved atomically over the target.
 - The periodic autosave takes a snapshot on the server thread and writes on a single background IO thread.
 - Corrupt files are moved to `{uuid}.yml.corrupt-{timestamp}` instead of being overwritten silently.
-- `database.type: yaml` is the supported backend in 2.1.5. The `database.mysql` block is reserved and currently unused.
+- `database.type: yaml` is the supported backend in 2.2.0. The `database.mysql` block is reserved and currently unused.
 
 ---
 
 ## 3. Feature reference
+
+### 3.0 Collection Log
+
+`/collection` (or `/cl`) opens a persistent collection log:
+
+- 40 mines discovered by mining them or using fast travel.
+- 34 pickaxes discovered when owned/held.
+- 35 armor sets (105 pieces); a set is complete when all three pieces are discovered.
+- 37 pets discovered when owned/equipped.
+- Progress is stored in `collection.pickaxes`, `collection.armor`, `collection.pets` and `collection.mines`.
+- Java gets a chest GUI; Bedrock gets native forms.
+- No stat bonuses are attached yet; it is an objective/collection system.
 
 ### 3.1 Levels and rewards
 
@@ -163,6 +175,7 @@ Enchant-like upgrades are stored in lore for backward compatibility: Tempo, Vein
 | `/index` | Command list |
 | `/lobby` | Return to the lobby through the proxy channel |
 | `/menu` | Main menu (DeluxeMenus on Java, native form on Bedrock, native chest menu as fallback) |
+| `/collection` (`/cl`) | Collection log for mines, pickaxes, armor sets and pets |
 
 ### Admin commands
 
@@ -256,7 +269,7 @@ zones:
 
 ```yaml
 database:
-  type: "yaml"   # only YAML is implemented in 2.1.5
+  type: "yaml"   # only YAML is implemented in 2.2.0
 ```
 
 Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on first start. They can be edited and are reloaded on restart (not by `/miningtycoon reload`).
@@ -275,7 +288,7 @@ Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on 
   - settings (drop messages/level-up sound)
   - leaderboard
   - help
-- Shop, pets and armor buttons open the existing DeluxeMenus chest GUIs; Geyser translates those container UIs. A fully native shop form is not included in 2.1.5.
+- Shop, pets and armor buttons open the existing DeluxeMenus chest GUIs; Geyser translates those container UIs. A fully native shop form is not included in 2.2.0.
 - Java players keep DeluxeMenus when installed; if DeluxeMenus is absent, `/menu` uses the built-in native chest menu.
 - Forms use English or French text based on `settings.language`; clients can still use the chest GUI fallback.
 - See `BEDROCK_REPORT.md` for the compatibility matrix and manual test checklist.
@@ -373,6 +386,6 @@ Useful placeholders:
 mvn clean package
 ```
 
-The shaded JAR is `target/MiningTycoon-2.1.5.jar`. Floodgate/Cumulus are `provided` and must not be shaded; Floodgate supplies the Cumulus classes at runtime.
+The shaded JAR is `target/MiningTycoon-2.2.0.jar`. Floodgate/Cumulus are `provided` and must not be shaded; Floodgate supplies the Cumulus classes at runtime.
 
-Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-2.1.5-deploy-20261209/`.
+Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-2.2.0-deploy-20261209/`.

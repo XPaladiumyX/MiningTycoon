@@ -1,5 +1,5 @@
 name: MiningTycoon
-version: '2.1.5'
+version: '2.2.0'
 main: skyxnetwork.miningTycoon.MiningTycoon
 api-version: '1.21'
 prefix: MiningTycoon
@@ -53,6 +53,12 @@ commands:
   menu:
     description: Open the main menu
     usage: /menu
+
+  collection:
+    description: Open the collection log
+    usage: /collection
+    aliases: [ cl ]
+    permission: miningtycoon.collection
 
   leveladmin:
     description: Manage player levels
@@ -116,6 +122,10 @@ permissions:
 
   miningtycoon.menu:
     description: Access to open the menu
+    default: true
+
+  miningtycoon.collection:
+    description: Access to the collection log
     default: true
 
   miningtycoon.admin:

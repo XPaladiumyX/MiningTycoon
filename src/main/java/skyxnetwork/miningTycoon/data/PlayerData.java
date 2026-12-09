@@ -21,6 +21,10 @@ public class PlayerData {
     private int prestige;
     private int rebirthPoints;
     private final Set<Integer> completedRebirths = new HashSet<>();
+    private final Set<String> discoveredPickaxes = new HashSet<>();
+    private final Set<String> discoveredArmor = new HashSet<>();
+    private final Set<String> discoveredPets = new HashSet<>();
+    private final Set<Integer> discoveredMines = new HashSet<>();
     private double expMultiplierBonus; // Cumulative from rebirths (e.g., 0.36 = 36%)
     private boolean dropMessagesEnabled;
     private boolean levelUpSoundEnabled;
@@ -136,6 +140,82 @@ public class PlayerData {
         for (Integer rebirth : rebirths) {
             if (rebirth != null && rebirth >= 1 && rebirth <= 5) {
                 completedRebirths.add(rebirth);
+            }
+        }
+    }
+
+    public Set<String> getDiscoveredPickaxes() {
+        return new HashSet<>(discoveredPickaxes);
+    }
+
+    public boolean discoverPickaxe(String id) {
+        return id != null && discoveredPickaxes.add(id);
+    }
+
+    public void setDiscoveredPickaxes(Collection<String> ids) {
+        discoveredPickaxes.clear();
+        if (ids != null) {
+            for (String id : ids) {
+                if (id != null && !id.isBlank()) {
+                    discoveredPickaxes.add(id);
+                }
+            }
+        }
+    }
+
+    public Set<String> getDiscoveredArmor() {
+        return new HashSet<>(discoveredArmor);
+    }
+
+    public boolean discoverArmor(String id) {
+        return id != null && discoveredArmor.add(id);
+    }
+
+    public void setDiscoveredArmor(Collection<String> ids) {
+        discoveredArmor.clear();
+        if (ids != null) {
+            for (String id : ids) {
+                if (id != null && !id.isBlank()) {
+                    discoveredArmor.add(id);
+                }
+            }
+        }
+    }
+
+    public Set<String> getDiscoveredPets() {
+        return new HashSet<>(discoveredPets);
+    }
+
+    public boolean discoverPet(String id) {
+        return id != null && discoveredPets.add(id);
+    }
+
+    public void setDiscoveredPets(Collection<String> ids) {
+        discoveredPets.clear();
+        if (ids != null) {
+            for (String id : ids) {
+                if (id != null && !id.isBlank()) {
+                    discoveredPets.add(id);
+                }
+            }
+        }
+    }
+
+    public Set<Integer> getDiscoveredMines() {
+        return new HashSet<>(discoveredMines);
+    }
+
+    public boolean discoverMine(int zone) {
+        return zone > 0 && discoveredMines.add(zone);
+    }
+
+    public void setDiscoveredMines(Collection<Integer> zones) {
+        discoveredMines.clear();
+        if (zones != null) {
+            for (Integer zone : zones) {
+                if (zone != null && zone > 0 && zone <= 40) {
+                    discoveredMines.add(zone);
+                }
             }
         }
     }

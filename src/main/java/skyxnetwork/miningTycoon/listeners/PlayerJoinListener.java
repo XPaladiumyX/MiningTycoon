@@ -34,6 +34,7 @@ public class PlayerJoinListener implements Listener {
 
         // Upgrade pre-2.1.0 custom items with a persistent identity.
         plugin.getItemManager().stampInventory(player);
+        plugin.getCollectionLogManager().scanInventory(player);
 
         plugin.getAfkManager().onPlayerJoin(player.getUniqueId());
 
