@@ -1,4 +1,4 @@
-# MiningTycoon 2.1.0 — Release Checklist
+# MiningTycoon 2.1.1 — Release Checklist
 
 **Date:** 2026-12-09  
 **Branch:** `release-prep`  
@@ -19,10 +19,10 @@ The plugin builds, starts, reloads and saves on the live server. The remaining b
 - [x] JAR contains only plugin classes (no shaded Floodgate/Cumulus).
 - [x] Plugin starts on Paper 1.21.11 + Java 25.
 - [x] Plugin starts on Paper 1.21.11 + Floodgate 2.2.5.
-- [x] Live Mining server starts with 2.1.0.
+- [x] Live Mining server starts with 2.1.1.
 - [x] `/miningtycoon version`, `/bedrock`, `/reload`, `/top level` respond correctly.
 - [x] Player data save command succeeds.
-- [x] No MiningTycoon exception in the 2.1.0 startup logs.
+- [x] No MiningTycoon exception in the 2.1.1 startup logs.
 - [ ] Join/mine/level-up/purchase/prestige with a real Java player.
 - [ ] Join/mine/level-up/form/prestige with a real Bedrock phone/console/Windows player.
 - [ ] Crash-recovery simulation (kill -9 during play, restart, verify last autosave).
@@ -41,7 +41,7 @@ The plugin builds, starts, reloads and saves on the live server. The remaining b
 ## 3. Data and backups
 
 - [x] Live plugin folder, config, items and DeluxeMenus backed up before deployment.
-- [x] Backup path documented: `/home/xpaladiumyx/miningtycoon-2.1.0-deploy-20261209/backup/`.
+- [x] Backup path documented: `/home/xpaladiumyx/miningtycoon-2.1.1-deploy-20261209/backup/`.
 - [x] Atomic player-data writes implemented.
 - [x] Autosave every 5 minutes.
 - [x] Quit and shutdown saves.
@@ -78,8 +78,8 @@ The plugin builds, starts, reloads and saves on the live server. The remaining b
 
 ## 6. Documentation
 
-- [x] README rewritten for 2.1.0.
-- [x] Plugin documentation rewritten for 2.1.0.
+- [x] README rewritten for 2.1.1.
+- [x] Plugin documentation rewritten for 2.1.1.
 - [x] CHANGELOG added.
 - [x] AUDIT_REPORT.md.
 - [x] BEDROCK_REPORT.md.
@@ -95,7 +95,7 @@ The plugin builds, starts, reloads and saves on the live server. The remaining b
 1. Back up `plugins/MiningTycoon`, `MiningTycoon-2.0.6-EXPERIMENTAL1.jar` and `plugins/DeluxeMenus`.
 2. Stop the container with a 120-second timeout.
 3. Move the old JAR to the backup folder.
-4. Install `MiningTycoon-2.1.0.jar` with `pterodactyl:pterodactyl` ownership.
+4. Install `MiningTycoon-2.1.1.jar` with `pterodactyl:pterodactyl` ownership.
 5. Merge new config keys (`auto-save-minutes`, `rewards-in-creative`, `language`, `bedrock`).
 6. Start and verify the startup log.
 7. Check `/miningtycoon version`, `/bedrock`, `/reload`, `/top level`.
@@ -106,23 +106,23 @@ The plugin builds, starts, reloads and saves on the live server. The remaining b
 V=6d4aad91-b0e5-4876-9788-6ccd0c178948
 P=/var/lib/pterodactyl/volumes/$V
 docker stop -t 120 $V
-mv $P/plugins/MiningTycoon-2.1.0.jar /tmp/MiningTycoon-2.1.0.jar
+mv $P/plugins/MiningTycoon-2.1.1.jar /tmp/MiningTycoon-2.1.1.jar
 install -o pterodactyl -g pterodactyl -m 644 \
-  /home/xpaladiumyx/miningtycoon-2.1.0-deploy-20261209/backup/MiningTycoon-2.0.6-EXPERIMENTAL1.jar \
-  $P/plugins/MiningTycoon-2.0.6-EXPERIMENTAL1.jar
-# For a full config/items rollback, extract the backup tarball:
-# tar xzf /home/xpaladiumyx/miningtycoon-2.1.0-deploy-20261209/backup/miningtycoon-plugin-before-2.1.0.tgz -C $P/plugins
+  /home/xpaladiumyx/miningtycoon-2.1.1-deploy-20261209/backup/MiningTycoon-2.1.0.jar \
+  $P/plugins/MiningTycoon-2.1.0.jar
+# For a full config/items rollback, extract the 2.1.0 backup tarball:
+# tar xzf /home/xpaladiumyx/miningtycoon-2.1.1-deploy-20261209/backup/miningtycoon-2.1.0-before-2.1.1.tgz -C $P/plugins
 docker start $V
 ```
 
-Player data files are not part of the JAR rollback; 2.1.0 only adds optional keys and does not remove existing ones. Restoring the old JAR is safe with the current player files.
+Player data files are not part of the JAR rollback; 2.1.1 only adds optional keys and does not remove existing ones. Restoring the old JAR is safe with the current player files.
 
 ## 8. Launch plan
 
 1. **Private test (1–2 hours):** one Java and one Bedrock tester complete the manual checklist.
 2. **Measure TPS** at 20/50/100 players with Spark; review `AFKRewardTask` if MSPT > 40.
 3. **Freeze config:** stop editing `items/*.yml` and DeluxeMenus shop prices during the test window.
-4. **Announce maintenance window** and restart into 2.1.0.
+4. **Announce maintenance window** and restart into 2.1.1.
 5. **Monitor 30 minutes:** errors, TPS, player feedback, shop purchases, prestige.
 6. **Promote to public** only if the checklist has no open Critical/High items.
 
