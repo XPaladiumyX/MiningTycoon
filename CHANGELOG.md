@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.9.2 - Zentium Shop layout polish
+
+- Removed bold from the Java Zentium Shop title and changed it to light purple.
+- Shifted the four Java upgrade items one slot left for proper centering.
+- Shortened Java upgrade lore and Bedrock button labels to prevent overflow.
+- Added a compact effect legend to the Bedrock Zentium Shop.
+
 ## 2.9.1 - Zentium purchase persistence
 
 - Zentium upgrade purchases now save player data immediately.

@@ -2,7 +2,7 @@
 
 **Date :** 9 décembre 2026  
 **Statut :** validé par XPaladiumyX  
-**Version live :** 2.9.1  
+**Version live :** 2.9.2  
 **Branche release :** `release-prep`  
 **Branche 2.2 :** `feature/retention-2.2`
 
@@ -208,6 +208,7 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 - 2.8.4 live : couleurs et icônes uniques pour les catégories Bedrock.
 - 2.9.0 live : boutique Zentium avec améliorations permanentes.
 - 2.9.1 live : sauvegarde immédiate des achats Zentium.
+- 2.9.2 live : polish du GUI Zentium Shop, titre et textes ajustés.
 - `feature/retention-2.2` : admin player management (pas encore live).
 
 ---

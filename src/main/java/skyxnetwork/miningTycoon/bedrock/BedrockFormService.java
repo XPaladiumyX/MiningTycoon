@@ -474,24 +474,24 @@ public class BedrockFormService {
                 .content("§7Balance: §d" + NumberFormatter.format(manager.getBalance(player))
                         + " Zentium"
                         + "\n§7Total earned: §d" + manager.getTotalEarned(data)
-                        + "\n\n§7Permanent account upgrades."
-                        + "\n§7Each rank adds to your mining bonuses.");
+                        + "\n\n§7Fortune: Coins, Wisdom: EXP"
+                        + "\n§7Lucky: drops, Vein: VeinMiner"
+                        + "\n§7Costs are in Zentium.");
 
         for (ZentiumShopManager.Upgrade upgrade : ZentiumShopManager.Upgrade.values()) {
             int rank = manager.getRank(data, upgrade);
             int maxRank = upgrade.maxRank();
+            String shortName = upgrade.label().replace(" Core", "");
             if (rank >= maxRank) {
-                add(form, actions, upgrade.color() + "§l" + upgrade.label()
+                add(form, actions, upgrade.color() + "§l" + shortName
                                 + " §8| §aMaxed",
                         materialIcon(upgrade.icon()), null);
                 continue;
             }
             int cost = manager.getCost(data, upgrade);
-            add(form, actions, upgrade.color() + "§l" + upgrade.label()
-                            + " §7rank " + rank + "/" + maxRank
-                            + " §8| §e+" + NumberFormatter.format(manager.getBonus(data, upgrade))
-                            + "% " + upgrade.stat()
-                            + " §8| §d" + cost + " Zentium",
+            add(form, actions, upgrade.color() + "§l" + shortName
+                            + " §7R" + rank + "/" + maxRank
+                            + " §8| §d" + cost,
                     materialIcon(upgrade.icon()), () -> {
                         ZentiumShopManager.Result result = manager.buy(player, upgrade);
                         switch (result) {

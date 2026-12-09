@@ -14,7 +14,7 @@ import skyxnetwork.miningTycoon.data.PlayerData;
 public class ZentiumShopManager {
 
     public enum Upgrade {
-        FORTUNE("fortune", "Fortune Core", "coins", Material.GOLD_INGOT, "§6",
+        FORTUNE("fortune", "Fortune Core", "Coins", Material.GOLD_INGOT, "§6",
                 10, 100.0, 1.55, 5.0),
         WISDOM("wisdom", "Wisdom Core", "EXP", Material.EXPERIENCE_BOTTLE, "§a",
                 10, 100.0, 1.55, 5.0),

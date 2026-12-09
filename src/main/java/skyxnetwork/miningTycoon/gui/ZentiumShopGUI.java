@@ -25,8 +25,8 @@ import java.util.List;
  */
 public class ZentiumShopGUI implements Listener {
 
-    private static final String TITLE = "§8§lZentium Shop";
-    private static final int[] SLOTS = {20, 22, 24, 26};
+    private static final String TITLE = "§dZentium Shop";
+    private static final int[] SLOTS = {19, 21, 23, 25};
     private static final int INFO_SLOT = 40;
     private static final int CLOSE_SLOT = 49;
 
@@ -43,12 +43,10 @@ public class ZentiumShopGUI implements Listener {
         fill(inventory);
 
         inventory.setItem(4, new ItemBuilder(Material.AMETHYST_SHARD)
-                .setName("§d§lZentium Shop")
+                .setName("§dZentium Shop")
                 .setLore("§7Balance: §d" + NumberFormatter.format(manager.getBalance(player)) + " Zentium",
                         "§7Total earned: §d" + NumberFormatter.format(manager.getTotalEarned(data)),
-                        "",
-                        "§7Permanent account upgrades.",
-                        "§7Each rank adds to your mining bonuses.")
+                        "§7Permanent account upgrades")
                 .build());
 
         ZentiumShopManager.Upgrade[] upgrades = ZentiumShopManager.Upgrade.values();
@@ -79,17 +77,14 @@ public class ZentiumShopGUI implements Listener {
         int cost = manager.getCost(data, upgrade);
 
         List<String> lore = new ArrayList<>();
-        lore.add("§7Permanent account upgrade");
-        lore.add("");
-        lore.add("§7Current: §e+" + NumberFormatter.format(current) + "% " + upgrade.stat());
-        lore.add("§7Rank: §e" + rank + "§7/§e" + maxRank);
+        lore.add("§7" + upgrade.stat() + ": §e+" + NumberFormatter.format(current) + "%"
+                + " §8(§7" + rank + "§8/§7" + maxRank + "§8)");
         if (rank >= maxRank) {
-            lore.add("");
             lore.add("§aMaxed");
         } else {
-            lore.add("§7Next: §e+" + NumberFormatter.format(next) + "% " + upgrade.stat());
-            lore.add("");
+            lore.add("§7Next: §e+" + NumberFormatter.format(next) + "%");
             lore.add("§7Cost: §d" + cost + " Zentium");
+            lore.add("");
             lore.add("§eClick to buy");
         }
         return new ItemBuilder(upgrade.icon())
