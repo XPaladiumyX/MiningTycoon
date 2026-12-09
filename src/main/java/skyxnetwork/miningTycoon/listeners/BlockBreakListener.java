@@ -16,6 +16,7 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.data.PlayerData;
+import skyxnetwork.miningTycoon.managers.ArmorSetBonusManager;
 import skyxnetwork.miningTycoon.managers.MineManager;
 import skyxnetwork.miningTycoon.utils.ActionBarUtil;
 import skyxnetwork.miningTycoon.utils.NumberFormatter;
@@ -131,6 +132,7 @@ public class BlockBreakListener implements Listener {
         }
 
         applyOverlevelFatigue(player, requiredZone, data);
+        ArmorSetBonusManager.Bonuses setBonuses = plugin.getArmorSetBonusManager().getBonuses(player);
 
         double totalExp = reward.getExp();
         double totalMoney = reward.getMoney();
@@ -145,14 +147,13 @@ public class BlockBreakListener implements Listener {
         totalMoney += getArmorBonus(player, false);
 
         int luckyLevel = getLuckyMinerLevel(player.getInventory().getItemInMainHand());
+        int luckyChance = luckyLevel == 1 ? 15 : luckyLevel == 2 ? 35 : luckyLevel == 3 ? 50 : 0;
+        luckyChance += (int) Math.round(setBonuses.luckyChance());
         boolean luckyDrop = false;
-        if (luckyLevel > 0) {
-            int chance = luckyLevel == 1 ? 15 : luckyLevel == 2 ? 35 : 50;
-            if (random.nextInt(100) < chance) {
-                luckyDrop = true;
-                totalExp *= 2;
-                totalMoney *= 2;
-            }
+        if (luckyChance > 0 && random.nextInt(100) < luckyChance) {
+            luckyDrop = true;
+            totalExp *= 2;
+            totalMoney *= 2;
         }
 
         boolean hasGodPick = hasGodPickFromConfig(player.getInventory().getItemInMainHand());
@@ -192,6 +193,8 @@ public class BlockBreakListener implements Listener {
         totalExp *= data.getTotalExpMultiplier();
         totalExp *= masteryMultiplier;
         totalMoney *= masteryMultiplier;
+        totalExp *= setBonuses.expMultiplier();
+        totalMoney *= setBonuses.moneyMultiplier();
 
         data.addExperience(totalExp);
 
@@ -252,6 +255,7 @@ public class BlockBreakListener implements Listener {
 
     private void processVeinMinerBlocks(Set<Block> blocks, Map<Location, BlockData> originalBlockData, Player player, double baseExp, double baseMoney) {
         List<Block> blockList = new ArrayList<>(blocks);
+        ArmorSetBonusManager.Bonuses setBonuses = plugin.getArmorSetBonusManager().getBonuses(player);
 
         new BukkitRunnable() {
             int index = 0;
@@ -300,10 +304,11 @@ public class BlockBreakListener implements Listener {
                         plugin.getDailyContractManager().recordMine(player, reward.getZone());
                         plugin.getPetLevelManager().recordMine(player, reward.getZone());
                         double mastery = plugin.getMineMasteryManager().getGlobalMultiplier(data);
-                        data.addExperience(exp * mastery);
+                        data.addExperience(exp * mastery * setBonuses.expMultiplier());
 
                         if (plugin.getEconomyManager().isEnabled()) {
-                            plugin.getEconomyManager().giveMoney(player, money * mastery);
+                            plugin.getEconomyManager().giveMoney(player,
+                                    money * mastery * setBonuses.moneyMultiplier());
                         }
                     }
                 }

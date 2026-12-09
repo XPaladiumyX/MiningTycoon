@@ -376,6 +376,17 @@ mines:
       exp: 16200
       money: 13300
 
+# Armor set bonuses for wearing 2 or 3 matching pieces. Sets cycle through
+# Fortune (EXP), Greed (coins), Haste and Lucky roles.
+armor-sets:
+  enabled: true
+  fortune-2: 10.0
+  fortune-3: 20.0
+  greed-2: 10.0
+  greed-3: 20.0
+  lucky-2: 5.0
+  lucky-3: 10.0
+
 # Pet progression: equipped pets gain EXP from ore blocks. Each level and
 # evolution stage increases the pet EXP and coin bonus.
 pets:

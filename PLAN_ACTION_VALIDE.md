@@ -2,7 +2,7 @@
 
 **Date :** 9 décembre 2026  
 **Statut :** validé par XPaladiumyX  
-**Version live :** 2.6.1  
+**Version live :** 2.7.0  
 **Branche release :** `release-prep`  
 **Branche 2.2 :** `feature/retention-2.2`
 
@@ -200,6 +200,7 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 - 2.5.1 live : polish des pets, lore dynamique et messages d’évolution enrichis.
 - 2.6.0 live : progression des pets stockée sur l’item pour le trade et l’auction house, migration des anciens niveaux.
 - 2.6.1 live : vérification et rafraîchissement trade des pioches et armures.
+- 2.7.0 live : bonus de sets d’armure 2 et 3 pièces, rôles Fortune, Greed, Haste et Lucky.
 - `feature/retention-2.2` : admin player management (pas encore live).
 
 ---
@@ -214,7 +215,7 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 - [x] P1-2 mine mastery
 - [x] P1-3 contrats quotidiens
 - [x] P1-4 pets niveaux/évolution
-- [ ] P1-5 bonus de sets
+- [x] P1-5 bonus de sets
 - [ ] P1-6 spécialisations pickaxe
 - [ ] P1-7 sink Zentium
 - [ ] P1-8 perfs validées

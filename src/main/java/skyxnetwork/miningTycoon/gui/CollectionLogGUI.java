@@ -77,7 +77,7 @@ public class CollectionLogGUI implements Listener {
         int end = Math.min(total, start + PAGE_SIZE);
         for (int index = start; index < end; index++) {
             int slot = LAYOUT[index - start];
-            ItemStack icon = category.icon(plugin, manager, data, index);
+            ItemStack icon = category.icon(plugin, manager, data, player, index);
             if (icon != null) {
                 inventory.setItem(slot, icon);
             }
@@ -176,7 +176,7 @@ public class CollectionLogGUI implements Listener {
             }
 
             @Override
-            ItemStack icon(MiningTycoon plugin, CollectionLogManager manager, PlayerData data, int index) {
+            ItemStack icon(MiningTycoon plugin, CollectionLogManager manager, PlayerData data, Player player, int index) {
                 int zone = index + 1;
                 boolean found = manager.isMineDiscovered(data, zone);
                 Material material = manager.getMineIcon(zone);
@@ -197,7 +197,7 @@ public class CollectionLogGUI implements Listener {
             }
 
             @Override
-            ItemStack icon(MiningTycoon plugin, CollectionLogManager manager, PlayerData data, int index) {
+            ItemStack icon(MiningTycoon plugin, CollectionLogManager manager, PlayerData data, Player player, int index) {
                 String id = new ArrayList<>(plugin.getItemManager().getAllPickaxeIds()).get(index);
                 boolean found = manager.isPickaxeDiscovered(data, id);
                 ItemStack item = plugin.getItemManager().getPickaxe(id);
@@ -216,7 +216,7 @@ public class CollectionLogGUI implements Listener {
             }
 
             @Override
-            ItemStack icon(MiningTycoon plugin, CollectionLogManager manager, PlayerData data, int index) {
+            ItemStack icon(MiningTycoon plugin, CollectionLogManager manager, PlayerData data, Player player, int index) {
                 CollectionLogManager.ArmorSet set = manager.getArmorSets().get(index);
                 boolean complete = set.isComplete(data);
                 int owned = set.owned(data);
@@ -224,7 +224,16 @@ public class CollectionLogGUI implements Listener {
                         : plugin.getItemManager().getArmor(set.pieces().get(0));
                 List<String> lore = new ArrayList<>();
                 lore.add("§7Pieces: §e" + owned + "§7/§e" + set.pieces().size());
+                lore.add("§7Equipped: §e" + plugin.getArmorSetBonusManager().equippedCount(player, set)
+                        + "§7/§e3");
                 lore.add("§7Leather color: §f" + set.color());
+                int setIndex = manager.getArmorSets().indexOf(set);
+                if (setIndex >= 0) {
+                    lore.add("");
+                    lore.add("§d§lSET BONUS");
+                    lore.add("§72 pieces: §a" + plugin.getArmorSetBonusManager().describe(setIndex, 2));
+                    lore.add("§73 pieces: §a" + plugin.getArmorSetBonusManager().describe(setIndex, 3));
+                }
                 lore.add("");
                 lore.add(complete ? "§a✔ Complete set" : "§c✖ Incomplete set");
                 return decorate(icon != null ? icon : new ItemStack(Material.LEATHER_CHESTPLATE),
@@ -238,7 +247,7 @@ public class CollectionLogGUI implements Listener {
             }
 
             @Override
-            ItemStack icon(MiningTycoon plugin, CollectionLogManager manager, PlayerData data, int index) {
+            ItemStack icon(MiningTycoon plugin, CollectionLogManager manager, PlayerData data, Player player, int index) {
                 String id = new ArrayList<>(plugin.getItemManager().getAllPetIds()).get(index);
                 boolean found = manager.isPetDiscovered(data, id);
                 ItemStack item = plugin.getItemManager().getPet(id);
@@ -262,7 +271,7 @@ public class CollectionLogGUI implements Listener {
 
         abstract int size(MiningTycoon plugin);
 
-        abstract ItemStack icon(MiningTycoon plugin, CollectionLogManager manager, PlayerData data, int index);
+        abstract ItemStack icon(MiningTycoon plugin, CollectionLogManager manager, PlayerData data, Player player, int index);
 
         static Category fromLabel(String label) {
             for (Category category : values()) {

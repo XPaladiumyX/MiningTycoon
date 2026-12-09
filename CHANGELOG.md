@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.7.0 - Armor set bonuses (P1-5)
+
+- Added 2-piece and 3-piece bonuses for every configured armor set.
+- Sets rotate through Fortune (EXP), Greed (coins), Haste and Lucky roles.
+- Haste sets keep Haste I or II active while the matching pieces are worn.
+- Lucky sets add to the Lucky Drop chance.
+- Set bonuses apply to mining, VeinMiner blocks and AFK rewards where relevant.
+- Armor lore and the Collection Log show set bonuses and equipped piece count.
+- Bonuses are based on equipped pieces, so trading armor keeps its value.
+- Synced the 35 live armor sets into the packaged default armor file.
+
 ## 2.6.1 - Trade compatibility refresh
 
 - Refreshes pickaxe and armor item identity and lore after inventory changes and trades.

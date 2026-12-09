@@ -208,7 +208,15 @@ public class ItemManager {
 
     public ItemStack getArmor(String id) {
         ItemStack item = armors.get(id);
-        return item != null ? item.clone() : null;
+        if (item == null) {
+            return null;
+        }
+        ItemStack clone = item.clone();
+        ArmorSetBonusManager setBonusManager = plugin.getArmorSetBonusManager();
+        if (setBonusManager != null) {
+            setBonusManager.applyLore(clone);
+        }
+        return clone;
     }
 
     public ItemStack getPet(String id) {
@@ -741,6 +749,10 @@ public class ItemManager {
         String armorId = getArmorId(item);
         if (armorId != null) {
             rewriteExpLore(item, getArmorExpBonus(armorId));
+            ArmorSetBonusManager setBonusManager = plugin.getArmorSetBonusManager();
+            if (setBonusManager != null) {
+                setBonusManager.applyLore(item);
+            }
             return;
         }
         String petId = getPetId(item);
