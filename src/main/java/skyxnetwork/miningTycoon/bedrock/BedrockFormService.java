@@ -203,13 +203,82 @@ public class BedrockFormService {
     }
 
     public void openPickaxeSpecialization(Player player) {
-        ItemStack tool = player.getInventory().getItemInMainHand();
-        String pickaxeId = plugin.getItemManager().getPickaxeId(tool);
-        if (pickaxeId == null) {
-            player.sendMessage("§cHold a MiningTycoon pickaxe in your main hand.");
+        PickaxeSpecializationManager manager = plugin.getPickaxeSpecializationManager();
+        int heldSlot = manager.getHeldPickaxeSlot(player);
+        if (heldSlot >= 0) {
+            openPickaxeSpecialization(player, heldSlot);
             return;
         }
+        List<Integer> slots = manager.getPickaxeSlots(player);
+        if (slots.isEmpty()) {
+            player.sendMessage("§cYou have no MiningTycoon pickaxe in your inventory.");
+            return;
+        }
+        if (slots.size() == 1) {
+            openPickaxeSpecialization(player, slots.get(0));
+            return;
+        }
+        openPickaxeSelector(player, 0);
+    }
+
+    private void openPickaxeSelector(Player player, int requestedPage) {
         PickaxeSpecializationManager manager = plugin.getPickaxeSpecializationManager();
+        List<Integer> slots = manager.getPickaxeSlots(player);
+        if (slots.isEmpty()) {
+            player.sendMessage("§cYou have no MiningTycoon pickaxe in your inventory.");
+            return;
+        }
+        int perPage = 8;
+        int pages = Math.max(1, (int) Math.ceil(slots.size() / (double) perPage));
+        int page = Math.max(0, Math.min(pages - 1, requestedPage));
+        List<Runnable> actions = new ArrayList<>();
+        SimpleForm.Builder form = SimpleForm.builder()
+                .title("§d§lSelect Pickaxe §7(" + (page + 1) + "/" + pages + ")")
+                .content("§7Choose the pickaxe you want to customize."
+                        + "\n§7Only pickaxes in your inventory are listed.");
+
+        int start = page * perPage;
+        int end = Math.min(slots.size(), start + perPage);
+        for (int index = start; index < end; index++) {
+            int slot = slots.get(index);
+            ItemStack item = manager.getPickaxeAt(player, slot);
+            if (item == null) {
+                continue;
+            }
+            String pickaxeId = plugin.getItemManager().getPickaxeId(item);
+            String name = plugin.getCollectionLogManager().prettyItemName(item);
+            PickaxeSpecializationManager.Type type = manager.getType(item);
+            String path = type == PickaxeSpecializationManager.Type.NONE
+                    ? "§8None" : "§d" + type.label();
+            String label = "§d" + name + " §8| §7Path: " + path;
+            final int selectedSlot = slot;
+            add(form, actions, label, "textures/items/diamond_pickaxe",
+                    () -> openPickaxeSpecialization(player, selectedSlot));
+        }
+
+        if (page > 0) {
+            final int previous = page - 1;
+            add(form, actions, "§a« Previous page", ICON_BACK,
+                    () -> openPickaxeSelector(player, previous));
+        }
+        if (page < pages - 1) {
+            final int following = page + 1;
+            add(form, actions, "§aNext page »", ICON_BACK,
+                    () -> openPickaxeSelector(player, following));
+        }
+        add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openProgressionMenu(player));
+        handler(form, actions);
+        send(player, form.build());
+    }
+
+    public void openPickaxeSpecialization(Player player, int slot) {
+        PickaxeSpecializationManager manager = plugin.getPickaxeSpecializationManager();
+        ItemStack tool = manager.getPickaxeAt(player, slot);
+        if (tool == null) {
+            openPickaxeSpecialization(player);
+            return;
+        }
+        String pickaxeId = plugin.getItemManager().getPickaxeId(tool);
         PickaxeSpecializationManager.Type current = manager.getType(tool);
         String toolName = plugin.getCollectionLogManager().prettyItemName(tool);
         List<Runnable> actions = new ArrayList<>();
@@ -228,15 +297,16 @@ public class BedrockFormService {
                         + NumberFormatter.format(manager.getFortuneCoinPercent()) + "% coins, +"
                         + manager.getFortuneLuckyTierBonus() + " Lucky tier",
                 "textures/items/gold_ingot", () -> {
-                    ItemStack held = player.getInventory().getItemInMainHand();
-                    if (plugin.getItemManager().getPickaxeId(held) == null) {
-                        player.sendMessage("§cHold a MiningTycoon pickaxe in your main hand.");
+                    ItemStack selected = manager.getPickaxeAt(player, slot);
+                    if (selected == null) {
+                        player.sendMessage("§cThat pickaxe is no longer in your inventory.");
+                        openPickaxeSpecialization(player);
                         return;
                     }
-                    manager.setType(held, PickaxeSpecializationManager.Type.FORTUNE);
-                    player.getInventory().setItemInMainHand(held);
+                    manager.setType(selected, PickaxeSpecializationManager.Type.FORTUNE);
+                    player.getInventory().setItem(slot, selected);
                     player.sendMessage("§d§lPICKAXE WORKSHOP §8» §fYour pickaxe is now §dFortune§f.");
-                    openPickaxeSpecialization(player);
+                    openPickaxeSpecialization(player, slot);
                 });
 
         String velocityPrefix = current == PickaxeSpecializationManager.Type.VELOCITY ? "§a✓ " : "§b";
@@ -250,17 +320,22 @@ public class BedrockFormService {
                         + ", +" + NumberFormatter.format(manager.getVelocityVeinChance())
                         + "% Vein if enchanted",
                 "textures/items/feather", () -> {
-                    ItemStack held = player.getInventory().getItemInMainHand();
-                    if (plugin.getItemManager().getPickaxeId(held) == null) {
-                        player.sendMessage("§cHold a MiningTycoon pickaxe in your main hand.");
+                    ItemStack selected = manager.getPickaxeAt(player, slot);
+                    if (selected == null) {
+                        player.sendMessage("§cThat pickaxe is no longer in your inventory.");
+                        openPickaxeSpecialization(player);
                         return;
                     }
-                    manager.setType(held, PickaxeSpecializationManager.Type.VELOCITY);
-                    player.getInventory().setItemInMainHand(held);
+                    manager.setType(selected, PickaxeSpecializationManager.Type.VELOCITY);
+                    player.getInventory().setItem(slot, selected);
                     player.sendMessage("§d§lPICKAXE WORKSHOP §8» §fYour pickaxe is now §dVelocity§f.");
-                    openPickaxeSpecialization(player);
+                    openPickaxeSpecialization(player, slot);
                 });
 
+        if (manager.getPickaxeSlots(player).size() > 1) {
+            add(form, actions, "§eChange pickaxe", "textures/items/chest",
+                    () -> openPickaxeSelector(player, 0));
+        }
         add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openProgressionMenu(player));
         handler(form, actions);
         send(player, form.build());

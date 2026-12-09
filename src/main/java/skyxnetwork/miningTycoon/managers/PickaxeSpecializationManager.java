@@ -1,6 +1,7 @@
 package skyxnetwork.miningTycoon.managers;
 
 import org.bukkit.Material;
+import org.bukkit.entity.Player;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -96,6 +97,45 @@ public class PickaxeSpecializationManager {
 
     public boolean isEnabled() {
         return enabled;
+    }
+
+    public List<Integer> getPickaxeSlots(Player player) {
+        List<Integer> slots = new ArrayList<>();
+        ItemStack[] contents = player.getInventory().getContents();
+        for (int slot = 0; slot < contents.length; slot++) {
+            ItemStack item = contents[slot];
+            if (item != null && plugin.getItemManager().getPickaxeId(item) != null) {
+                slots.add(slot);
+            }
+        }
+        return slots;
+    }
+
+    public int getHeldPickaxeSlot(Player player) {
+        ItemStack held = player.getInventory().getItemInMainHand();
+        if (plugin.getItemManager().getPickaxeId(held) == null) {
+            return -1;
+        }
+        int heldSlot = player.getInventory().getHeldItemSlot();
+        ItemStack current = player.getInventory().getItem(heldSlot);
+        if (current != null && plugin.getItemManager().getPickaxeId(current) != null) {
+            return heldSlot;
+        }
+        for (int slot : getPickaxeSlots(player)) {
+            ItemStack candidate = player.getInventory().getItem(slot);
+            if (candidate != null && candidate.isSimilar(held)) {
+                return slot;
+            }
+        }
+        return -1;
+    }
+
+    public ItemStack getPickaxeAt(Player player, int slot) {
+        if (slot < 0 || slot >= player.getInventory().getSize()) {
+            return null;
+        }
+        ItemStack item = player.getInventory().getItem(slot);
+        return item != null && plugin.getItemManager().getPickaxeId(item) != null ? item : null;
     }
 
     public Type getType(ItemStack item) {

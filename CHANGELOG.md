@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.8.2 - Pickaxe Workshop selection
+
+- Fixed the workshop asking for a pickaxe in hand when opened from the menu.
+- If no pickaxe is held, the workshop lists pickaxes from the player inventory.
+- One pickaxe opens automatically; multiple pickaxes show a selection screen.
+- Java GUI and Bedrock form both support the selector.
+- Specializations are applied to the selected pickaxe slot, not to the item in hand.
+
 ## 2.8.1 - Additive enchant synergies
 
 - Fortune now adds +1 effective Lucky Miner tier instead of a flat lucky chance.
