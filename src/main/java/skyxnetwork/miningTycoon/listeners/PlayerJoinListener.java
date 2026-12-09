@@ -29,8 +29,13 @@ public class PlayerJoinListener implements Listener {
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
 
-        PlayerData data = plugin.getDataStorage().loadPlayerData(player.getUniqueId());
-        plugin.getPlayerDataManager().getAllPlayerData().put(player.getUniqueId(), data);
+        PlayerData data = plugin.getPlayerDataManager().getAllPlayerData()
+                .get(player.getUniqueId());
+        if (data == null) {
+            data = plugin.getDataStorage().loadPlayerData(player.getUniqueId());
+            plugin.getPlayerDataManager().getAllPlayerData().put(player.getUniqueId(), data);
+        }
+        plugin.getLeaderboardService().invalidateAll();
 
         // Upgrade pre-2.1.0 custom items with a persistent identity.
         plugin.getItemManager().stampInventory(player);
@@ -174,7 +179,8 @@ public class PlayerJoinListener implements Listener {
         }
 
         plugin.getAfkManager().onPlayerQuit(player.getUniqueId());
-        plugin.getDataStorage().savePlayerData(player.getUniqueId(), data);
+        plugin.getDataStorage().savePlayerDataAsync(player.getUniqueId(), data);
+        plugin.getLeaderboardService().invalidateAll();
         plugin.getPermissionCommand().removeAttachment(player);
     }
 }

@@ -11,6 +11,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class AFKManager {
 
@@ -27,6 +28,12 @@ public class AFKManager {
     private final File afkDataFile;
     private final Object saveLock = new Object();
     private static final long AUTO_SAVE_INTERVAL = 60000; // 60 seconds
+    private static final long LEADERBOARD_CACHE_MS = 5000;
+    private final AtomicBoolean saveScheduled = new AtomicBoolean(false);
+    private volatile AfkSnapshot leaderboardCache;
+
+    private record AfkSnapshot(List<Map.Entry<UUID, Long>> entries, long cachedAt) {
+    }
 
     public AFKManager(MiningTycoon plugin) {
         this.plugin = plugin;
@@ -84,12 +91,23 @@ public class AFKManager {
      * touched from the server thread while players are online.
      */
     public void saveAfkDataAsync() {
-        Map<UUID, Long> times = new HashMap<>(afkTimeCache);
-        Map<UUID, String> names = new HashMap<>(afkPlayerNames);
-        if (times.isEmpty()) {
+        // A 100-player quit wave must not queue 100 full-file writes. The first
+        // request schedules one snapshot two seconds later; the others merge
+        // into that same write.
+        if (!saveScheduled.compareAndSet(false, true)) {
             return;
         }
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> writeAfkData(times, names));
+        Bukkit.getScheduler().runTaskLaterAsynchronously(plugin, () -> {
+            try {
+                Map<UUID, Long> times = new HashMap<>(afkTimeCache);
+                Map<UUID, String> names = new HashMap<>(afkPlayerNames);
+                if (!times.isEmpty()) {
+                    writeAfkData(times, names);
+                }
+            } finally {
+                saveScheduled.set(false);
+            }
+        }, 40L);
     }
 
     private void writeAfkData(Map<UUID, Long> times, Map<UUID, String> names) {
@@ -112,6 +130,7 @@ public class AFKManager {
 
     public void reload() {
         loadAfkThreshold();
+        leaderboardCache = null;
     }
 
     public long getPlayerAfkTime(UUID uuid) {
@@ -196,7 +215,7 @@ public class AFKManager {
     public void updateLastActivity(Player player) {
         UUID uuid = player.getUniqueId();
         lastActivityTime.put(uuid, System.currentTimeMillis());
-        afkPlayerNames.put(uuid, player.getName());
+        rememberName(uuid, player.getName());
 
         if (Boolean.TRUE.equals(afkStatus.get(uuid))) {
             if (manualAfkTime.contains(uuid)) {
@@ -230,7 +249,7 @@ public class AFKManager {
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             UUID uuid = player.getUniqueId();
-            afkPlayerNames.put(uuid, player.getName());
+            rememberName(uuid, player.getName());
 
             if (!lastActivityTime.containsKey(uuid)) {
                 lastActivityTime.put(uuid, now);
@@ -254,7 +273,7 @@ public class AFKManager {
         if (player != null) {
             playerName = player.getName();
         }
-        afkPlayerNames.put(uuid, playerName);
+        rememberName(uuid, playerName);
 
         if (!afkTimeCache.containsKey(uuid)) {
             PlayerData data = plugin.getPlayerDataManager().getPlayerData(uuid);
@@ -278,6 +297,14 @@ public class AFKManager {
         lastActivityTime.remove(uuid);
         afkStartTime.remove(uuid);
         afkStatus.remove(uuid);
+        manualAfkTime.remove(uuid);
+        lastManualAfkAdd.remove(uuid);
+    }
+
+    private void rememberName(UUID uuid, String name) {
+        if (name != null && !name.equals(afkPlayerNames.get(uuid))) {
+            afkPlayerNames.put(uuid, name);
+        }
     }
 
     private String getWorldName() {
@@ -285,10 +312,9 @@ public class AFKManager {
     }
 
     public List<Map.Entry<UUID, Long>> getTopAfkPlayers(int limit) {
-        List<Map.Entry<UUID, Long>> sorted = new ArrayList<>(afkTimeCache.entrySet());
-        sorted.sort((a, b) -> Long.compare(b.getValue(), a.getValue()));
-
-        return sorted.subList(0, Math.min(limit, sorted.size()));
+        List<Map.Entry<UUID, Long>> sorted = sortedAfkEntries();
+        int size = Math.max(0, Math.min(limit, sorted.size()));
+        return List.copyOf(sorted.subList(0, size));
     }
 
     public String getPlayerName(UUID uuid) {
@@ -296,15 +322,33 @@ public class AFKManager {
     }
 
     public int getPlayerRank(UUID uuid) {
-        List<Map.Entry<UUID, Long>> sorted = new ArrayList<>(afkTimeCache.entrySet());
-        sorted.sort((a, b) -> Long.compare(b.getValue(), a.getValue()));
-
+        List<Map.Entry<UUID, Long>> sorted = sortedAfkEntries();
         for (int i = 0; i < sorted.size(); i++) {
             if (sorted.get(i).getKey().equals(uuid)) {
                 return i + 1;
             }
         }
         return -1;
+    }
+
+    private List<Map.Entry<UUID, Long>> sortedAfkEntries() {
+        long now = System.currentTimeMillis();
+        AfkSnapshot cached = leaderboardCache;
+        if (cached != null && now - cached.cachedAt() <= LEADERBOARD_CACHE_MS) {
+            return cached.entries();
+        }
+
+        synchronized (this) {
+            cached = leaderboardCache;
+            if (cached != null && now - cached.cachedAt() <= LEADERBOARD_CACHE_MS) {
+                return cached.entries();
+            }
+            List<Map.Entry<UUID, Long>> sorted = new ArrayList<>(afkTimeCache.entrySet());
+            sorted.sort((a, b) -> Long.compare(b.getValue(), a.getValue()));
+            List<Map.Entry<UUID, Long>> snapshot = List.copyOf(sorted);
+            leaderboardCache = new AfkSnapshot(snapshot, now);
+            return snapshot;
+        }
     }
 
     private String formatTime(long seconds) {

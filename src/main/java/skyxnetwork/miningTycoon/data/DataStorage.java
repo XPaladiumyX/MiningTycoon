@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -52,6 +53,19 @@ public class DataStorage {
      */
     public void savePlayerData(UUID uuid, PlayerData data) {
         write(uuid, snapshot(data));
+    }
+
+    /**
+     * Queues a player snapshot on the background IO thread. Used on quit so a
+     * 100-player disconnect wave does not block the server thread.
+     */
+    public void savePlayerDataAsync(UUID uuid, PlayerData data) {
+        PlayerSnapshot snapshot = snapshot(data);
+        try {
+            ioExecutor.execute(() -> write(uuid, snapshot));
+        } catch (RejectedExecutionException exception) {
+            write(uuid, snapshot);
+        }
     }
 
     /**

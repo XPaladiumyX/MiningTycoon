@@ -6,6 +6,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.util.Vector;
 import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.data.PlayerData;
@@ -57,12 +58,22 @@ public class PlayerMoveListener implements Listener {
             return;
         }
 
-        checkZoneRestriction(player, event);
-        checkAreaGateRestriction(player, event);
+        boolean worldGuardEnabled = worldGuardManager.isWorldGuardEnabled();
+        List<String> toRegions = worldGuardEnabled
+                ? worldGuardManager.getRegionsAtLocation(event.getTo())
+                : List.of();
+        List<String> fromRegions = worldGuardEnabled
+                ? worldGuardManager.getRegionsAtLocation(event.getFrom())
+                : List.of();
+
+        checkZoneRestriction(player, event, data, toRegions, worldGuardEnabled);
+        if (worldGuardEnabled) {
+            checkAreaGateRestriction(player, event, data, toRegions, fromRegions);
+        }
     }
 
-    private void checkZoneRestriction(Player player, PlayerMoveEvent event) {
-        PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
+    private void checkZoneRestriction(Player player, PlayerMoveEvent event, PlayerData data,
+                                      List<String> regions, boolean worldGuardEnabled) {
         int playerLevel = data.getLevel();
         Location loc = event.getTo();
 
@@ -74,8 +85,7 @@ public class PlayerMoveListener implements Listener {
         int requiredLevel = 0;
         String zoneName = "";
 
-        if (worldGuardManager.isWorldGuardEnabled()) {
-            List<String> regions = worldGuardManager.getRegionsAtLocation(loc);
+        if (worldGuardEnabled) {
             Integer zoneNumber = worldGuardManager.getZoneNumberFromRegions(regions);
 
             if (zoneNumber != null) {
@@ -143,21 +153,14 @@ public class PlayerMoveListener implements Listener {
         }
     }
 
-    private void checkAreaGateRestriction(Player player, PlayerMoveEvent event) {
-        PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
+    private void checkAreaGateRestriction(Player player, PlayerMoveEvent event, PlayerData data,
+                                          List<String> regions, List<String> fromRegions) {
         Location loc = event.getTo();
         Location fromLoc = event.getFrom();
-
-        if (!worldGuardManager.isWorldGuardEnabled()) {
-            return;
-        }
 
         if (data.getLastSafeLocation() == null) {
             data.setLastSafeLocation(fromLoc);
         }
-
-        List<String> regions = worldGuardManager.getRegionsAtLocation(loc);
-        List<String> fromRegions = worldGuardManager.getRegionsAtLocation(fromLoc);
 
         boolean wasInGate = false;
         for (String region : fromRegions) {
@@ -232,6 +235,16 @@ public class PlayerMoveListener implements Listener {
         } else {
             data.setLastSafeLocation(loc);
         }
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        UUID uuid = event.getPlayer().getUniqueId();
+        lastPushTime.remove(uuid);
+        pushCount.remove(uuid);
+        lastWarning.remove(uuid);
+        gateLastPushTime.remove(uuid);
+        gatePushCount.remove(uuid);
     }
 
     private ZoneInfo getZoneFromCoordinates(Location loc) {

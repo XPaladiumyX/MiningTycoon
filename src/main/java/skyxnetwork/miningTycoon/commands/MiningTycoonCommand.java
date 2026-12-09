@@ -84,6 +84,8 @@ public class MiningTycoonCommand implements CommandExecutor {
                 plugin.getCommunityGeneratorConfig().reload();
                 plugin.getFastTPManager().reload();
                 plugin.getAfkManager().reload();
+                plugin.getWorldGuardManager().invalidateCache();
+                plugin.getLeaderboardService().reload();
                 plugin.getMineMasteryManager().reload();
                 plugin.getDailyContractManager().reload();
                 plugin.getPetLevelManager().reload();

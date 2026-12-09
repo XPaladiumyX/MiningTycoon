@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.2.0 - P1-8 performance
+
+- AFK rewards now run in one 20-tick batch per second instead of every tick.
+- Per-tick EXP and coin rates are preserved; each player gets one inventory scan, one economy call and one title per second.
+- AFK data saves are coalesced so a 100-player quit wave queues one snapshot write instead of 100.
+- Player data is written asynchronously on quit; reconnects reuse the in-memory object so a queued quit save cannot overwrite newer progress.
+- WorldGuard region lookups are cached per block for 5 seconds and invalidated on reload.
+- Player movement queries the from/to regions once per event and cleans per-player push state on quit.
+- Leaderboard snapshots are cached for 5 seconds and shared by Java GUIs, Bedrock forms, My Stats and PlaceholderAPI top placeholders.
+- AFK leaderboard sorting is cached and `getPlayerRank` reuses the same snapshot.
+- Added `settings.worldguard-cache-ms` and `settings.leaderboard-cache-seconds`.
+- Local load test: 100 bots idle at 19.9 TPS and ~10 ms MSPT; 100 bots in the AFK zone at 20.0 TPS and ~14 ms MSPT.
+
 ## 3.1.0 - My Stats and Rebirth Core visibility
 
 - Added `/mystats` for Java and Bedrock with progression, economy, pickaxe, armor, forge, Zentium, pet, mastery, collection, contracts, AFK, playtime and rank details.

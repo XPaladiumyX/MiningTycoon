@@ -12,7 +12,9 @@ import skyxnetwork.miningTycoon.utils.NumberFormatter;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -65,30 +67,58 @@ public class LeaderboardService {
         }
     }
 
+    private static final long DEFAULT_CACHE_TTL_MS = 5000L;
+
     private final MiningTycoon plugin;
+    private final Map<Type, CachedData> cache = new EnumMap<>(Type.class);
+    private final Object cacheLock = new Object();
+    private long cacheTtlMs;
+
+    private record CachedData(List<PlayerData> entries, long cachedAt) {
+    }
 
     public LeaderboardService(MiningTycoon plugin) {
         this.plugin = plugin;
+        reload();
+    }
+
+    public void reload() {
+        cacheTtlMs = Math.max(0L, plugin.getConfig()
+                .getLong("settings.leaderboard-cache-seconds", 5L) * 1000L);
+        invalidateAll();
+    }
+
+    public void invalidateAll() {
+        synchronized (cacheLock) {
+            cache.clear();
+        }
     }
 
     public List<Entry> top(Type type, int limit) {
         if (type == Type.AFK) {
             return topAfk(limit);
         }
-        List<PlayerData> data = new ArrayList<>(plugin.getPlayerDataManager().getAllPlayerData().values());
-        if (type == Type.ZENTIUM) {
-            data.sort((a, b) -> Double.compare(zentiumBalance(b), zentiumBalance(a)));
-        } else if (type == Type.PLAYTIME) {
-            data.sort(Comparator.comparingLong(this::playtimeTicks).reversed());
-        } else {
-            data.sort(comparator(type));
-        }
+        List<PlayerData> data = playerSnapshot(type);
         List<Entry> result = new ArrayList<>();
-        for (int i = 0; i < Math.min(limit, data.size()); i++) {
+        int size = Math.min(Math.max(0, limit), data.size());
+        for (int i = 0; i < size; i++) {
             PlayerData entry = data.get(i);
             result.add(new Entry(entry.getUuid(), name(entry.getUuid()), value(type, entry)));
         }
         return result;
+    }
+
+    /**
+     * Cached player-data snapshot used by the built-in placeholders. AFK
+     * rankings are handled separately by {@link #top(Type, int)}.
+     */
+    public List<PlayerData> topData(Type type, int limit) {
+        if (type == Type.AFK) {
+            return List.of();
+        }
+        List<PlayerData> data = playerSnapshot(type);
+        int size = Math.min(Math.max(0, limit), data.size());
+        return List.copyOf(data.subList(0, size));
     }
 
     private List<Entry> topAfk(int limit) {
@@ -99,6 +129,37 @@ public class LeaderboardService {
                     plugin.getAfkManager().getDetailedAfkTime(uuid)));
         }
         return result;
+    }
+
+    private List<PlayerData> playerSnapshot(Type type) {
+        if (cacheTtlMs <= 0) {
+            return buildPlayerData(type);
+        }
+
+        long now = System.currentTimeMillis();
+        synchronized (cacheLock) {
+            CachedData cached = cache.get(type);
+            if (cached != null && now - cached.cachedAt() <= cacheTtlMs) {
+                return cached.entries();
+            }
+
+            List<PlayerData> snapshot = List.copyOf(buildPlayerData(type));
+            cache.put(type, new CachedData(snapshot, now));
+            return snapshot;
+        }
+    }
+
+    private List<PlayerData> buildPlayerData(Type type) {
+        List<PlayerData> data = new ArrayList<>(
+                plugin.getPlayerDataManager().getAllPlayerData().values());
+        if (type == Type.ZENTIUM) {
+            data.sort((a, b) -> Double.compare(zentiumBalance(b), zentiumBalance(a)));
+        } else if (type == Type.PLAYTIME) {
+            data.sort(Comparator.comparingLong(this::playtimeTicks).reversed());
+        } else {
+            data.sort(comparator(type));
+        }
+        return data;
     }
 
     private Comparator<PlayerData> comparator(Type type) {
@@ -117,14 +178,7 @@ public class LeaderboardService {
         if (type == Type.AFK) {
             return plugin.getAfkManager().getPlayerRank(uuid);
         }
-        List<PlayerData> data = new ArrayList<>(plugin.getPlayerDataManager().getAllPlayerData().values());
-        if (type == Type.ZENTIUM) {
-            data.sort((a, b) -> Double.compare(zentiumBalance(b), zentiumBalance(a)));
-        } else if (type == Type.PLAYTIME) {
-            data.sort(Comparator.comparingLong(this::playtimeTicks).reversed());
-        } else {
-            data.sort(comparator(type));
-        }
+        List<PlayerData> data = playerSnapshot(type);
         for (int i = 0; i < data.size(); i++) {
             if (data.get(i).getUuid().equals(uuid)) {
                 return i + 1;

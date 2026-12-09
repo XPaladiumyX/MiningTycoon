@@ -1,6 +1,6 @@
 # MiningTycoon Plugin Documentation
 
-**Version:** 3.1.0  
+**Version:** 3.2.0  
 **Author:** XPaladiumyX  
 **Website:** skyxnetwork.net  
 **API version:** 1.21  
@@ -74,7 +74,7 @@ skyxnetwork.miningTycoon/
 - Writes go to a temporary file and are moved atomically over the target.
 - The periodic autosave takes a snapshot on the server thread and writes on a single background IO thread.
 - Corrupt files are moved to `{uuid}.yml.corrupt-{timestamp}` instead of being overwritten silently.
-- `database.type: yaml` is the supported backend in 3.1.0. The `database.mysql` block is reserved and currently unused.
+- `database.type: yaml` is the supported backend in 3.2.0. The `database.mysql` block is reserved and currently unused.
 
 ---
 
@@ -272,6 +272,7 @@ Enchant-like upgrades are stored in lore for backward compatibility: Tempo, Vein
 ### 3.5 AFK and community generators
 
 - AFK rewards use `afk.rewards.exp-per-tick` and `afk.rewards.money-per-tick`.
+- Rewards are batched once per second (20 ticks); the per-tick rates and accumulated AFK time are preserved.
 - AFK time is stored both in player data and `afk_data.yml`; the manager saves asynchronously every 60 seconds and synchronously on shutdown.
 - Community generator zones are configured under `community-generator`; rewards support money, EXP, Zentium, commands and global boosts.
 - Generator cooldowns are per player and per zone, reduced by the Tempo enchant.
@@ -389,6 +390,14 @@ economy:
   currency-symbol: "⛁"
 ```
 
+Performance settings:
+
+```yaml
+settings:
+  worldguard-cache-ms: 5000
+  leaderboard-cache-seconds: 5
+```
+
 AFK and zones:
 
 ```yaml
@@ -410,7 +419,7 @@ zones:
 
 ```yaml
 database:
-  type: "yaml"   # only YAML is implemented in 3.1.0
+  type: "yaml"   # only YAML is implemented in 3.2.0
 ```
 
 Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on first start. They can be edited and are reloaded on restart (not by `/miningtycoon reload`).
@@ -429,7 +438,7 @@ Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on 
   - settings (drop messages/level-up sound)
   - leaderboard
   - help
-- Shop, pets and armor buttons open the existing DeluxeMenus chest GUIs; Geyser translates those container UIs. A fully native shop form is not included in 3.1.0.
+- Shop, pets and armor buttons open the existing DeluxeMenus chest GUIs; Geyser translates those container UIs. A fully native shop form is not included in 3.2.0.
 - Java players keep DeluxeMenus when installed; if DeluxeMenus is absent, `/menu` uses the built-in native chest menu.
 - Forms use English or French text based on `settings.language`; clients can still use the chest GUI fallback.
 - See `BEDROCK_REPORT.md` for the compatibility matrix and manual test checklist.
@@ -444,7 +453,11 @@ Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on 
 - Item definitions: `plugins/MiningTycoon/items/*.yml`.
 - Autosave: every `settings.auto-save-minutes`, plus quit and shutdown saves.
 - The level task iterates only online players.
-- The AFK task runs every tick (existing design); it is the first thing to profile at high player counts.
+- AFK rewards run once per second in a batch instead of every tick. Each player gets one inventory scan, one economy call and one title per batch.
+- WorldGuard region lookups are cached per block for `settings.worldguard-cache-ms` (default 5000 ms). Use 0 to disable the cache.
+- Leaderboard snapshots are cached for `settings.leaderboard-cache-seconds` (default 5 s). Java GUIs, Bedrock forms, My Stats ranks and PlaceholderAPI top placeholders share the same snapshots.
+- AFK leaderboard sorting is cached for 5 s, and `getPlayerRank` reuses the same sorted snapshot.
+- Player movement queries the from/to WorldGuard regions once per event and cleans per-player push state on quit.
 - `LevelCheckTask` updates the vanilla EXP bar; `AFKCheckTask` checks idle time.
 - PlaceholderAPI expansion: `%miningtycoon_*%`.
 
@@ -529,4 +542,4 @@ mvn clean package
 
 The shaded JAR is `target/MiningTycoon-3.1.0.jar`. Floodgate/Cumulus are `provided` and must not be shaded; Floodgate supplies the Cumulus classes at runtime.
 
-Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-3.1.0-deploy-20261209/`.
+Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-3.2.0-deploy-20261209/`.

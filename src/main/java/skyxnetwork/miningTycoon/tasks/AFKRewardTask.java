@@ -14,6 +14,13 @@ import java.util.UUID;
 
 public class AFKRewardTask extends BukkitRunnable {
 
+    /**
+     * Processing the AFK zone once per second keeps the same per-tick reward
+     * rates while avoiding 20 inventory scans, economy calls and title packets
+     * per player every second.
+     */
+    public static final int BATCH_TICKS = 20;
+
     private final MiningTycoon plugin;
     private final Map<UUID, Float> savedYaw = new HashMap<>();
     private final Map<UUID, Float> savedPitch = new HashMap<>();
@@ -75,9 +82,14 @@ public class AFKRewardTask extends BukkitRunnable {
                     exp *= plugin.getMiningBonusManager().getExpMultiplier(player, tool);
                     money *= plugin.getMiningBonusManager().getCoinMultiplier(player, tool);
 
+                    // Preserve the previous per-tick amounts, but apply them once
+                    // per second in a single batched update.
+                    exp *= BATCH_TICKS;
+                    money *= BATCH_TICKS;
+
                     data.addExperience(exp);
-                    data.addAfkTime(1);
-                    plugin.getAfkManager().addAfkTime(player.getUniqueId(), 1);
+                    data.addAfkTime(BATCH_TICKS);
+                    plugin.getAfkManager().addAfkTime(player.getUniqueId(), BATCH_TICKS);
                     plugin.getEconomyManager().giveMoney(player, money);
 
                     player.sendTitle("", "§f[§6+" + (int) money + "⛁§f] §f[§3+" + (int) exp + "✦§f]", 0, 20, 0);

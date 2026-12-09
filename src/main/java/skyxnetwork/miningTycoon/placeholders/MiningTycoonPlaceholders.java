@@ -6,10 +6,10 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.data.PlayerData;
+import skyxnetwork.miningTycoon.managers.LeaderboardService;
 import skyxnetwork.miningTycoon.utils.NumberFormatter;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class MiningTycoonPlaceholders extends PlaceholderExpansion {
 
@@ -206,53 +206,44 @@ public class MiningTycoonPlaceholders extends PlaceholderExpansion {
         } catch (Exception e) { return -1; }
     }
 
+    private static final long PLACEHOLDER_CACHE_MS = 5000L;
+    private List<PlayerData> zentiumEarnedTop = List.of();
+    private long zentiumEarnedTopAt;
+
     private List<PlayerData> getTopLevelEntries(int limit) {
-        return plugin.getPlayerDataManager().getAllPlayerData().values().stream()
-                .sorted((a, b) -> Integer.compare(b.getLevel(), a.getLevel()))
-                .limit(limit)
-                .collect(Collectors.toList());
+        return plugin.getLeaderboardService().topData(LeaderboardService.Type.LEVEL, limit);
     }
 
     private List<PlayerData> getTopPrestigeEntries(int limit) {
-        return plugin.getPlayerDataManager().getAllPlayerData().values().stream()
-                .sorted((a, b) -> Integer.compare(b.getPrestige(), a.getPrestige()))
-                .limit(limit)
-                .collect(Collectors.toList());
+        return plugin.getLeaderboardService().topData(LeaderboardService.Type.PRESTIGE, limit);
     }
 
     private List<PlayerData> getTopMoneyEntries(int limit) {
-        return plugin.getPlayerDataManager().getAllPlayerData().values().stream()
-                .sorted((a, b) -> Double.compare(b.getTotalMoneyEarned(), a.getTotalMoneyEarned()))
-                .limit(limit)
-                .collect(Collectors.toList());
+        return plugin.getLeaderboardService().topData(LeaderboardService.Type.MONEY_EARNED, limit);
     }
 
     private List<PlayerData> getTopBalanceEntries(int limit) {
-        return plugin.getPlayerDataManager().getAllPlayerData().values().stream()
-                .sorted((a, b) -> Double.compare(b.getLastKnownBalance(), a.getLastKnownBalance()))
-                .limit(limit)
-                .collect(Collectors.toList());
+        return plugin.getLeaderboardService().topData(LeaderboardService.Type.BALANCE, limit);
     }
 
     private List<PlayerData> getTopZentiumEarnedEntries(int limit) {
-        return plugin.getPlayerDataManager().getAllPlayerData().values().stream()
-                .sorted((a, b) -> Double.compare(b.getTotalZentiumEarned(), a.getTotalZentiumEarned()))
-                .limit(limit)
-                .collect(Collectors.toList());
+        long now = System.currentTimeMillis();
+        if (zentiumEarnedTop.isEmpty() || now - zentiumEarnedTopAt > PLACEHOLDER_CACHE_MS) {
+            zentiumEarnedTop = plugin.getPlayerDataManager().getAllPlayerData().values().stream()
+                    .sorted((a, b) -> Double.compare(
+                            b.getTotalZentiumEarned(), a.getTotalZentiumEarned()))
+                    .toList();
+            zentiumEarnedTopAt = now;
+        }
+        return zentiumEarnedTop.subList(0, Math.min(limit, zentiumEarnedTop.size()));
     }
 
     private List<PlayerData> getTopZentiumBalanceEntries(int limit) {
-        return plugin.getPlayerDataManager().getAllPlayerData().values().stream()
-                .sorted((a, b) -> Double.compare(b.getLastKnownZentium(), a.getLastKnownZentium()))
-                .limit(limit)
-                .collect(Collectors.toList());
+        return plugin.getLeaderboardService().topData(LeaderboardService.Type.ZENTIUM, limit);
     }
 
     private List<PlayerData> getTopRebirthEntries(int limit) {
-        return plugin.getPlayerDataManager().getAllPlayerData().values().stream()
-                .sorted((a, b) -> Integer.compare(b.getRebirthPoints(), a.getRebirthPoints()))
-                .limit(limit)
-                .collect(Collectors.toList());
+        return plugin.getLeaderboardService().topData(LeaderboardService.Type.REBIRTH, limit);
     }
 
     private double getLiveBalance(Player player) {
@@ -281,23 +272,11 @@ public class MiningTycoonPlaceholders extends PlaceholderExpansion {
     }
 
     private int getLevelRank(UUID uuid) {
-        var sorted = plugin.getPlayerDataManager().getAllPlayerData().values().stream()
-                .sorted((a, b) -> Integer.compare(b.getLevel(), a.getLevel()))
-                .collect(Collectors.toList());
-        for (int i = 0; i < sorted.size(); i++) {
-            if (sorted.get(i).getUuid().equals(uuid)) return i + 1;
-        }
-        return -1;
+        return plugin.getLeaderboardService().rank(LeaderboardService.Type.LEVEL, uuid);
     }
 
     private int getPrestigeRank(UUID uuid) {
-        var sorted = plugin.getPlayerDataManager().getAllPlayerData().values().stream()
-                .sorted((a, b) -> Integer.compare(b.getPrestige(), a.getPrestige()))
-                .collect(Collectors.toList());
-        for (int i = 0; i < sorted.size(); i++) {
-            if (sorted.get(i).getUuid().equals(uuid)) return i + 1;
-        }
-        return -1;
+        return plugin.getLeaderboardService().rank(LeaderboardService.Type.PRESTIGE, uuid);
     }
 
     private String getPlayerName(UUID uuid) {

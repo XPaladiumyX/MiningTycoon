@@ -52,12 +52,13 @@
 |---|---|---|---|
 | High | `tasks/LevelCheckTask.java:23-42` | Iterated every preloaded offline `PlayerData` every second, calling `Bukkit.getPlayer` twice per entry. | **Fixed:** only online players are iterated. |
 | High | `managers/AFKManager.java:70-107` | Synchronous full-file AFK save every 60–150s. | **Fixed:** async snapshot writer. |
-| Medium | `tasks/AFKRewardTask.java:27-104` | Runs every tick and performs inventory lookups, Vault deposits and title sends per player in the zone. | Remaining: profile at 100+ players; consider a 20-tick reward task with accumulated values. |
+| Medium | `tasks/AFKRewardTask.java:27-104` | Ran every tick and performed inventory lookups, Vault deposits and title sends per player in the zone. | **Fixed:** 20-tick batch with the same per-tick reward rates, one inventory scan, one economy call and one title per second. |
 | Medium | `listeners/BlockBreakListener.java:274-301` | Every VeinMiner proc scans a 3×3×3 cube and calls `getBlockAt`/reward lookups; acceptable at current scale. | Remaining: batch/cache at high player counts. |
-| Medium | `placeholders/MiningTycoonPlaceholders.java:155-330` | Each top placeholder sorts the full player map; a scoreboard requesting 10 placeholders sorts 10 times. | Remaining: cache leaderboard snapshots for a few seconds. |
+| Medium | `placeholders/MiningTycoonPlaceholders.java:155-330` | Each top placeholder sorted the full player map; a scoreboard requesting 10 placeholders sorted 10 times. | **Fixed:** 5-second cached leaderboard snapshots shared by GUIs, Bedrock forms, My Stats and placeholders. |
+| Medium | `listeners/PlayerMoveListener.java` + `managers/WorldGuardManager.java` | WorldGuard regions were queried up to three times per block movement. | **Fixed:** per-block cache (5 s) plus one from/to query per movement event; cache is cleared on reload. |
 | Medium | `managers/EconomyManager.java:139-151` | Command-based economy dispatches a console command per reward; Vault is preferred and live uses Vault. | Remaining: acceptable fallback, document. |
 | Low | `gui/AdminGUINew.java:101-280` | Item lists rebuild inventories on every page/action. | Remaining: admin-only. |
-| Untested | live server | TPS/MSPT not measured (RCON disabled, no console input). | Must be measured with `/spark tps` or Plan before a large launch. |
+| Info | Local 100-bot load test | 100 bots idle and 100 bots in the AFK zone. | Idle: 19.9 TPS, ~10 ms MSPT. AFK batch: 20.0 TPS, ~14 ms MSPT. Live measurement is still recommended. |
 
 ---
 

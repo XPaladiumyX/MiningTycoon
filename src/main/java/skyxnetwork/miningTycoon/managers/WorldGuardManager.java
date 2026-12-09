@@ -12,17 +12,27 @@ import org.bukkit.entity.Player;
 import skyxnetwork.miningTycoon.MiningTycoon;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class WorldGuardManager {
 
+    private static final long DEFAULT_CACHE_TTL_MS = 5000L;
+    private static final int CACHE_CLEANUP_THRESHOLD = 20000;
+
     private final MiningTycoon plugin;
+    private final Map<RegionKey, CachedRegions> regionCache = new ConcurrentHashMap<>();
+    private final AtomicLong lastCleanupAt = new AtomicLong();
+    private final long cacheTtlMs;
     private boolean worldGuardEnabled = false;
 
     public WorldGuardManager(MiningTycoon plugin) {
         this.plugin = plugin;
+        this.cacheTtlMs = Math.max(0L, plugin.getConfig()
+                .getLong("settings.worldguard-cache-ms", DEFAULT_CACHE_TTL_MS));
 
         try {
             Class.forName("com.sk89q.worldguard.WorldGuard");
@@ -34,10 +44,19 @@ public class WorldGuardManager {
     }
 
     public List<String> getRegionsAtLocation(Location location) {
-        List<String> regionNames = new ArrayList<>();
+        if (!worldGuardEnabled || location == null || location.getWorld() == null) {
+            return List.of();
+        }
 
-        if (!worldGuardEnabled) {
-            return regionNames;
+        RegionKey key = new RegionKey(location.getWorld().getUID(),
+                location.getBlockX(), location.getBlockY(), location.getBlockZ());
+        long now = System.currentTimeMillis();
+
+        if (cacheTtlMs > 0) {
+            CachedRegions cached = regionCache.get(key);
+            if (cached != null && now - cached.cachedAt() <= cacheTtlMs) {
+                return cached.regions();
+            }
         }
 
         try {
@@ -45,14 +64,49 @@ public class WorldGuardManager {
             RegionQuery query = container.createQuery();
             ApplicableRegionSet set = query.getApplicableRegions(BukkitAdapter.adapt(location));
 
+            List<String> regionNames = new ArrayList<>();
             for (ProtectedRegion region : set) {
                 regionNames.add(region.getId());
             }
+            List<String> result = List.copyOf(regionNames);
+            if (cacheTtlMs > 0) {
+                regionCache.put(key, new CachedRegions(result, now));
+                cleanupExpired(now);
+            }
+            return result;
         } catch (Exception e) {
             plugin.getLogger().warning("Error getting regions at location: " + e.getMessage());
+            return List.of();
         }
+    }
 
-        return regionNames;
+    /**
+     * Clears cached WorldGuard lookups after region changes or a plugin reload.
+     */
+    public void invalidateCache() {
+        regionCache.clear();
+    }
+
+    public int getCacheSize() {
+        return regionCache.size();
+    }
+
+    private void cleanupExpired(long now) {
+        if (regionCache.size() < CACHE_CLEANUP_THRESHOLD) {
+            return;
+        }
+        long last = lastCleanupAt.get();
+        if (now - last < 1000 || !lastCleanupAt.compareAndSet(last, now)) {
+            return;
+        }
+        regionCache.entrySet().removeIf(entry ->
+                now - entry.getValue().cachedAt() > cacheTtlMs);
+    }
+
+    private record RegionKey(java.util.UUID worldId, int x, int y, int z) {
+    }
+
+    private record CachedRegions(List<String> regions, long cachedAt) {
     }
 
     public boolean isInRegion(Player player, String regionName) {

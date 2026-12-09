@@ -30,6 +30,10 @@ settings:
     multiplier: 60.0
   # Periodic player-data flush. 0 disables the task (quit/shutdown saves always run).
   auto-save-minutes: 5
+  # WorldGuard region lookup cache in milliseconds. 0 disables the cache.
+  worldguard-cache-ms: 5000
+  # Leaderboard snapshot cache in seconds. 0 disables the cache.
+  leaderboard-cache-seconds: 5
   # When false, creative-mode players do not earn EXP/coins from mine blocks.
   rewards-in-creative: false
   # Default language for plugin messages and Bedrock forms: en or fr.
