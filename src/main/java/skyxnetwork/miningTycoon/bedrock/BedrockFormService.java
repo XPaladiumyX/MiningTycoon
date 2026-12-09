@@ -333,7 +333,7 @@ public class BedrockFormService {
                 });
 
         if (manager.getPickaxeSlots(player).size() > 1) {
-            add(form, actions, "§eChange pickaxe", "textures/items/chest",
+            add(form, actions, "§eChange pickaxe", "textures/items/diamond_pickaxe",
                     () -> openPickaxeSelector(player, 0));
         }
         add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openProgressionMenu(player));

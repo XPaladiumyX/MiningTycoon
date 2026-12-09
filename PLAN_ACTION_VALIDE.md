@@ -2,7 +2,7 @@
 
 **Date :** 9 décembre 2026  
 **Statut :** validé par XPaladiumyX  
-**Version live :** 2.8.2  
+**Version live :** 2.8.3  
 **Branche release :** `release-prep`  
 **Branche 2.2 :** `feature/retention-2.2`
 
@@ -204,6 +204,7 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 - 2.8.0 live : spécialisations de pioche Fortune et Velocity, stockées sur l’item.
 - 2.8.1 live : synergies additives avec les enchants, Lucky Miner IV/V corrigé, atelier de pioche.
 - 2.8.2 live : sélecteur de pioche dans l’atelier, plus besoin de tenir la pioche en main.
+- 2.8.3 live : icône Bedrock du bouton Change pickaxe corrigée.
 - `feature/retention-2.2` : admin player management (pas encore live).
 
 ---

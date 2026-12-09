@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.8.3 - Bedrock workshop icon fix
+
+- Replaced the invalid Change pickaxe icon with the diamond pickaxe texture.
+
 ## 2.8.2 - Pickaxe Workshop selection
 
 - Fixed the workshop asking for a pickaxe in hand when opened from the menu.
