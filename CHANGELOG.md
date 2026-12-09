@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.4 - Stop the stone/VeinMiner XP exploit
+
+- Default filler blocks (stone, deepslate, netherrack) now give only their base reward; pickaxe/armor/pet bonuses and VeinMiner no longer apply to them.
+- VeinMiner only targets ore blocks, not filler stone.
+- Added configurable `zones.overlevel-fatigue`: Mining Fatigue when mining ore in a zone far below the player's level.
+- Holding left-click on stone is no longer a viable leveling method.
+
 ## 2.1.3 - Level curve and item EXP rebalance
 
 - Replaced the exponential 1.057 level curve with a configurable polynomial curve (`settings.level-curve`).

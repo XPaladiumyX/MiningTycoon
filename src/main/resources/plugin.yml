@@ -1,5 +1,5 @@
 name: MiningTycoon
-version: '2.1.3'
+version: '2.1.4'
 main: skyxnetwork.miningTycoon.MiningTycoon
 api-version: '1.21'
 prefix: MiningTycoon

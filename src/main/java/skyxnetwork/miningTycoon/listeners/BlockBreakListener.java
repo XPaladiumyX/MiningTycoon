@@ -96,6 +96,29 @@ public class BlockBreakListener implements Listener {
 
         event.setCancelled(true);
 
+        boolean overlevel = !isDefaultBlock && isOverlevel(data, requiredZone);
+        boolean disableGear = plugin.getConfig().getBoolean(
+                "zones.overlevel-fatigue.disable-gear-bonuses", true);
+
+        // Filler blocks (stone/deepslate/netherrack) and far-overlevel zones
+        // give only their base reward. They must not inherit endgame gear
+        // bonuses or VeinMiner, otherwise holding left-click on stone is the
+        // best farm in the game.
+        if (isDefaultBlock || (overlevel && disableGear)) {
+            if (overlevel) {
+                applyOverlevelFatigue(player, requiredZone, data);
+            }
+            data.addExperience(reward.getExp());
+            if (plugin.getEconomyManager().isEnabled()) {
+                plugin.getEconomyManager().giveMoney(player, reward.getMoney());
+            }
+            ActionBarUtil.sendActionBar(player, reward.getExp(), reward.getMoney(), data);
+            plugin.getPlayerDataManager().checkLevelUp(player);
+            return;
+        }
+
+        applyOverlevelFatigue(player, requiredZone, data);
+
         double totalExp = reward.getExp();
         double totalMoney = reward.getMoney();
 
@@ -244,7 +267,7 @@ public class BlockBreakListener implements Listener {
 
                     // Give rewards for valid blocks
                     MineManager.BlockRewardConfig reward = plugin.getMineManager().getBlockReward(bd.getMaterial());
-                    if (reward != null) {
+                    if (reward != null && !plugin.getMineManager().isDefaultBlock(bd.getMaterial())) {
                         double exp = reward.getExp();
                         double money = reward.getMoney();
 
@@ -289,8 +312,8 @@ public class BlockBreakListener implements Listener {
                     MineManager.BlockRewardConfig reward = plugin.getMineManager().getBlockReward(block.getType());
                     if (reward != null) {
                         int requiredZone = reward.getZone();
-                        boolean isDefaultBlock = plugin.getMineManager().isDefaultBlock(block.getType());
-                        if (isDefaultBlock || plugin.getZoneManager().hasZoneAccess(player, requiredZone)) {
+                        if (!plugin.getMineManager().isDefaultBlock(block.getType())
+                                && plugin.getZoneManager().hasZoneAccess(player, requiredZone)) {
                             blocks.add(block);
                         }
                     }
@@ -379,6 +402,29 @@ public class BlockBreakListener implements Listener {
         }
 
         return plugin.getItemManager().getPickaxeVeinMinerLevelFromItem(tool);
+    }
+
+    private boolean isOverlevel(PlayerData data, int zone) {
+        int required = Math.max(1, plugin.getZoneManager().getZoneRequirement(zone));
+        int gap = plugin.getConfig().getInt("zones.overlevel-fatigue.level-gap", 250);
+        return data.getLevel() - required >= gap;
+    }
+
+    private void applyOverlevelFatigue(Player player, int zone, PlayerData data) {
+        if (!plugin.getConfig().getBoolean("zones.overlevel-fatigue.enabled", true)) {
+            return;
+        }
+        if (!isOverlevel(data, zone)) {
+            return;
+        }
+        int duration = plugin.getConfig().getInt("zones.overlevel-fatigue.duration-seconds", 4) * 20;
+        int amplifier = plugin.getConfig().getInt("zones.overlevel-fatigue.amplifier", 0);
+        boolean hadEffect = player.hasPotionEffect(PotionEffectType.MINING_FATIGUE);
+        player.addPotionEffect(new PotionEffect(PotionEffectType.MINING_FATIGUE,
+                duration, amplifier, false, false, true));
+        if (!hadEffect) {
+            ActionBarUtil.sendActionBar(player, "§eZone fatigue §7— this zone is below your level.");
+        }
     }
 
     private boolean isMiningWorld(Player player) {

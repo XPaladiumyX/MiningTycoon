@@ -2,7 +2,7 @@
 
 **Date :** 9 décembre 2026  
 **Statut :** validé par XPaladiumyX  
-**Version live :** 2.1.3  
+**Version live :** 2.1.4  
 **Branche release :** `release-prep`  
 **Branche 2.2 :** `feature/retention-2.2`
 
@@ -185,6 +185,7 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 - Permissions admin allowlist.
 - 2.1.2 live : rebirth one-time + migration `completedRebirths`.
 - 2.1.3 live : courbe XP polynomiale + compression des bonus EXP d’items.
+- 2.1.4 live : blocs de remplissage sans bonus + fatigue de zone + anti-farm pierre/VeinMiner.
 - `feature/retention-2.2` : admin player management (pas encore live).
 
 ---
