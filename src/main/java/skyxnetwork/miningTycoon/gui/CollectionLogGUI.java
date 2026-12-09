@@ -13,6 +13,7 @@ import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.data.PlayerData;
 import skyxnetwork.miningTycoon.managers.CollectionLogManager;
 import skyxnetwork.miningTycoon.utils.ItemBuilder;
+import skyxnetwork.miningTycoon.utils.NumberFormatter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -246,6 +247,17 @@ public class CollectionLogGUI implements Listener {
                 lore.add("§7ID: §e" + id);
                 lore.add("");
                 lore.add(found ? "§a✔ Discovered" : "§c✖ Not discovered");
+                if (found) {
+                    int level = plugin.getPetLevelManager().getLevel(data, id);
+                    lore.add("§7Level: §e" + level + "§7/§e"
+                            + plugin.getPetLevelManager().getMaxLevel());
+                    lore.add("§7Stage: §d" + plugin.getPetLevelManager().getStageName(
+                            plugin.getPetLevelManager().getStage(level)));
+                    lore.add("§7Bonus: §3+" + NumberFormatter.format(
+                            plugin.getPetLevelManager().getExpBonus(data, id)) + "✦ §8| §6+"
+                            + NumberFormatter.format(
+                            plugin.getPetLevelManager().getMoneyBonus(data, id)) + "⛁");
+                }
                 String name = (found ? "§a✔ " : "§c✖ ") + manager.prettyItemName(item);
                 return decorate(item != null ? item : new ItemStack(Material.BONE), name, lore);
             }

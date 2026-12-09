@@ -1,5 +1,5 @@
 name: MiningTycoon
-version: '2.4.2'
+version: '2.5.1'
 main: skyxnetwork.miningTycoon.MiningTycoon
 api-version: '1.21'
 prefix: MiningTycoon
@@ -77,6 +77,12 @@ commands:
     usage: /contracts
     aliases: [ daily, dc ]
     permission: miningtycoon.contracts
+
+  petlevels:
+    description: Open the pet levels and evolution menu
+    usage: /petlevels
+    aliases: [ petlvl, petprogress ]
+    permission: miningtycoon.petlevels
 
   leveladmin:
     description: Manage player levels
@@ -156,6 +162,10 @@ permissions:
 
   miningtycoon.contracts:
     description: Access to daily contracts
+    default: true
+
+  miningtycoon.petlevels:
+    description: Access to pet levels and evolution
     default: true
 
   miningtycoon.admin:

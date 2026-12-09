@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.5.1 - Pet progression polish
+
+- Pet item lore refreshes after inventory changes, so moved or purchased pets show current level and bonus.
+- Evolution messages now show the new total pet bonus percentage.
+- Fixed the max-level EXP display in the Java pet menu.
+
+## 2.5.0 - Pet levels and evolution (P1-4)
+
+- Equipped pets now gain EXP from every ore block mined.
+- Pets have 50 levels, with EXP requirements that grow per level.
+- Four evolution stages at levels 10, 25 and 50.
+- Each level and evolution increases the pet EXP and coin bonus.
+- Added a Pet Levels GUI and Bedrock form with level, stage, EXP, bonus and pagination.
+- Pet levels, evolution and EXP display in the collection log and pet item lore.
+- Pet level-ups use action bar feedback; evolutions and max level use chat messages.
+- Progress is stored under `pets.levels` and `pets.experience` in player data.
+- Added `/petlevels` (`/petlvl`, `/petprogress`) and menu buttons on Java and Bedrock.
+
 ## 2.4.2 - Daily Contract scaling
 
 - Contract targets keep scaling with level instead of capping at level 500.

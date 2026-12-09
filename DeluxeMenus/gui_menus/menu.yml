@@ -152,6 +152,18 @@ items:
     - "&e&lCLICK TO OPEN IT"
     left_click_commands:
       - '[player] contracts'
+  'petlevels':
+    material: BONE
+    slot: 26
+    item_flags: [HIDE_ATTRIBUTES]
+    display_name: "&dPet Levels"
+    lore:
+    - "&7Level up your pets"
+    - "&7Evolve them for stronger bonuses"
+    - ""
+    - "&e&lCLICK TO OPEN IT"
+    left_click_commands:
+      - '[player] petlevels'
   'lobby':
     material: compass
     slot: 45

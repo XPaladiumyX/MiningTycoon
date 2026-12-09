@@ -3,6 +3,7 @@ package skyxnetwork.miningTycoon.bedrock;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.geysermc.cumulus.form.ModalForm;
 import org.geysermc.cumulus.form.SimpleForm;
 import org.geysermc.cumulus.util.FormImage;
@@ -92,6 +93,8 @@ public class BedrockFormService {
                 () -> openProgressionMenu(player));
         add(form, actions, "§b§lDaily Contracts", ICON_CONTRACTS,
                 () -> openContracts(player));
+        add(form, actions, "§d§lPet Levels", ICON_PETS,
+                () -> openPetLevels(player, 0));
         add(form, actions, tr(player, "menu.mines"), ICON_MINES,
                 () -> openMinesMenu(player));
         add(form, actions, tr(player, "menu.services"), ICON_SERVICES,
@@ -119,6 +122,7 @@ public class BedrockFormService {
         add(form, actions, tr(player, "menu.stats"), ICON_STATS, () -> openStats(player));
         add(form, actions, tr(player, "menu.prestige"), ICON_PRESTIGE, () -> openPrestige(player));
         add(form, actions, "§b§lDaily Contracts", ICON_CONTRACTS, () -> openContracts(player));
+        add(form, actions, "§d§lPet Levels", ICON_PETS, () -> openPetLevels(player, 0));
         add(form, actions, tr(player, "menu.leaderboard"), ICON_LEADERBOARD, () -> openLeaderboard(player));
         add(form, actions, "§b§lMine Mastery", ICON_MASTERY, () -> openMastery(player, 0));
         add(form, actions, tr(player, "collection.title"), ICON_HELP, () -> openCollection(player));
@@ -191,6 +195,96 @@ public class BedrockFormService {
 
         handler(form, actions);
         send(player, form.build());
+    }
+
+    public void openPetLevels(Player player, int requestedPage) {
+        PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
+        List<String> petIds = new ArrayList<>(plugin.getItemManager().getAllPetIds());
+        int perPage = 8;
+        int pages = Math.max(1, (int) Math.ceil(petIds.size() / (double) perPage));
+        int page = Math.max(0, Math.min(pages - 1, requestedPage));
+
+        List<Runnable> actions = new ArrayList<>();
+        SimpleForm.Builder form = SimpleForm.builder()
+                .title("§d§lPet Levels §7(" + (page + 1) + "/" + pages + ")")
+                .content("§7" + activePetLine(player, data)
+                        + "\n§7Mine ore blocks with a pet equipped"
+                        + "\n§7to earn pet EXP and evolve it."
+                        + "\n§7Click a pet to view its progress.");
+
+        int start = page * perPage;
+        int end = Math.min(petIds.size(), start + perPage);
+        for (int index = start; index < end; index++) {
+            String petId = petIds.get(index);
+            boolean discovered = data.getDiscoveredPets().contains(petId);
+            String name = plugin.getPetLevelManager().getPetName(petId);
+            if (!discovered) {
+                add(form, actions, "§8" + name + " (locked)", ICON_PETS, null);
+                continue;
+            }
+            int level = plugin.getPetLevelManager().getLevel(data, petId);
+            String stage = plugin.getPetLevelManager().getStageName(
+                    plugin.getPetLevelManager().getStage(level));
+            String label = "§d" + name + " §7Lv §e" + level + " §8| §d" + stage;
+            final String selectedPet = petId;
+            final int currentPage = page;
+            add(form, actions, label, ICON_PETS,
+                    () -> openPetDetail(player, selectedPet, currentPage));
+        }
+
+        if (page > 0) {
+            final int previous = page - 1;
+            add(form, actions, "§a« Previous page", ICON_BACK,
+                    () -> openPetLevels(player, previous));
+        }
+        if (page < pages - 1) {
+            final int following = page + 1;
+            add(form, actions, "§aNext page »", ICON_BACK,
+                    () -> openPetLevels(player, following));
+        }
+        add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openProgressionMenu(player));
+        handler(form, actions);
+        send(player, form.build());
+    }
+
+    private void openPetDetail(Player player, String petId, int page) {
+        PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
+        int level = plugin.getPetLevelManager().getLevel(data, petId);
+        int needed = plugin.getPetLevelManager().getExperienceNeeded(level);
+        int stage = plugin.getPetLevelManager().getStage(level);
+        String content = "§7Level: §e" + level + "§7/§e" + plugin.getPetLevelManager().getMaxLevel()
+                + "\n§7Stage: §d" + plugin.getPetLevelManager().getStageName(stage)
+                + "\n§7EXP: " + (needed > 0
+                ? "§e" + NumberFormatter.format(plugin.getPetLevelManager().getExperience(data, petId))
+                + "§7/§e" + NumberFormatter.format(needed)
+                : "§aMAX LEVEL")
+                + "\n§7EXP bonus: §3+" + NumberFormatter.format(
+                plugin.getPetLevelManager().getExpBonus(data, petId)) + "✦"
+                + "\n§7Coin bonus: §6+" + NumberFormatter.format(
+                plugin.getPetLevelManager().getMoneyBonus(data, petId)) + "⛁"
+                + "\n\n§7Mine ore blocks with this pet equipped"
+                + "\n§7to earn pet EXP and evolve it.";
+        List<Runnable> actions = new ArrayList<>();
+        SimpleForm.Builder form = SimpleForm.builder()
+                .title("§d§l" + plugin.getPetLevelManager().getPetName(petId))
+                .content(content);
+        add(form, actions, "§7« Pet Levels", ICON_BACK,
+                () -> openPetLevels(player, page));
+        handler(form, actions);
+        send(player, form.build());
+    }
+
+    private String activePetLine(Player player, PlayerData data) {
+        ItemStack helmet = player.getInventory().getHelmet();
+        String petId = helmet == null ? null : plugin.getItemManager().getPetId(helmet);
+        if (petId == null) {
+            return "Active pet: none";
+        }
+        int level = plugin.getPetLevelManager().getLevel(data, petId);
+        return "Active pet: " + plugin.getPetLevelManager().getPetName(petId)
+                + " Lv " + level + ", "
+                + plugin.getPetLevelManager().getStageName(
+                plugin.getPetLevelManager().getStage(level));
     }
 
     public void openContracts(Player player) {
@@ -432,6 +526,9 @@ public class BedrockFormService {
         String name = manager.prettyItemName(plugin.getItemManager().getPet(id));
         String label = (found ? tr(player, "collection.found") : tr(player, "collection.missing"))
                 + " §r" + name;
+        if (found) {
+            label += " §8| §7Lv " + plugin.getPetLevelManager().getLevel(data, id);
+        }
         return new CollectionEntry(label, "textures/items/bone");
     }
 

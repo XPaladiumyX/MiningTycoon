@@ -105,6 +105,7 @@ public class BlockBreakListener implements Listener {
         if (!isDefaultBlock) {
             plugin.getMineMasteryManager().recordMine(player, requiredZone);
             plugin.getDailyContractManager().recordMine(player, requiredZone);
+            plugin.getPetLevelManager().recordMine(player, requiredZone);
             masteryMultiplier = plugin.getMineMasteryManager().getGlobalMultiplier(data);
         }
 
@@ -297,6 +298,7 @@ public class BlockBreakListener implements Listener {
                         PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
                         plugin.getMineMasteryManager().recordMine(player, reward.getZone());
                         plugin.getDailyContractManager().recordMine(player, reward.getZone());
+                        plugin.getPetLevelManager().recordMine(player, reward.getZone());
                         double mastery = plugin.getMineMasteryManager().getGlobalMultiplier(data);
                         data.addExperience(exp * mastery);
 
@@ -358,8 +360,9 @@ public class BlockBreakListener implements Listener {
         String petId = plugin.getItemManager().getPetId(helmet);
         if (petId == null) return 0;
 
-        return isExp ? plugin.getItemManager().getPetExpBonus(petId) :
-                plugin.getItemManager().getPetMoneyBonus(petId);
+        PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
+        return isExp ? plugin.getPetLevelManager().getExpBonus(data, petId) :
+                plugin.getPetLevelManager().getMoneyBonus(data, petId);
     }
 
     private double getArmorBonus(Player player, boolean isExp) {

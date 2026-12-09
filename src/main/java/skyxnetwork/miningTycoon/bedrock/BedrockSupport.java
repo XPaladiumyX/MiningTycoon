@@ -116,6 +116,20 @@ public class BedrockSupport {
         }
     }
 
+    public boolean openPetLevels(Player player, int page) {
+        if (!isBedrock(player)) {
+            return false;
+        }
+        try {
+            forms.openPetLevels(player, page);
+            return true;
+        } catch (Throwable throwable) {
+            plugin.getLogger().warning("Could not open the Bedrock pet-level form for " + player.getName()
+                    + ": " + throwable.getClass().getSimpleName());
+            return false;
+        }
+    }
+
     public boolean openContracts(Player player) {
         if (!isBedrock(player)) {
             return false;

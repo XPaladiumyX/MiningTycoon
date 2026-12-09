@@ -157,8 +157,10 @@ public class InventoryClickListener implements Listener {
 
         ItemStack singlePet = item.clone();
         singlePet.setAmount(1);
+        plugin.getPetLevelManager().applyLore(player, singlePet);
 
         player.getInventory().setHelmet(singlePet);
+        plugin.getCollectionLogManager().scanEquipment(player);
 
         if (item.getAmount() > 1) {
             item.setAmount(item.getAmount() - 1);

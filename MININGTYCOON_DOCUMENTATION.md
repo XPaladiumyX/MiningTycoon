@@ -1,6 +1,6 @@
 # MiningTycoon Plugin Documentation
 
-**Version:** 2.4.2  
+**Version:** 2.5.1  
 **Author:** XPaladiumyX  
 **Website:** skyxnetwork.net  
 **API version:** 1.21  
@@ -74,7 +74,7 @@ skyxnetwork.miningTycoon/
 - Writes go to a temporary file and are moved atomically over the target.
 - The periodic autosave takes a snapshot on the server thread and writes on a single background IO thread.
 - Corrupt files are moved to `{uuid}.yml.corrupt-{timestamp}` instead of being overwritten silently.
-- `database.type: yaml` is the supported backend in 2.4.2. The `database.mysql` block is reserved and currently unused.
+- `database.type: yaml` is the supported backend in 2.5.1. The `database.mysql` block is reserved and currently unused.
 
 ---
 
@@ -121,6 +121,21 @@ skyxnetwork.miningTycoon/
 - Progress, claimed state and visited mines are stored under `contracts` in player data.
 - Java gets a chest GUI; Bedrock gets a native form with the specialist mine shown.
 - Filler blocks do not count as ore blocks.
+
+### 3.0.3 Pet Levels and Evolution
+
+`/petlevels` (or `/petlvl`, `/petprogress`) opens the pet progression menu:
+
+- The equipped pet gains EXP from every ore block mined.
+- Each pet has 50 levels, with EXP requirements that grow per level.
+- Evolution stages unlock at levels 10, 25 and 50.
+- Every level grants +2% to the pet bonus, and each evolution adds another bonus.
+- At max level a pet reaches Stage IV and keeps its final bonus.
+- Java gets a paginated chest GUI; Bedrock gets a paginated native form with a detail view.
+- Pet level, stage, EXP and effective bonus are shown in the pet item lore and collection log.
+- Level-ups use action bar feedback; evolutions and max level use chat messages.
+- Progress is stored under `pets.levels` and `pets.experience` in player data.
+- Values are configurable under `pets` in `config.yml`.
 
 ### 3.1 Levels and rewards
 
@@ -209,6 +224,7 @@ Enchant-like upgrades are stored in lore for backward compatibility: Tempo, Vein
 | `/leaderboard` (`/lb`) | All leaderboards: levels, prestige, rebirth, AFK, playtime, money, balance, current Zentium. Java GUI with paginated player heads; Bedrock category form. |
 | `/mastery` (`/mm`) | Per-mine mastery tiers, stars and the global bonus. Java GUI and Bedrock form. |
 | `/contracts` (`/daily`, `/dc`) | Three daily contracts, claimable rewards and a completion bonus. Java GUI and Bedrock form. |
+| `/petlevels` (`/petlvl`, `/petprogress`) | Pet levels, evolution stages and effective bonuses. Java GUI and Bedrock form. |
 
 ### Admin commands
 
@@ -302,7 +318,7 @@ zones:
 
 ```yaml
 database:
-  type: "yaml"   # only YAML is implemented in 2.4.2
+  type: "yaml"   # only YAML is implemented in 2.5.1
 ```
 
 Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on first start. They can be edited and are reloaded on restart (not by `/miningtycoon reload`).
@@ -321,7 +337,7 @@ Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on 
   - settings (drop messages/level-up sound)
   - leaderboard
   - help
-- Shop, pets and armor buttons open the existing DeluxeMenus chest GUIs; Geyser translates those container UIs. A fully native shop form is not included in 2.4.2.
+- Shop, pets and armor buttons open the existing DeluxeMenus chest GUIs; Geyser translates those container UIs. A fully native shop form is not included in 2.5.1.
 - Java players keep DeluxeMenus when installed; if DeluxeMenus is absent, `/menu` uses the built-in native chest menu.
 - Forms use English or French text based on `settings.language`; clients can still use the chest GUI fallback.
 - See `BEDROCK_REPORT.md` for the compatibility matrix and manual test checklist.
@@ -419,6 +435,6 @@ Useful placeholders:
 mvn clean package
 ```
 
-The shaded JAR is `target/MiningTycoon-2.4.2.jar`. Floodgate/Cumulus are `provided` and must not be shaded; Floodgate supplies the Cumulus classes at runtime.
+The shaded JAR is `target/MiningTycoon-2.5.1.jar`. Floodgate/Cumulus are `provided` and must not be shaded; Floodgate supplies the Cumulus classes at runtime.
 
-Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-2.4.2-deploy-20261209/`.
+Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-2.5.1-deploy-20261209/`.

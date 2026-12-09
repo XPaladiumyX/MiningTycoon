@@ -149,6 +149,24 @@ public class DataStorage {
         data.setDiscoveredPickaxes(config.getStringList("collection.pickaxes"));
         data.setDiscoveredArmor(config.getStringList("collection.armor"));
         data.setDiscoveredPets(config.getStringList("collection.pets"));
+        Map<String, Integer> petLevels = new java.util.HashMap<>();
+        org.bukkit.configuration.ConfigurationSection petLevelSection =
+                config.getConfigurationSection("pets.levels");
+        if (petLevelSection != null) {
+            for (String key : petLevelSection.getKeys(false)) {
+                petLevels.put(key, Math.max(1, petLevelSection.getInt(key, 1)));
+            }
+        }
+        data.setPetLevels(petLevels);
+        Map<String, Double> petExperience = new java.util.HashMap<>();
+        org.bukkit.configuration.ConfigurationSection petExpSection =
+                config.getConfigurationSection("pets.experience");
+        if (petExpSection != null) {
+            for (String key : petExpSection.getKeys(false)) {
+                petExperience.put(key, Math.max(0.0, petExpSection.getDouble(key, 0.0)));
+            }
+        }
+        data.setPetExperiences(petExperience);
         data.setDiscoveredMines(config.getIntegerList("collection.mines"));
         Map<Integer, Integer> mastery = new java.util.HashMap<>();
         org.bukkit.configuration.ConfigurationSection masterySection =
@@ -270,6 +288,8 @@ public class DataStorage {
                 data.getDiscoveredPickaxes().stream().sorted().toList(),
                 data.getDiscoveredArmor().stream().sorted().toList(),
                 data.getDiscoveredPets().stream().sorted().toList(),
+                new java.util.HashMap<>(data.getPetLevels()),
+                new java.util.HashMap<>(data.getPetExperiences()),
                 data.getDiscoveredMines().stream().sorted().toList(),
                 new java.util.HashMap<>(data.getMineMastery()),
                 data.getContractDate(),
@@ -312,6 +332,8 @@ public class DataStorage {
         config.set("collection.pickaxes", snapshot.discoveredPickaxes());
         config.set("collection.armor", snapshot.discoveredArmor());
         config.set("collection.pets", snapshot.discoveredPets());
+        config.set("pets.levels", snapshot.petLevels());
+        config.set("pets.experience", snapshot.petExperience());
         config.set("collection.mines", snapshot.discoveredMines());
         config.set("mastery.mines", snapshot.mineMastery());
         config.set("contracts.date", snapshot.contractDate());
@@ -407,6 +429,8 @@ public class DataStorage {
             List<String> discoveredPickaxes,
             List<String> discoveredArmor,
             List<String> discoveredPets,
+            Map<String, Integer> petLevels,
+            Map<String, Double> petExperience,
             List<Integer> discoveredMines,
             Map<Integer, Integer> mineMastery,
             String contractDate,

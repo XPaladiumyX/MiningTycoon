@@ -376,6 +376,18 @@ mines:
       exp: 16200
       money: 13300
 
+# Pet progression: equipped pets gain EXP from ore blocks. Each level and
+# evolution stage increases the pet EXP and coin bonus.
+pets:
+  max-level: 50
+  exp-per-ore-base: 1.0
+  exp-per-ore-per-zone: 0.2
+  exp-requirement-coefficient: 4.0
+  exp-requirement-exponent: 1.5
+  bonus-per-level: 0.02
+  evolution-levels: [10, 25, 50]
+  evolution-bonus: [0.0, 0.10, 0.25, 0.50]
+
 # Daily contracts: three rotating objectives per player. Completing all three
 # unlocks a bonus. Contracts reset at midnight in the configured timezone.
 contracts:

@@ -30,6 +30,7 @@ public class CollectionLogListener implements Listener {
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (player.isOnline()) {
                 plugin.getCollectionLogManager().scanInventory(player);
+                plugin.getPetLevelManager().refreshInventoryLore(player);
             }
         });
     }
@@ -42,6 +43,7 @@ public class CollectionLogListener implements Listener {
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (player.isOnline()) {
                 plugin.getCollectionLogManager().scanInventory(player);
+                plugin.getPetLevelManager().refreshInventoryLore(player);
             }
         });
     }
@@ -52,6 +54,7 @@ public class CollectionLogListener implements Listener {
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (player.isOnline()) {
                 plugin.getCollectionLogManager().scanEquipment(player);
+                plugin.getPetLevelManager().refreshInventoryLore(player);
             }
         });
     }

@@ -86,6 +86,7 @@ public class MiningTycoonCommand implements CommandExecutor {
                 plugin.getAfkManager().reload();
                 plugin.getMineMasteryManager().reload();
                 plugin.getDailyContractManager().reload();
+                plugin.getPetLevelManager().reload();
 
                 // Save all player data
                 plugin.getDataStorage().saveAllData();

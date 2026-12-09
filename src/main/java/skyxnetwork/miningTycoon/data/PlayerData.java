@@ -28,6 +28,8 @@ public class PlayerData {
     private final Set<String> discoveredPickaxes = new HashSet<>();
     private final Set<String> discoveredArmor = new HashSet<>();
     private final Set<String> discoveredPets = new HashSet<>();
+    private final Map<String, Integer> petLevels = new HashMap<>();
+    private final Map<String, Double> petExperience = new HashMap<>();
     private final Set<Integer> discoveredMines = new HashSet<>();
     private final Map<Integer, Integer> mineMastery = new HashMap<>();
     private String contractDate = "";
@@ -207,6 +209,65 @@ public class PlayerData {
                 }
             }
         }
+    }
+
+    public int getPetLevel(String id) {
+        return petLevels.getOrDefault(id, 1);
+    }
+
+    public void setPetLevel(String id, int level) {
+        if (id != null && !id.isBlank()) {
+            petLevels.put(id, Math.max(1, level));
+        }
+    }
+
+    public Map<String, Integer> getPetLevels() {
+        return new HashMap<>(petLevels);
+    }
+
+    public void setPetLevels(Map<String, Integer> values) {
+        petLevels.clear();
+        if (values != null) {
+            values.forEach((id, level) -> {
+                if (id != null && !id.isBlank() && level != null && level > 0) {
+                    petLevels.put(id, level);
+                }
+            });
+        }
+    }
+
+    public double getPetExperience(String id) {
+        return petExperience.getOrDefault(id, 0.0);
+    }
+
+    public void setPetExperience(String id, double experience) {
+        if (id != null && !id.isBlank()) {
+            petExperience.put(id, Math.max(0.0, experience));
+        }
+    }
+
+    public Map<String, Double> getPetExperiences() {
+        return new HashMap<>(petExperience);
+    }
+
+    public void setPetExperiences(Map<String, Double> values) {
+        petExperience.clear();
+        if (values != null) {
+            values.forEach((id, experience) -> {
+                if (id != null && !id.isBlank() && experience != null && experience > 0) {
+                    petExperience.put(id, experience);
+                }
+            });
+        }
+    }
+
+    public double addPetExperience(String id, double amount) {
+        if (id == null || id.isBlank() || amount <= 0) {
+            return getPetExperience(id);
+        }
+        double value = getPetExperience(id) + amount;
+        petExperience.put(id, value);
+        return value;
     }
 
     public Set<Integer> getDiscoveredMines() {

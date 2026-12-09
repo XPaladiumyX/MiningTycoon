@@ -12,6 +12,7 @@ import skyxnetwork.miningTycoon.gui.DailyContractGUI;
 import skyxnetwork.miningTycoon.gui.LeaderboardGUI;
 import skyxnetwork.miningTycoon.gui.MineMasteryGUI;
 import skyxnetwork.miningTycoon.gui.NativeMenuGUI;
+import skyxnetwork.miningTycoon.gui.PetLevelGUI;
 import skyxnetwork.miningTycoon.gui.PrestigePortalGUI;
 import skyxnetwork.miningTycoon.listeners.AFKActivityListener;
 import skyxnetwork.miningTycoon.listeners.BlockBreakListener;
@@ -66,6 +67,8 @@ public final class MiningTycoon extends JavaPlugin {
     private MineMasteryGUI mineMasteryGUI;
     private DailyContractManager dailyContractManager;
     private DailyContractGUI dailyContractGUI;
+    private PetLevelManager petLevelManager;
+    private PetLevelGUI petLevelGUI;
 
     // GUI
     private PrestigePortalGUI prestigePortalGUI;
@@ -112,6 +115,7 @@ public final class MiningTycoon extends JavaPlugin {
         leaderboardService = new LeaderboardService(this);
         mineMasteryManager = new MineMasteryManager(this);
         dailyContractManager = new DailyContractManager(this);
+        petLevelManager = new PetLevelManager(this);
 
         // Initialize GUI and optional Bedrock form bridge.
         prestigePortalGUI = new PrestigePortalGUI(this);
@@ -119,6 +123,7 @@ public final class MiningTycoon extends JavaPlugin {
         leaderboardGUI = new LeaderboardGUI(this);
         mineMasteryGUI = new MineMasteryGUI(this);
         dailyContractGUI = new DailyContractGUI(this);
+        petLevelGUI = new PetLevelGUI(this);
         nativeMenuGUI = new NativeMenuGUI(this);
         bedrockSupport = new BedrockSupport(this);
         validationService = new ValidationService(this);
@@ -194,6 +199,7 @@ public final class MiningTycoon extends JavaPlugin {
         pm.registerEvents(leaderboardGUI, this);
         pm.registerEvents(mineMasteryGUI, this);
         pm.registerEvents(dailyContractGUI, this);
+        pm.registerEvents(petLevelGUI, this);
         pm.registerEvents(nativeMenuGUI, this);
         pm.registerEvents(new BlockPlaceListener(this), this);
         pm.registerEvents(new AdminGUINew(this), this);
@@ -249,6 +255,7 @@ public final class MiningTycoon extends JavaPlugin {
         getCommand("leaderboard").setExecutor(new LeaderboardCommand(this));
         getCommand("mastery").setExecutor(new MasteryCommand(this));
         getCommand("contracts").setExecutor(new DailyContractCommand(this));
+        getCommand("petlevels").setExecutor(new PetLevelCommand(this));
 
         // Permission management
         permissionCommand = new PermissionCommand(this);
@@ -389,5 +396,13 @@ public final class MiningTycoon extends JavaPlugin {
 
     public DailyContractGUI getDailyContractGUI() {
         return dailyContractGUI;
+    }
+
+    public PetLevelManager getPetLevelManager() {
+        return petLevelManager;
+    }
+
+    public PetLevelGUI getPetLevelGUI() {
+        return petLevelGUI;
     }
 }
