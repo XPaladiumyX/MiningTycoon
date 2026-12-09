@@ -2,7 +2,7 @@
 
 **Date :** 9 décembre 2026  
 **Statut :** validé par XPaladiumyX  
-**Version live :** 2.2.0  
+**Version live :** 2.2.1  
 **Branche release :** `release-prep`  
 **Branche 2.2 :** `feature/retention-2.2`
 
@@ -188,6 +188,7 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 - 2.1.4 live : blocs de remplissage sans bonus + fatigue de zone + anti-farm pierre/VeinMiner.
 - 2.1.5 live : `/miningtycoon validate`, validation au démarrage, data-version explicite et backups pré-migration.
 - 2.2.0 live : Collection Log (mines, pickaxes, sets d’armure, pets).
+- 2.2.1 live : leaderboards toutes catégories Java/Bedrock, icônes Bedrock corrigées, collection anglaise.
 - `feature/retention-2.2` : admin player management (pas encore live).
 
 ---

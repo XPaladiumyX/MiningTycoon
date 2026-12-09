@@ -2,11 +2,14 @@ package skyxnetwork.miningTycoon.gui;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.SkullMeta;
 import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.managers.LeaderboardService;
 import skyxnetwork.miningTycoon.utils.ItemBuilder;
@@ -14,7 +17,7 @@ import skyxnetwork.miningTycoon.utils.ItemBuilder;
 import java.util.List;
 
 /**
- * Java leaderboard browser. Bedrock players get the equivalent native form.
+ * Java leaderboard browser with category selection and player-head entries.
  */
 public class LeaderboardGUI implements Listener {
 
@@ -28,40 +31,79 @@ public class LeaderboardGUI implements Listener {
     }
 
     public void openMain(Player player) {
-        Inventory inventory = Bukkit.createInventory(null, 27, MAIN_TITLE);
+        Inventory inventory = Bukkit.createInventory(null, 36, MAIN_TITLE);
         fill(inventory);
+
+        inventory.setItem(4, new ItemBuilder(Material.BOOK)
+                .setName("§6§lTop 10 Leaderboards")
+                .setLore("§7Choose a category", "§7Each page shows the top 10 players")
+                .build());
+
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 19};
         LeaderboardService.Type[] types = LeaderboardService.Type.values();
         for (int i = 0; i < types.length && i < slots.length; i++) {
             LeaderboardService.Type type = types[i];
+            int rank = plugin.getLeaderboardService().rank(type, player.getUniqueId());
             inventory.setItem(slots[i], new ItemBuilder(type.icon())
                     .setName("§6§l" + type.label())
-                    .setLore("§7View the top 10", "§eClick to open")
+                    .setLore("§7View the top 10 players",
+                            "§7Your rank: " + (rank > 0 ? "§e#" + rank : "§8Unranked"),
+                            "",
+                            "§eClick to open")
                     .build());
         }
-        inventory.setItem(22, new ItemBuilder(Material.BARRIER).setName("§c§lClose").build());
+
+        inventory.setItem(31, new ItemBuilder(Material.BARRIER).setName("§c§lClose").build());
         player.openInventory(inventory);
     }
 
     private void openType(Player player, LeaderboardService.Type type) {
-        Inventory inventory = Bukkit.createInventory(null, 27, PREFIX + type.label());
+        Inventory inventory = Bukkit.createInventory(null, 54, PREFIX + type.label() + " §7Top 10");
         fill(inventory);
+
+        int rank = plugin.getLeaderboardService().rank(type, player.getUniqueId());
+        inventory.setItem(4, new ItemBuilder(type.icon())
+                .setName("§6§l" + type.label())
+                .setLore("§7Top 10 players",
+                        "§7Your rank: " + (rank > 0 ? "§e#" + rank : "§8Unranked"))
+                .build());
+
         List<LeaderboardService.Entry> entries = plugin.getLeaderboardService().top(type, 10);
         if (entries.isEmpty()) {
-            inventory.setItem(13, new ItemBuilder(Material.PAPER)
+            inventory.setItem(22, new ItemBuilder(Material.PAPER)
                     .setName("§7No entries yet")
                     .build());
         } else {
             for (int i = 0; i < entries.size(); i++) {
-                LeaderboardService.Entry entry = entries.get(i);
-                inventory.setItem(10 + i, new ItemBuilder(Material.PLAYER_HEAD)
-                        .setName("§e#" + (i + 1) + " §f" + entry.name())
-                        .setLore("§7" + entry.value())
-                        .build());
+                inventory.setItem(10 + i, playerHead(entries.get(i), i + 1));
             }
         }
-        inventory.setItem(22, new ItemBuilder(Material.BARRIER).setName("§c§lBack").build());
+
+        inventory.setItem(49, new ItemBuilder(Material.ARROW).setName("§a« Back").build());
+        inventory.setItem(53, new ItemBuilder(Material.BARRIER).setName("§c§lClose").build());
         player.openInventory(inventory);
+    }
+
+    private ItemStack playerHead(LeaderboardService.Entry entry, int rank) {
+        ItemStack head = new ItemStack(Material.PLAYER_HEAD);
+        SkullMeta meta = (SkullMeta) head.getItemMeta();
+        if (meta != null) {
+            OfflinePlayer owner = Bukkit.getOfflinePlayer(entry.uuid());
+            meta.setOwningPlayer(owner);
+            meta.setDisplayName(rankColor(rank) + "#" + rank + " §f" + entry.name());
+            meta.setLore(List.of("§7" + entry.value()));
+            head.setItemMeta(meta);
+        }
+        return head;
+    }
+
+    private String rankColor(int rank) {
+        return switch (rank) {
+            case 1 -> "§6§l";
+            case 2 -> "§7§l";
+            case 3 -> "§c§l";
+            default -> "§e";
+        };
     }
 
     @EventHandler
@@ -77,6 +119,7 @@ public class LeaderboardGUI implements Listener {
         if (event.getCurrentItem() == null || event.getCurrentItem().getType() == Material.AIR) {
             return;
         }
+
         if (title.equals(MAIN_TITLE)) {
             int[] slots = {10, 11, 12, 13, 14, 15, 16, 19};
             LeaderboardService.Type[] types = LeaderboardService.Type.values();
@@ -86,18 +129,21 @@ public class LeaderboardGUI implements Listener {
                     return;
                 }
             }
-            if (event.getSlot() == 22) {
+            if (event.getSlot() == 31) {
                 player.closeInventory();
             }
             return;
         }
-        if (event.getSlot() == 22) {
+
+        if (event.getSlot() == 49) {
             openMain(player);
+        } else if (event.getSlot() == 53) {
+            player.closeInventory();
         }
     }
 
     private void fill(Inventory inventory) {
-        var glass = new ItemBuilder(Material.GRAY_STAINED_GLASS_PANE).setName("§7").build();
+        ItemStack glass = new ItemBuilder(Material.GRAY_STAINED_GLASS_PANE).setName("§7").build();
         for (int i = 0; i < inventory.getSize(); i++) {
             inventory.setItem(i, glass);
         }

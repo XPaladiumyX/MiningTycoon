@@ -107,6 +107,20 @@ public class LeaderboardService {
         };
     }
 
+    public int rank(Type type, UUID uuid) {
+        if (type == Type.AFK) {
+            return plugin.getAfkManager().getPlayerRank(uuid);
+        }
+        List<PlayerData> data = new ArrayList<>(plugin.getPlayerDataManager().getAllPlayerData().values());
+        data.sort(comparator(type));
+        for (int i = 0; i < data.size(); i++) {
+            if (data.get(i).getUuid().equals(uuid)) {
+                return i + 1;
+            }
+        }
+        return -1;
+    }
+
     public String value(Type type, PlayerData data) {
         return switch (type) {
             case LEVEL -> "Lv " + data.getLevel();

@@ -298,9 +298,29 @@ public class BedrockFormService {
         if (item == null || item.getType() == Material.AIR) {
             return "textures/items/paper";
         }
-        Material material = item.getType();
-        String name = material.name().toLowerCase(Locale.ROOT);
-        return "textures/" + (material.isBlock() ? "blocks" : "items") + "/" + name;
+        return materialIcon(item.getType());
+    }
+
+    private String materialIcon(Material material) {
+        return switch (material) {
+            case WOODEN_PICKAXE -> "textures/items/wood_pickaxe";
+            case WOODEN_SWORD -> "textures/items/wood_sword";
+            case WOODEN_AXE -> "textures/items/wood_axe";
+            case WOODEN_SHOVEL -> "textures/items/wood_shovel";
+            case WOODEN_HOE -> "textures/items/wood_hoe";
+            case GOLDEN_PICKAXE -> "textures/items/gold_pickaxe";
+            case GOLDEN_SWORD -> "textures/items/gold_sword";
+            case GOLDEN_AXE -> "textures/items/gold_axe";
+            case GOLDEN_SHOVEL -> "textures/items/gold_shovel";
+            case GOLDEN_HOE -> "textures/items/gold_hoe";
+            case CLOCK -> "textures/items/clock_item";
+            case COMPASS -> "textures/items/compass_item";
+            case RECOVERY_COMPASS -> "textures/items/recovery_compass_item";
+            default -> {
+                String name = material.name().toLowerCase(Locale.ROOT);
+                yield "textures/" + (material.isBlock() ? "blocks" : "items") + "/" + name;
+            }
+        };
     }
 
     private record CollectionEntry(String label, String icon) {

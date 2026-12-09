@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2.1 - Leaderboard and collection polish
+
+- Fixed Bedrock item icons: `wood_pickaxe` for the starter pickaxe and `clock_item` for AFK time.
+- Fixed the collection form showing raw `collection.*` language keys by bumping the packaged language version.
+- Added `/leaderboard` (`/lb`) with eight categories on both Java and Bedrock.
+- Java leaderboard browser now uses real player-head skins, rank colors and a clean category view.
+- Collection UI is English and detects purchases through inventory click/close and held-item events.
+- Armor set entries preserve leather colors; fixed the Eternal Warden leggings color.
+
 ## 2.2.0 - Collection Log (P1-1)
 
 - Added a persistent collection log for 40 mines, 34 pickaxes, 35 armor sets (105 pieces) and 37 pets.
