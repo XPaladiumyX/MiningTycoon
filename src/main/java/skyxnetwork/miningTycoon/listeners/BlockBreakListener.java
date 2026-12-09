@@ -101,6 +101,12 @@ public class BlockBreakListener implements Listener {
 
         event.setCancelled(true);
 
+        double masteryMultiplier = 1.0;
+        if (!isDefaultBlock) {
+            plugin.getMineMasteryManager().recordMine(player, requiredZone);
+            masteryMultiplier = plugin.getMineMasteryManager().getGlobalMultiplier(data);
+        }
+
         boolean overlevel = !isDefaultBlock && isOverlevel(data, requiredZone);
         boolean disableGear = plugin.getConfig().getBoolean(
                 "zones.overlevel-fatigue.disable-gear-bonuses", true);
@@ -182,6 +188,8 @@ public class BlockBreakListener implements Listener {
         }
 
         totalExp *= data.getTotalExpMultiplier();
+        totalExp *= masteryMultiplier;
+        totalMoney *= masteryMultiplier;
 
         data.addExperience(totalExp);
 
@@ -286,10 +294,12 @@ public class BlockBreakListener implements Listener {
                         money += getArmorBonus(player, false);
 
                         PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
-                        data.addExperience(exp);
+                        plugin.getMineMasteryManager().recordMine(player, reward.getZone());
+                        double mastery = plugin.getMineMasteryManager().getGlobalMultiplier(data);
+                        data.addExperience(exp * mastery);
 
                         if (plugin.getEconomyManager().isEnabled()) {
-                            plugin.getEconomyManager().giveMoney(player, money);
+                            plugin.getEconomyManager().giveMoney(player, money * mastery);
                         }
                     }
                 }

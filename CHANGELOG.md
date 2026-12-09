@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.3.0 - Mine Mastery (P1-2)
+
+- Added per-mine block counters for all 40 mines.
+- Five mastery tiers per mine: 50, 250, 1,000, 5,000 and 15,000 blocks.
+- Each tier grants a mastery star; the total across all mines gives a small global EXP/coin bonus (0.1% per star, max +20%).
+- Added `/mastery` (`/mm`) with a paginated Java GUI and Bedrock form.
+- Added mastery progress, next threshold and global bonus displays.
+- Mastery progress is persisted in `mastery.mines` and is saved by the normal autosave.
+- Mining ores, including VeinMiner ores, contributes to mastery.
+
 ## 2.2.3 - Leaderboard back button fix
 
 - Fixed the Java leaderboard Back button: type-view titles no longer bypass the click handler.

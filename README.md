@@ -1,6 +1,6 @@
 # MiningTycoon
 
-MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armor, pets, 40 mines, five rebirth portals, AFK rewards, community generators and global boosts. Version 2.2.3 adds a faster polynomial level curve and compressed EXP bonuses; native Bedrock forms arrived in 2.1.1.
+MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armor, pets, 40 mines, five rebirth portals, AFK rewards, community generators and global boosts. Version 2.3.0 adds Mine Mastery across all 40 mines, paginated leaderboards with player heads, playtime rankings and native Bedrock forms.
 
 ## Requirements
 
@@ -18,13 +18,14 @@ MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armo
 - 40 fast-travel mines across five level-gated zones.
 - Five rebirth portals with permanent EXP multipliers and rewards.
 - AFK zone, community generators and global boost boss bar.
-- Native Bedrock forms for menu, stats, fast travel, prestige, settings, leaderboards and help.
+- Mine Mastery: five tiers per mine, 200 stars and up to +20% global EXP and coin bonus.
+- Native Bedrock forms for menu, stats, fast travel, prestige, settings, leaderboards, mastery, collection and help.
 - Atomic YAML saves, autosave every 5 minutes, quit/shutdown saves and corrupt-file quarantine.
 - PlaceholderAPI leaderboard/stat placeholders.
 
 ## Installation
 
-1. Build with `mvn clean package` or use `target/MiningTycoon-2.2.3.jar`.
+1. Build with `mvn clean package` or use `target/MiningTycoon-2.3.0.jar`.
 2. Put the JAR in `plugins/`.
 3. Start the server once to generate `plugins/MiningTycoon/config.yml`, `items/` and `lang/`.
 4. Set `settings.world-name`, spawn, economy and prestige portals.
@@ -43,6 +44,9 @@ MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armo
 | `/afk` | AFK zone |
 | `/booststatus` | Global boost status |
 | `/lobby` | Return to lobby |
+| `/collection` (`/cl`) | Collection log |
+| `/leaderboard` (`/lb`) | All leaderboards |
+| `/mastery` (`/mm`) | Mine mastery log |
 
 Admin commands and permissions are documented in [MININGTYCOON_DOCUMENTATION.md](MININGTYCOON_DOCUMENTATION.md).
 
@@ -52,7 +56,7 @@ Floodgate detection is optional. When present, Bedrock players get native Cumulu
 
 ## Data
 
-Player data is stored in `plugins/MiningTycoon/playerdata/`. Writes are atomic and autosaved. The `database.mysql` config block is reserved; 2.2.3 is YAML-only.
+Player data is stored in `plugins/MiningTycoon/playerdata/`. Writes are atomic and autosaved. The `database.mysql` config block is reserved; 2.3.0 is YAML-only.
 
 ## Build
 

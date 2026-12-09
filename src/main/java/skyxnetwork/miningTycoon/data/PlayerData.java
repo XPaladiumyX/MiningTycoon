@@ -5,7 +5,9 @@ import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.utils.LevelCurve;
 
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -25,6 +27,7 @@ public class PlayerData {
     private final Set<String> discoveredArmor = new HashSet<>();
     private final Set<String> discoveredPets = new HashSet<>();
     private final Set<Integer> discoveredMines = new HashSet<>();
+    private final Map<Integer, Integer> mineMastery = new HashMap<>();
     private double expMultiplierBonus; // Cumulative from rebirths (e.g., 0.36 = 36%)
     private boolean dropMessagesEnabled;
     private boolean levelUpSoundEnabled;
@@ -217,6 +220,34 @@ public class PlayerData {
                     discoveredMines.add(zone);
                 }
             }
+        }
+    }
+
+    public Map<Integer, Integer> getMineMastery() {
+        return new HashMap<>(mineMastery);
+    }
+
+    public int getMineBlocks(int zone) {
+        return mineMastery.getOrDefault(zone, 0);
+    }
+
+    public int addMineBlocks(int zone, int amount) {
+        if (zone <= 0 || zone > 40 || amount <= 0) {
+            return getMineBlocks(zone);
+        }
+        int value = getMineBlocks(zone) + amount;
+        mineMastery.put(zone, value);
+        return value;
+    }
+
+    public void setMineMastery(Map<Integer, Integer> values) {
+        mineMastery.clear();
+        if (values != null) {
+            values.forEach((zone, count) -> {
+                if (zone != null && zone > 0 && zone <= 40 && count != null && count > 0) {
+                    mineMastery.put(zone, count);
+                }
+            });
         }
     }
 

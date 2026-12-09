@@ -55,6 +55,10 @@ public class NativeMenuGUI implements Listener {
                 .setName("&e&lSettings")
                 .setLore("&7Toggle drop messages", "&eClick to change")
                 .build());
+        inventory.setItem(25, new ItemBuilder(Material.DIAMOND_PICKAXE)
+                .setName("&b&lMine Mastery")
+                .setLore("&7Master every mine", "&eClick to open")
+                .build());
         inventory.setItem(26, new ItemBuilder(Material.KNOWLEDGE_BOOK)
                 .setName("&d&lCollection Log")
                 .setLore("&7Mines, pickaxes, armor and pets", "&eClick to open")
@@ -107,6 +111,7 @@ public class NativeMenuGUI implements Listener {
                     }
                 });
             }
+            case 25 -> closeAndRun(player, "mastery");
             case 26 -> closeAndRun(player, "collection");
             case 28 -> closeAndRun(player, "leaderboard");
             case 30 -> closeAndRun(player, "index");

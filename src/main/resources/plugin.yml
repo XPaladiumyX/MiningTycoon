@@ -1,5 +1,5 @@
 name: MiningTycoon
-version: '2.2.3'
+version: '2.3.0'
 main: skyxnetwork.miningTycoon.MiningTycoon
 api-version: '1.21'
 prefix: MiningTycoon
@@ -65,6 +65,12 @@ commands:
     usage: /leaderboard
     aliases: [ lb ]
     permission: miningtycoon.leaderboard
+
+  mastery:
+    description: Open the mine mastery log
+    usage: /mastery
+    aliases: [ mm ]
+    permission: miningtycoon.mastery
 
   leveladmin:
     description: Manage player levels
@@ -136,6 +142,10 @@ permissions:
 
   miningtycoon.leaderboard:
     description: Access to all leaderboards
+    default: true
+
+  miningtycoon.mastery:
+    description: Access to mine mastery
     default: true
 
   miningtycoon.admin:

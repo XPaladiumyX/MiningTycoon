@@ -49,6 +49,7 @@ public class BedrockFormService {
     private static final String ICON_TOGGLE_OFF = "textures/items/dye_powder_red";
     private static final String ICON_PROGRESSION = "textures/items/experience_bottle";
     private static final String ICON_MINES = "textures/items/diamond_pickaxe";
+    private static final String ICON_MASTERY = "textures/items/diamond_pickaxe";
     private static final String ICON_SERVICES = "textures/items/lever";
 
     private final MiningTycoon plugin;
@@ -114,6 +115,7 @@ public class BedrockFormService {
         add(form, actions, tr(player, "menu.stats"), ICON_STATS, () -> openStats(player));
         add(form, actions, tr(player, "menu.prestige"), ICON_PRESTIGE, () -> openPrestige(player));
         add(form, actions, tr(player, "menu.leaderboard"), ICON_LEADERBOARD, () -> openLeaderboard(player));
+        add(form, actions, "§b§lMine Mastery", ICON_MASTERY, () -> openMastery(player, 0));
         add(form, actions, tr(player, "collection.title"), ICON_HELP, () -> openCollection(player));
         add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openMainMenu(player));
 
@@ -182,6 +184,44 @@ public class BedrockFormService {
         add(form, actions, tr(player, "menu.prestige"), ICON_PRESTIGE, () -> openPrestige(player));
         add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openProgressionMenu(player));
 
+        handler(form, actions);
+        send(player, form.build());
+    }
+
+    public void openMastery(Player player, int requestedPage) {
+        PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
+        int perPage = 8;
+        int pages = Math.max(1, (int) Math.ceil(40 / (double) perPage));
+        int page = Math.max(0, Math.min(pages - 1, requestedPage));
+        int stars = plugin.getMineMasteryManager().getStars(data);
+        int maxStars = plugin.getMineMasteryManager().getMaxStars();
+        double bonus = (plugin.getMineMasteryManager().getGlobalMultiplier(data) - 1) * 100;
+        List<Runnable> actions = new ArrayList<>();
+        SimpleForm.Builder form = SimpleForm.builder()
+                .title("§b§lMine Mastery §7(" + (page + 1) + "/" + pages + ")")
+                .content("§7Stars: §e" + stars + "§7/§e" + maxStars
+                        + "\n§7Global bonus: §a+" + String.format("%.1f", bonus) + "%"
+                        + "\n§7Mine every mine to earn stars.");
+        int start = page * perPage + 1;
+        int end = Math.min(40, start + perPage - 1);
+        for (int zone = start; zone <= end; zone++) {
+            int blocks = data.getMineBlocks(zone);
+            int tier = plugin.getMineMasteryManager().getTier(data, zone);
+            int maxTier = plugin.getMineMasteryManager().getMaxTier();
+            String name = plugin.getCollectionLogManager().getMineName(zone);
+            form.button("§b" + name + " §7T" + tier + "/" + maxTier + " §8(" + blocks + " blocks)",
+                    FormImage.Type.PATH, blockIcon(zone));
+            actions.add(null);
+        }
+        if (page > 0) {
+            final int previous = page - 1;
+            add(form, actions, "§a« Previous page", ICON_BACK, () -> openMastery(player, previous));
+        }
+        if (page < pages - 1) {
+            final int following = page + 1;
+            add(form, actions, "§aNext page »", ICON_BACK, () -> openMastery(player, following));
+        }
+        add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openProgressionMenu(player));
         handler(form, actions);
         send(player, form.build());
     }

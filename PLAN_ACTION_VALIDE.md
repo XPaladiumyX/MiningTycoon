@@ -2,7 +2,7 @@
 
 **Date :** 9 décembre 2026  
 **Statut :** validé par XPaladiumyX  
-**Version live :** 2.2.3  
+**Version live :** 2.3.0  
 **Branche release :** `release-prep`  
 **Branche 2.2 :** `feature/retention-2.2`
 
@@ -191,6 +191,7 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 - 2.2.1 live : leaderboards toutes catégories Java/Bedrock, icônes Bedrock corrigées, collection anglaise.
 - 2.2.2 live : pages leaderboard, têtes joueurs Java, Zentium actuel, playtime, titres courts.
 - 2.2.3 live : correction du bouton Back des leaderboards Java.
+- 2.3.0 live : Mine Mastery, 5 paliers par mine, bonus global, GUI et formulaire Bedrock.
 - `feature/retention-2.2` : admin player management (pas encore live).
 
 ---
@@ -202,7 +203,7 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 - [x] P0-3 validateur opérationnel (`/mt validate` + démarrage)
 - [x] P0-4 data-version et migration explicite en place
 - [x] P1-1 collection log
-- [ ] P1-2 mine mastery
+- [x] P1-2 mine mastery
 - [ ] P1-3 contrats quotidiens
 - [ ] P1-4 pets niveaux/évolution
 - [ ] P1-5 bonus de sets

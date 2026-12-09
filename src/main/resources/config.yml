@@ -376,6 +376,13 @@ mines:
       exp: 16200
       money: 13300
 
+# Mine mastery: five tiers per mine, stars across all 40 mines grant a small
+# account-wide EXP and coin multiplier.
+mastery:
+  enabled: true
+  thresholds: [50, 250, 1000, 5000, 15000]
+  bonus-per-star: 0.001
+
 # ═══════════════════════════════════════════════════════════════════════════════
 #  PRESTIGE / REBIRTH
 #  Chaque zone se termine par un portail Rebirth.

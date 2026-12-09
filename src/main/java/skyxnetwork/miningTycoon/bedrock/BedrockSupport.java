@@ -102,6 +102,20 @@ public class BedrockSupport {
         }
     }
 
+    public boolean openMastery(Player player, int page) {
+        if (!isBedrock(player)) {
+            return false;
+        }
+        try {
+            forms.openMastery(player, page);
+            return true;
+        } catch (Throwable throwable) {
+            plugin.getLogger().warning("Could not open the Bedrock mine-mastery form for " + player.getName()
+                    + ": " + throwable.getClass().getSimpleName());
+            return false;
+        }
+    }
+
     public boolean openCollection(Player player) {
         if (!isBedrock(player)) {
             return false;

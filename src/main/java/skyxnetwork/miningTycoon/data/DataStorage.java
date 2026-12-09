@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Map;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
@@ -148,6 +149,20 @@ public class DataStorage {
         data.setDiscoveredArmor(config.getStringList("collection.armor"));
         data.setDiscoveredPets(config.getStringList("collection.pets"));
         data.setDiscoveredMines(config.getIntegerList("collection.mines"));
+        Map<Integer, Integer> mastery = new java.util.HashMap<>();
+        org.bukkit.configuration.ConfigurationSection masterySection =
+                config.getConfigurationSection("mastery.mines");
+        if (masterySection != null) {
+            for (String key : masterySection.getKeys(false)) {
+                try {
+                    int zone = Integer.parseInt(key);
+                    mastery.put(zone, masterySection.getInt(key));
+                } catch (NumberFormatException ignored) {
+                    // Ignore malformed mastery keys.
+                }
+            }
+        }
+        data.setMineMastery(mastery);
         data.setExpMultiplierBonus(config.getDouble("expMultiplierBonus", 0.0));
         data.setDropMessagesEnabled(config.getBoolean("dropMessagesEnabled", true));
         data.setLevelUpSoundEnabled(config.getBoolean("levelUpSoundEnabled", true));
@@ -230,6 +245,7 @@ public class DataStorage {
                 data.getDiscoveredArmor().stream().sorted().toList(),
                 data.getDiscoveredPets().stream().sorted().toList(),
                 data.getDiscoveredMines().stream().sorted().toList(),
+                new java.util.HashMap<>(data.getMineMastery()),
                 data.getDataVersion()
         );
     }
@@ -259,6 +275,7 @@ public class DataStorage {
         config.set("collection.armor", snapshot.discoveredArmor());
         config.set("collection.pets", snapshot.discoveredPets());
         config.set("collection.mines", snapshot.discoveredMines());
+        config.set("mastery.mines", snapshot.mineMastery());
         config.set("data-version", snapshot.dataVersion());
 
         try {
@@ -311,6 +328,7 @@ public class DataStorage {
             List<String> discoveredArmor,
             List<String> discoveredPets,
             List<Integer> discoveredMines,
+            Map<Integer, Integer> mineMastery,
             int dataVersion
     ) {
     }
