@@ -37,6 +37,7 @@ public class PlayerJoinListener implements Listener {
         plugin.getCollectionLogManager().scanInventory(player);
         plugin.getPetLevelManager().migrateLegacyLevels(player);
         plugin.getPetLevelManager().refreshInventoryLore(player);
+        plugin.getRebirthForgeManager().grantRetroactiveFragments(player);
         plugin.getDailyContractManager().ensureDaily(player);
 
         plugin.getAfkManager().onPlayerJoin(player.getUniqueId());

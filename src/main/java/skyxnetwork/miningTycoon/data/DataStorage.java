@@ -138,6 +138,8 @@ public class DataStorage {
                     + dataVersion + " to " + PlayerData.CURRENT_DATA_VERSION);
         }
         data.setRebirthPoints(config.getInt("rebirthPoints", 0));
+        data.setRebirthCores(config.getInt("rebirth-cores", 0));
+        data.setFragmentRebirths(config.getIntegerList("rebirth-fragments.granted"));
 
         if (config.contains("completedRebirths")) {
             data.setCompletedRebirths(config.getIntegerList("completedRebirths"));
@@ -294,6 +296,8 @@ public class DataStorage {
                 data.getTotalZentiumEarned(),
                 data.getLastKnownZentium(),
                 data.getCompletedRebirths().stream().sorted().toList(),
+                data.getFragmentRebirths().stream().sorted().toList(),
+                data.getRebirthCores(),
                 data.getDiscoveredPickaxes().stream().sorted().toList(),
                 data.getDiscoveredArmor().stream().sorted().toList(),
                 data.getDiscoveredPets().stream().sorted().toList(),
@@ -339,6 +343,8 @@ public class DataStorage {
         config.set("totalZentiumEarned", snapshot.totalZentiumEarned());
         config.set("lastKnownZentium", snapshot.lastKnownZentium());
         config.set("completedRebirths", snapshot.completedRebirths());
+        config.set("rebirth-fragments.granted", snapshot.fragmentRebirths());
+        config.set("rebirth-cores", snapshot.rebirthCores());
         config.set("collection.pickaxes", snapshot.discoveredPickaxes());
         config.set("collection.armor", snapshot.discoveredArmor());
         config.set("collection.pets", snapshot.discoveredPets());
@@ -437,6 +443,8 @@ public class DataStorage {
             double totalZentiumEarned,
             double lastKnownZentium,
             List<Integer> completedRebirths,
+            List<Integer> fragmentRebirths,
+            int rebirthCores,
             List<String> discoveredPickaxes,
             List<String> discoveredArmor,
             List<String> discoveredPets,

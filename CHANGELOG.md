@@ -1,5 +1,23 @@
 # Changelog
 
+## 3.0.1 - Rebirth Forge validation
+
+- Validation no longer warns about the crafted-only Ascendant Pickaxe.
+- No gameplay or data changes.
+
+## 3.0.0 - Rebirth fragments and forge
+
+- Rebirth portals no longer give diamond items.
+- Rebirths now grant 3, 6, 12, 20 and 35 Rebirth Fragments.
+- Veterans receive fragments retroactively for already completed rebirths.
+- Added the Rebirth Forge with `/reforge`.
+- Ascendant Pickaxe recipe: 1 Omniscient Pickaxe, 30 fragments and 1,000,000,000 coins.
+- Rebirth Core recipe: 8 fragments and 250,000,000 coins, up to 5 cores.
+- Each Rebirth Core grants +2% EXP and coins.
+- Added the new Ascendant Pickaxe endgame tier.
+- Rebirth rewards no longer create a diamond item for Zentium rewards.
+- Java GUI, Bedrock form and menu buttons added.
+
 ## 2.9.2 - Zentium Shop layout polish
 
 - Removed bold from the Java Zentium Shop title and changed it to light purple.

@@ -1025,3 +1025,42 @@ omniscient:
   tempo: 5
   godPick: 1
   veinMiner: 5
+
+# === ASCENDANT TIER ===
+ascendant_pickaxe:
+  material: NETHERITE_PICKAXE
+  customModelData: 1268
+  name: "§d§lAscendant Pickaxe"
+  lore:
+    - "§8Pickaxe"
+    - ""
+    - "§d§lBonus:"
+    - "§8« §3+150,000,000✦ §8| §6+125,000,000⛁ §8»"
+    - ""
+    - "§9Tempo V"
+    - "§7Reduces §6Community Generator §7cooldown by §a100%"
+    - ""
+    - "§1Efficiency V"
+    - "§7Increases §6Mining Speed §7by §a200%"
+    - ""
+    - "§bHaste III (60s)"
+    - "§a50% §7Chance to apply §eHaste 3 (60s) §7while mining"
+    - ""
+    - "§eLucky Miner V"
+    - "§a80% §7Chance to earn double XP & money while mining"
+    - ""
+    - "§cGodPick"
+    - "§a100% §7Chance to earn §cTriple §7XP & money while mining"
+    - ""
+    - "§dVeinMiner V"
+    - "§a100% §7Chance to mine a §63x3 §7area"
+    - ""
+    - "§4§kO§r §d§lASCENDANT §4§kO"
+  expBonus: 150000000
+  moneyBonus: 125000000
+  efficiency: 5
+  luckyMiner: 5
+  haste: "3,60"
+  tempo: 5
+  godPick: 1
+  veinMiner: 5

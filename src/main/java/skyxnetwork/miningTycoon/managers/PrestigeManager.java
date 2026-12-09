@@ -103,11 +103,19 @@ public class PrestigeManager {
         data.addExpMultiplierBonus(config.getExpMultiplierBonus());
         data.markRebirthCompleted(rebirthNumber);
 
+        int fragmentReward = config.getRewards().getOrDefault("fragments",
+                config.getRewards().getOrDefault("diamonds", 0));
         for (Map.Entry<String, Integer> reward : config.getRewards().entrySet()) {
             String rewardType = reward.getKey();
-            int amount = reward.getValue();
-
-            giveReward(player, rewardType, amount);
+            if (rewardType.equalsIgnoreCase("fragments")
+                    || rewardType.equalsIgnoreCase("diamonds")) {
+                continue;
+            }
+            giveReward(player, rewardType, reward.getValue());
+        }
+        if (fragmentReward > 0) {
+            plugin.getRebirthForgeManager().grantRebirthFragments(
+                    player, rebirthNumber, fragmentReward);
         }
 
         String message = plugin.getConfig().getString("messages.prestige-broadcast", "§8[§d⚡ Prestige §8] §6%player% §ehas reached §dPrestige %prestige%§e!");
@@ -121,15 +129,9 @@ public class PrestigeManager {
     private void giveReward(Player player, String rewardType, int amount) {
         if (rewardType == null || amount <= 0) return;
 
-        Material material;
         String command = null;
-
         switch (rewardType.toLowerCase()) {
-            case "diamonds":
-                material = Material.DIAMOND;
-                break;
             case "zentium":
-                material = Material.DIAMOND;
                 command = "zentium give " + player.getName() + " " + amount;
                 plugin.getPlayerDataManager().getPlayerData(player).addTotalZentiumEarned(amount);
                 break;
@@ -140,11 +142,6 @@ public class PrestigeManager {
             default:
                 plugin.getLogger().warning("Unknown reward type: " + rewardType);
                 return;
-        }
-
-        if (material != null) {
-            ItemStack item = new ItemStack(material, amount);
-            player.getInventory().addItem(item);
         }
 
         if (command != null) {

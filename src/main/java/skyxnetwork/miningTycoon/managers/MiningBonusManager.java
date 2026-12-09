@@ -21,18 +21,20 @@ public class MiningBonusManager {
         double armorSet = plugin.getArmorSetBonusManager().getBonuses(player).expMultiplier() - 1.0;
         double specialization = plugin.getPickaxeSpecializationManager()
                 .getExpMultiplier(tool) - 1.0;
-        double zentium = plugin.getZentiumShopManager()
-                .getExpBonus(plugin.getPlayerDataManager().getPlayerData(player));
-        return 1.0 + armorSet + specialization + zentium;
+        var data = plugin.getPlayerDataManager().getPlayerData(player);
+        double zentium = plugin.getZentiumShopManager().getExpBonus(data);
+        double rebirth = plugin.getRebirthForgeManager().getCoreExpBonus(data);
+        return 1.0 + armorSet + specialization + zentium + rebirth;
     }
 
     public double getCoinMultiplier(Player player, ItemStack tool) {
         double armorSet = plugin.getArmorSetBonusManager().getBonuses(player).moneyMultiplier() - 1.0;
         double specialization = plugin.getPickaxeSpecializationManager()
                 .getCoinMultiplier(tool) - 1.0;
-        double zentium = plugin.getZentiumShopManager()
-                .getCoinBonus(plugin.getPlayerDataManager().getPlayerData(player));
-        return 1.0 + armorSet + specialization + zentium;
+        var data = plugin.getPlayerDataManager().getPlayerData(player);
+        double zentium = plugin.getZentiumShopManager().getCoinBonus(data);
+        double rebirth = plugin.getRebirthForgeManager().getCoreCoinBonus(data);
+        return 1.0 + armorSet + specialization + zentium + rebirth;
     }
 
     public int getPermanentHasteLevel(Player player, ItemStack tool) {

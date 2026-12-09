@@ -1,5 +1,5 @@
 name: MiningTycoon
-version: '2.9.2'
+version: '3.0.1'
 main: skyxnetwork.miningTycoon.MiningTycoon
 api-version: '1.21'
 prefix: MiningTycoon
@@ -96,6 +96,12 @@ commands:
     aliases: [ zentiumshop ]
     permission: miningtycoon.zentium
 
+  reforge:
+    description: Open the Rebirth Forge
+    usage: /reforge
+    aliases: [ rebirthforge ]
+    permission: miningtycoon.reforge
+
   leveladmin:
     description: Manage player levels
     usage: /leveladmin <set/reset> <player> [level]
@@ -186,6 +192,10 @@ permissions:
 
   miningtycoon.zentium:
     description: Access to the Zentium Shop
+    default: true
+
+  miningtycoon.reforge:
+    description: Access to the Rebirth Forge
     default: true
 
   miningtycoon.admin:

@@ -1,6 +1,6 @@
 # MiningTycoon Plugin Documentation
 
-**Version:** 2.9.2  
+**Version:** 3.0.1  
 **Author:** XPaladiumyX  
 **Website:** skyxnetwork.net  
 **API version:** 1.21  
@@ -74,7 +74,7 @@ skyxnetwork.miningTycoon/
 - Writes go to a temporary file and are moved atomically over the target.
 - The periodic autosave takes a snapshot on the server thread and writes on a single background IO thread.
 - Corrupt files are moved to `{uuid}.yml.corrupt-{timestamp}` instead of being overwritten silently.
-- `database.type: yaml` is the supported backend in 2.9.2. The `database.mysql` block is reserved and currently unused.
+- `database.type: yaml` is the supported backend in 3.0.1. The `database.mysql` block is reserved and currently unused.
 
 ---
 
@@ -85,7 +85,7 @@ skyxnetwork.miningTycoon/
 `/collection` (or `/cl`) opens a persistent collection log:
 
 - 40 mines discovered by mining them or using fast travel.
-- 34 pickaxes discovered when owned/held.
+- 35 pickaxes discovered when owned/held.
 - 35 armor sets (105 pieces); a set is complete when all three pieces are discovered.
 - 37 pets discovered when owned/equipped.
 - Progress is stored in `collection.pickaxes`, `collection.armor`, `collection.pets` and `collection.mines`.
@@ -189,6 +189,26 @@ Run `/specialize` (or `/spec`, `/pickaxespec`) to choose a branch. If a pickaxe 
 - Java gets a chest GUI; Bedrock gets a native form.
 - Zentium is earned through mining, rebirths and community generators.
 
+### 3.0.8 Rebirth Fragments and Forge
+
+Rebirth portals no longer give diamond items. They grant Rebirth Fragments:
+
+- Rebirth 1: 3 fragments
+- Rebirth 2: 6 fragments
+- Rebirth 3: 12 fragments
+- Rebirth 4: 20 fragments
+- Rebirth 5: 35 fragments
+
+Fragments are tradeable ECHO_SHARD items identified by persistent data. Players who completed rebirths before this update receive fragments retroactively on their next join.
+
+`/reforge` (or `/rebirthforge`) opens the Rebirth Forge:
+
+- **Ascendant Pickaxe**: 1 Omniscient Pickaxe, 30 fragments and 1,000,000,000 coins.
+- **Rebirth Core**: 8 fragments and 250,000,000 coins, up to 5 cores.
+- Each Rebirth Core grants +2% EXP and coins.
+- Core bonuses add to armor, specialization and Zentium bonuses.
+- Java gets a chest GUI; Bedrock gets a native form.
+
 ### 3.1 Levels and rewards
 
 - Maximum level: `settings.max-level` (live: 2100; defaults to 2100).
@@ -280,6 +300,7 @@ Enchant-like upgrades are stored in lore for backward compatibility: Tempo, Vein
 | Armor sets | Two or three matching pieces grant EXP, coin, Haste or Lucky bonuses. Shown in armor lore and the Collection Log. |
 | `/specialize` (`/spec`, `/pickaxespec`) | Choose Fortune or Velocity for the held pickaxe. Java GUI and Bedrock form. |
 | `/zshop` (`/zentiumshop`) | Spend Zentium on permanent mining upgrades. Java GUI and Bedrock form. |
+| `/reforge` (`/rebirthforge`) | Craft the Ascendant Pickaxe and Rebirth Cores from Rebirth Fragments. Java GUI and Bedrock form. |
 
 ### Admin commands
 
@@ -373,7 +394,7 @@ zones:
 
 ```yaml
 database:
-  type: "yaml"   # only YAML is implemented in 2.9.2
+  type: "yaml"   # only YAML is implemented in 3.0.1
 ```
 
 Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on first start. They can be edited and are reloaded on restart (not by `/miningtycoon reload`).
@@ -392,7 +413,7 @@ Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on 
   - settings (drop messages/level-up sound)
   - leaderboard
   - help
-- Shop, pets and armor buttons open the existing DeluxeMenus chest GUIs; Geyser translates those container UIs. A fully native shop form is not included in 2.9.2.
+- Shop, pets and armor buttons open the existing DeluxeMenus chest GUIs; Geyser translates those container UIs. A fully native shop form is not included in 3.0.1.
 - Java players keep DeluxeMenus when installed; if DeluxeMenus is absent, `/menu` uses the built-in native chest menu.
 - Forms use English or French text based on `settings.language`; clients can still use the chest GUI fallback.
 - See `BEDROCK_REPORT.md` for the compatibility matrix and manual test checklist.
@@ -490,6 +511,6 @@ Useful placeholders:
 mvn clean package
 ```
 
-The shaded JAR is `target/MiningTycoon-2.9.2.jar`. Floodgate/Cumulus are `provided` and must not be shaded; Floodgate supplies the Cumulus classes at runtime.
+The shaded JAR is `target/MiningTycoon-3.0.1.jar`. Floodgate/Cumulus are `provided` and must not be shaded; Floodgate supplies the Cumulus classes at runtime.
 
-Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-2.9.2-deploy-20261209/`.
+Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-3.0.1-deploy-20261209/`.

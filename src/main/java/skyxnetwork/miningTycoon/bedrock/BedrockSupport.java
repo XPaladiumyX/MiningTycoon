@@ -116,6 +116,20 @@ public class BedrockSupport {
         }
     }
 
+    public boolean openRebirthForge(Player player) {
+        if (!isBedrock(player)) {
+            return false;
+        }
+        try {
+            forms.openRebirthForge(player);
+            return true;
+        } catch (Throwable throwable) {
+            plugin.getLogger().warning("Could not open the Bedrock Rebirth Forge for "
+                    + player.getName() + ": " + throwable.getClass().getSimpleName());
+            return false;
+        }
+    }
+
     public boolean openZentiumShop(Player player) {
         if (!isBedrock(player)) {
             return false;

@@ -188,6 +188,18 @@ items:
     - "&e&lCLICK TO OPEN IT"
     left_click_commands:
       - '[player] zshop'
+  'reforge':
+    material: NETHERITE_INGOT
+    slot: 30
+    item_flags: [HIDE_ATTRIBUTES]
+    display_name: "&4&lRebirth Forge"
+    lore:
+    - "&7Craft endgame gear from rebirth fragments"
+    - "&7Ascendant Pickaxe and permanent cores"
+    - ""
+    - "&e&lCLICK TO OPEN IT"
+    left_click_commands:
+      - '[player] reforge'
   'lobby':
     material: compass
     slot: 45

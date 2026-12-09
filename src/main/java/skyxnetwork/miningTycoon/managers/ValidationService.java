@@ -218,6 +218,10 @@ public class ValidationService {
             }
         }
         for (String id : itemIds) {
+            // Crafted-only items are intentionally absent from DeluxeMenus shops.
+            if (id.equals("ascendant_pickaxe")) {
+                continue;
+            }
             if (!shopIds.contains(id)) {
                 warnings.add(type + " '" + id + "' is not referenced by any DeluxeMenus menu.");
             }

@@ -24,7 +24,9 @@ public class PlayerData {
     private double experienceNeeded;
     private int prestige;
     private int rebirthPoints;
+    private int rebirthCores;
     private final Set<Integer> completedRebirths = new HashSet<>();
+    private final Set<Integer> fragmentRebirths = new HashSet<>();
     private final Set<String> discoveredPickaxes = new HashSet<>();
     private final Set<String> discoveredArmor = new HashSet<>();
     private final Set<String> discoveredPets = new HashSet<>();
@@ -151,6 +153,44 @@ public class PlayerData {
         for (Integer rebirth : rebirths) {
             if (rebirth != null && rebirth >= 1 && rebirth <= 5) {
                 completedRebirths.add(rebirth);
+            }
+        }
+    }
+
+    public int getRebirthCores() {
+        return rebirthCores;
+    }
+
+    public void setRebirthCores(int rebirthCores) {
+        this.rebirthCores = Math.max(0, rebirthCores);
+    }
+
+    public int addRebirthCore() {
+        this.rebirthCores = Math.min(5, this.rebirthCores + 1);
+        return this.rebirthCores;
+    }
+
+    public Set<Integer> getFragmentRebirths() {
+        return new HashSet<>(fragmentRebirths);
+    }
+
+    public boolean isFragmentRebirthGranted(int rebirthNumber) {
+        return fragmentRebirths.contains(rebirthNumber);
+    }
+
+    public void markFragmentRebirth(int rebirthNumber) {
+        if (rebirthNumber >= 1 && rebirthNumber <= 5) {
+            fragmentRebirths.add(rebirthNumber);
+        }
+    }
+
+    public void setFragmentRebirths(Collection<Integer> rebirths) {
+        fragmentRebirths.clear();
+        if (rebirths != null) {
+            for (Integer rebirth : rebirths) {
+                if (rebirth != null && rebirth >= 1 && rebirth <= 5) {
+                    fragmentRebirths.add(rebirth);
+                }
             }
         }
     }

@@ -499,7 +499,7 @@ prestige:
     reset-level: true
     exp-multiplier-bonus: 0.06      # +6% EXP permanent
     rewards:
-      diamonds: 3
+      fragments: 3
       zentium: 1
       rebirth-points: 1
 
@@ -508,7 +508,7 @@ prestige:
     reset-level: true
     exp-multiplier-bonus: 0.08      # +8% EXP permanent  (cumulé : +14%)
     rewards:
-      diamonds: 6
+      fragments: 6
       zentium: 4
       rebirth-points: 2
 
@@ -517,7 +517,7 @@ prestige:
     reset-level: true
     exp-multiplier-bonus: 0.10      # +10% EXP permanent (cumulé : +24%)
     rewards:
-      diamonds: 12
+      fragments: 12
       zentium: 6
       rebirth-points: 3
 
@@ -526,7 +526,7 @@ prestige:
     reset-level: true
     exp-multiplier-bonus: 0.12      # +12% EXP permanent (cumulé : +36%)
     rewards:
-      diamonds: 20
+      fragments: 20
       zentium: 10
       rebirth-points: 4
 
@@ -535,7 +535,7 @@ prestige:
     reset-level: true
     exp-multiplier-bonus: 0.14      # +14% EXP permanent (cumulé : +50%)
     rewards:
-      diamonds: 35
+      fragments: 35
       zentium: 20
       rebirth-points: 5
 

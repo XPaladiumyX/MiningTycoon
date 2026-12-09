@@ -57,10 +57,11 @@ public class PrestigePortalGUI implements Listener {
         List<ItemStack> rewardItems = new ArrayList<>();
 
         if (rewards != null) {
-            if (rewards.contains("diamonds")) {
-                rewardItems.add(new ItemBuilder(Material.DIAMOND)
-                        .setName("§b§l◆ Diamond Reward")
-                        .setLore("§7You will receive:", "§f  " + rewards.getInt("diamonds") + " Diamond(s)")
+            if (rewards.contains("fragments") || rewards.contains("diamonds")) {
+                int fragments = rewards.getInt("fragments", rewards.getInt("diamonds", 0));
+                rewardItems.add(new ItemBuilder(Material.ECHO_SHARD)
+                        .setName("§5§lRebirth Fragments")
+                        .setLore("§7You will receive:", "§f  " + fragments + " fragment(s)")
                         .build());
             }
             if (rewards.contains("zentium")) {

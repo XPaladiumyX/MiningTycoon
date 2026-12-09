@@ -91,6 +91,10 @@ public class NativeMenuGUI implements Listener {
                 .setName("&f&lZentium Shop")
                 .setLore("&7Spend Zentium on permanent upgrades", "&eClick to open")
                 .build());
+        inventory.setItem(35, new ItemBuilder(Material.NETHERITE_INGOT)
+                .setName("&4&lRebirth Forge")
+                .setLore("&7Craft endgame gear from fragments", "&eClick to open")
+                .build());
         inventory.setItem(34, new ItemBuilder(Material.PURPLE_DYE)
                 .setName("&d&lPlayer Visibility")
                 .setLore("&7Toggle other players", "&eClick to change")
@@ -137,6 +141,7 @@ public class NativeMenuGUI implements Listener {
             case 32 -> closeAndRun(player, "lobby");
             case 33 -> closeAndRun(player, "zshop");
             case 34 -> closeAndRun(player, "playerhide");
+            case 35 -> closeAndRun(player, "reforge");
             case 49 -> player.closeInventory();
             default -> {
                 // Decorative slot.

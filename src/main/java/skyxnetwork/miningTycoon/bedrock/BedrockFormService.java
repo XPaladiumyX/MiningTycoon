@@ -14,6 +14,7 @@ import skyxnetwork.miningTycoon.managers.CollectionLogManager;
 import skyxnetwork.miningTycoon.managers.DailyContractManager;
 import skyxnetwork.miningTycoon.managers.LeaderboardService;
 import skyxnetwork.miningTycoon.managers.PickaxeSpecializationManager;
+import skyxnetwork.miningTycoon.managers.RebirthForgeManager;
 import skyxnetwork.miningTycoon.managers.ZentiumShopManager;
 import skyxnetwork.miningTycoon.managers.FastTPManager;
 import skyxnetwork.miningTycoon.managers.PrestigePortalManager;
@@ -66,6 +67,7 @@ public class BedrockFormService {
     private static final String ICON_AFK = "textures/items/feather";
     private static final String ICON_PLAYTIME = "textures/items/clock_item";
     private static final String ICON_ZENTIUM = "textures/items/amethyst_shard";
+    private static final String ICON_FORGE = "textures/items/netherite_ingot";
 
     private final MiningTycoon plugin;
     private final Lang lang;
@@ -111,6 +113,8 @@ public class BedrockFormService {
                 () -> openPickaxeSpecialization(player));
         add(form, actions, "§f§lZentium Shop", ICON_ZENTIUM,
                 () -> openZentiumShop(player));
+        add(form, actions, "§4§lRebirth Forge", ICON_FORGE,
+                () -> openRebirthForge(player));
         add(form, actions, tr(player, "menu.mines"), ICON_MINES,
                 () -> openMinesMenu(player));
         add(form, actions, tr(player, "menu.services"), ICON_SERVICES,
@@ -463,6 +467,63 @@ public class BedrockFormService {
                 + " Lv " + level + ", "
                 + plugin.getPetLevelManager().getStageName(
                 plugin.getPetLevelManager().getStage(level));
+    }
+
+    public void openRebirthForge(Player player) {
+        RebirthForgeManager manager = plugin.getRebirthForgeManager();
+        PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
+        List<Runnable> actions = new ArrayList<>();
+        SimpleForm.Builder form = SimpleForm.builder()
+                .title("§4§lRebirth Forge")
+                .content("§7Fragments: §5" + manager.countFragments(player)
+                        + "\n§7Rebirth Cores: §5" + manager.getCores(data)
+                        + "§7/§5" + RebirthForgeManager.MAX_CORES
+                        + "\n§7Balance: §6" + NumberFormatter.format(
+                        plugin.getEconomyManager().getBalance(player))
+                        + "\n\n§7Ascendant Pickaxe: 1 Omniscient, "
+                        + RebirthForgeManager.PICKAXE_FRAGMENTS + " fragments, "
+                        + manager.formatCoins(RebirthForgeManager.PICKAXE_COINS) + " coins"
+                        + "\n§7Rebirth Core: " + RebirthForgeManager.CORE_FRAGMENTS
+                        + " fragments, " + manager.formatCoins(RebirthForgeManager.CORE_COINS)
+                        + " coins");
+
+        add(form, actions, "§d§lAscendant Pickaxe §8| §7"
+                        + RebirthForgeManager.PICKAXE_FRAGMENTS + " fragments",
+                "textures/items/netherite_pickaxe", () -> {
+                    RebirthForgeManager.Result result = manager.craftPickaxe(player);
+                    sendForgeResult(player, result, "Ascendant Pickaxe");
+                    openRebirthForge(player);
+                });
+
+        add(form, actions, "§5§lRebirth Core §7R" + manager.getCores(data)
+                        + "/" + RebirthForgeManager.MAX_CORES
+                        + " §8| §7" + RebirthForgeManager.CORE_FRAGMENTS + " fragments",
+                "textures/items/nether_star", () -> {
+                    RebirthForgeManager.Result result = manager.craftCore(player);
+                    sendForgeResult(player, result, "Rebirth Core");
+                    openRebirthForge(player);
+                });
+
+        add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openMainMenu(player));
+        handler(form, actions);
+        send(player, form.build());
+    }
+
+    private void sendForgeResult(Player player, RebirthForgeManager.Result result, String name) {
+        switch (result) {
+            case SUCCESS -> player.sendMessage(
+                    "§4§lREBIRTH FORGE §8» §aCrafted §f" + name + "§a.");
+            case MAXED -> player.sendMessage(
+                    "§4§lREBIRTH FORGE §8» §7This upgrade is already maxed.");
+            case NO_FRAGMENTS -> player.sendMessage(
+                    "§4§lREBIRTH FORGE §8» §7You need more Rebirth Fragments.");
+            case NO_PICKAXE -> player.sendMessage(
+                    "§4§lREBIRTH FORGE §8» §7You need an Omniscient Pickaxe.");
+            case NO_COINS -> player.sendMessage(
+                    "§4§lREBIRTH FORGE §8» §7You need more coins.");
+            case UNAVAILABLE -> player.sendMessage(
+                    "§4§lREBIRTH FORGE §8» §7Crafting is unavailable.");
+        }
     }
 
     public void openZentiumShop(Player player) {
