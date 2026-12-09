@@ -1,465 +1,375 @@
 # MiningTycoon Plugin Documentation
 
-**Version:** 2.0.5  
+**Version:** 2.1.0  
 **Author:** XPaladiumyX  
 **Website:** skyxnetwork.net  
-**API Version:** 1.21
+**API version:** 1.21  
+**Tested on:** Paper 1.21.11 (Java 25) and Paper 26.1.2 (plugin startup only; Floodgate itself was not compatible with 26.1.2 at test time)
 
 ---
 
 ## 1. Overview
 
-### Purpose
+MiningTycoon is a mining progression mode: players break mine blocks, earn EXP and coins, upgrade pickaxes/armor/pets, unlock level-gated mines, use AFK/community generators, and reset through five rebirth portals.
 
-MiningTycoon is a complete Minecraft mining progression plugin that transforms the traditional mining experience into a full-fledged RPG-style game mode. Players progress through levels, earn currency, acquire powerful equipment (pickaxes, armor, pets), and can prestige to reset their progress for additional bonuses.
+The plugin is intentionally lightweight: mines are client-side "instant respawn" blocks backed by real server blocks, while player progression, item definitions and leaderboards are managed by the plugin.
 
-### Main Features
+### Main features
 
 | Feature | Description |
-|---------|-------------|
-| **Level System** | 500 max levels with progressive XP requirements (10% increase per level) |
-| **Currency System** | Earn coins while mining with support for Vault or custom commands |
-| **Custom Equipment** | 17+ pickaxes, 12+ armor sets, 25+ pets with unique bonuses |
-| **Prestige System** | Reset progress for permanent bonuses (Basic @ Lv.120, Elite @ Lv.150) |
-| **Global Boosts** | Randomly activated XP/Coins multipliers with boss bar display |
-| **AFK Rewards** | Passive income system in designated AFK zones |
-| **Zone Restrictions** | Level-gated mining zones with WorldGuard support |
-| **PlaceholderAPI** | Full placeholder support for scoreboards and GUIs |
+|---|---|
+| **Levels** | Configurable maximum (live config: 2100), multiplier-based EXP curve |
+| **Economy** | Vault or console-command currency, coin/EXP bonuses from gear |
+| **Equipment** | Data-driven pickaxes, armor and pets with EXP/coin bonuses, Lucky Miner, Haste, Tempo, VeinMiner and GodPick |
+| **Prestige** | Five rebirth portals with level gates, permanent EXP multipliers and rewards |
+| **Mines** | 40 fast-travel mines across five zones with WorldGuard region checks |
+| **AFK** | Passive EXP/coin loop in the configured AFK zone |
+| **Community generators** | Per-zone generators with cooldowns, rewards and global boosts |
+| **Boosts** | Global EXP/coins/both boosts with boss bar countdown |
+| **Bedrock** | Floodgate detection and native Cumulus forms for main menu, stats, fast travel, prestige, settings, leaderboards and help |
+| **Data safety** | Atomic YAML writes, periodic autosave, quit/shutdown save, corrupt-file quarantine |
 
 ---
 
-## 2. Architecture Breakdown
-
-### Package Structure
+## 2. Architecture
 
 ```
 skyxnetwork.miningTycoon/
-├── commands/          # Command executors and tab completion
-├── data/              # Player data and storage management
-├── gui/               # Inventory-based GUIs
-├── listeners/         # Event handlers
-├── managers/          # Business logic components
-├── placeholders/      # PlaceholderAPI integration
-├── tasks/             # Scheduled tasks
-└── utils/             # Utility classes
+├── MiningTycoon.java          Plugin lifecycle, manager wiring, autosave task
+├── bedrock/                   Floodgate/Cumulus bridge and native forms
+├── commands/                  Player and admin command executors
+├── config/                    Community generator configuration
+├── data/                      PlayerData and atomic YAML storage
+├── gui/                       Admin, prestige and native Java menu GUIs
+├── listeners/                 Block, movement, portal, AFK and inventory events
+├── managers/                  Progression, items, economy, zones, boosts, prestige
+├── models/                    Community generator models
+├── placeholders/              PlaceholderAPI expansion
+├── tasks/                     Level, AFK, region and autosave tasks
+└── utils/                     Color, numbers, action bar, item builder, language
 ```
 
-### Class Overview
+### Managers
 
-#### Main Plugin Class
-- **MiningTycoon.java** (`skyxnetwork.miningTycoon.MiningTycoon`)
-  - Singleton pattern for global access
-  - Initializes all managers, listeners, commands, and tasks
-  - Handles plugin enable/disable lifecycle
-  - Provides getter methods for all managers
-
-#### Data Layer
 | Class | Role |
-|-------|------|
-| `PlayerData` | POJO holding player stats (level, XP, prestige, mode, AFK status) |
-| `DataStorage` | YAML-based file storage in `playerdata/` folder |
+|---|---|
+| `PlayerDataManager` | In-memory player cache, EXP addition, level-up handling |
+| `ItemManager` | Loads pickaxes/armor/pets, resolves item IDs, stamps persistent item identity |
+| `EconomyManager` | Vault hook with command fallback |
+| `BoostManager` | Global boost state, timer and boss bar |
+| `ZoneManager` | Zone level requirements and WorldGuard/legacy zone fallback |
+| `MineManager` | Block reward table and per-zone block lists |
+| `PrestigeManager` | Rebirth definitions, rewards, permanent multipliers |
+| `PrestigePortalManager` | Coordinate-based portal detection and execution |
+| `AFKManager` | AFK state, activity tracking and async AFK-data persistence |
+| `FastTPManager` | Mine teleport locations and display configuration |
+| `AreaGateManager` | Level/prestige/Zentium area gates |
+| `WorldGuardManager` | Optional region queries |
+| `CommunityGeneratorConfig` | Community generator zones and reward tables |
 
-#### Managers
-| Class | Purpose |
-|-------|---------|
-| `PlayerDataManager` | Manages in-memory player data cache, XP adding, level-up checking |
-| `ItemManager` | Loads and manages custom items (pickaxes, armor, pets) from YAML configs |
-| `EconomyManager` | Handles money integration (Vault API or custom commands) |
-| `BoostManager` | Manages global boost timers, multipliers, boss bar display |
-| `ZoneManager` | Stores zone level requirements for access control |
-| `PrestigeManager` | Handles prestige logic, rewards, display formatting |
-| `PrestigePortalManager` | Manages prestige portal definitions and configurations |
-| `WorldGuardManager` | Optional WorldGuard region integration for zone detection |
+### Data layer
 
-#### Listeners (Events)
-| Listener | Events Handled |
-|----------|---------------|
-| `BlockBreakListener` | Block breaking, XP/coin calculation, tool/pet/armor bonuses |
-| `PlayerJoinListener` | Player login/quit, data loading/saving |
-| `PlayerMoveListener` | Zone access enforcement, player pushing |
-| `InventoryClickListener` | GUI interactions |
-| `DropListener` | (Not fully detailed - likely block drop handling) |
-| `AFKListener` | AFK zone detection framework |
-| `BlockPlaceListener` | Block placement restrictions |
-| `PrestigePortalListener` | Prestige portal entry detection |
-| `PortalListener` | General portal events |
-| `AdminGUINew` | Admin GUI event handling |
-
-#### Tasks (Scheduled Jobs)
-| Task | Interval | Purpose |
-|------|----------|---------|
-| `LevelCheckTask` | 1 second | Check and process level-ups |
-| `AFKRewardTask` | 1 tick | Grant AFK rewards in AFK zone |
-| `NightVisionTask` | 5 seconds | Apply night vision to players |
-
-#### GUI Classes
-| Class | Purpose |
-|-------|---------|
-| `AdminGUINew` | Admin management interface |
-| `PrestigePortalGUI` | Prestige selection interface |
-
-#### Utilities
-| Class | Description |
-|-------|-------------|
-| `ConfigUtil` | Configuration loading helpers |
-| `ItemBuilder` | Fluent API for creating custom items with HDB support |
-| `ColorUtil` | Color code translation (`&` to §) |
-| `NumberFormatter` | Number formatting (large numbers display) |
-| `ActionBarUtil` | Send action bar messages to players |
+- `PlayerData` is the per-player POJO.
+- `DataStorage` writes one YAML file per UUID in `plugins/MiningTycoon/playerdata/`.
+- Writes go to a temporary file and are moved atomically over the target.
+- The periodic autosave takes a snapshot on the server thread and writes on a single background IO thread.
+- Corrupt files are moved to `{uuid}.yml.corrupt-{timestamp}` instead of being overwritten silently.
+- `database.type: yaml` is the supported backend in 2.1.0. The `database.mysql` block is reserved and currently unused.
 
 ---
 
-## 3. Complete Feature Documentation
+## 3. Feature reference
 
-### 3.1 Level System
+### 3.1 Levels and rewards
 
-- **Max Level:** 500 (configurable in `config.yml`)
-- **XP Formula:** Base 100 XP, multiplied by 1.1 per level
-- **Block Rewards:** Each block type has base XP/money based on level requirement
-- **Level Display:** Various color-coded formats based on level ranges
+- Maximum level: `settings.max-level` (live: 2100; defaults to 2100).
+- EXP requirement: starts at 100 and is multiplied by `settings.level-up-multiplier` on each level.
+- Mine blocks award base EXP/coins plus pickaxe, pet and armor bonuses.
+- Lucky Miner, GodPick, global boosts and rebirth multipliers are applied in `BlockBreakListener`.
+- Creative-mode rewards are disabled by default (`settings.rewards-in-creative: false`).
+- Rewards only apply in `settings.world-name` (default `mining_tycoon`).
 
-### 3.2 Item System
+### 3.2 Pickaxes, armor and pets
 
-#### Pickaxes (`items/pickaxes.yml`)
+Item definitions live in:
 
-| ID | Material | Rarity | Exp Bonus | Money Bonus | Special |
-|----|-----------|--------|------------|-------------|---------|
-| `wooden_pickaxe` | Wood | Basic | 0 | 0 | - |
-| `stone_pickaxe` | Stone | Basic | 3 | 1 | - |
-| `reinforced_pickaxe` | Stone | Common | 7 | 3 | Efficiency I |
-| `rockshredder_pickaxe` | Stone | Common | 15 | 8 | Efficiency II |
-| `stone_crusher` | Stone | Rare | 40 | 23 | Efficiency III, Lucky Miner I |
-| `iron_pickaxe` | Iron | Rare | 92 | 53 | Lucky Miner II |
-| `tempered_edge` | Iron | Rare | 128 | 86 | Efficiency I, Lucky Miner II |
-| `ore_splitter` | Iron | Rare | 376 | 191 | Efficiency II, Lucky Miner II |
-| `iron_storm` | Iron | Rare | 720 | 346 | Efficiency III, Haste II, Lucky Miner II |
-| `diamond_pickaxe` | Diamond | Epic | 1656 | 742 | Efficiency I, Haste III, Lucky Miner III |
-| `crystal_cutter` | Diamond | Epic | 3704 | 1506 | Efficiency II, Haste III, Lucky Miner III |
-| `shardpiercer` | Diamond | Epic | 7159 | 3458 | Efficiency III, Haste III, Lucky Miner III |
-| `gemreaper` | Diamond | Epic | 12406 | 5846 | Efficiency IV, Haste III, Lucky Miner III |
-| `aetherpick` | Diamond | Epic | 19750 | 14987 | Efficiency IV, Haste III, Lucky Miner III |
+- `plugins/MiningTycoon/items/pickaxes.yml`
+- `plugins/MiningTycoon/items/armor.yml`
+- `plugins/MiningTycoon/items/pets.yml`
 
-#### Armor (`items/armor.yml`)
+Every loaded item receives persistent data:
 
-| Set | Rarity | Exp Bonus | Money Bonus |
-|-----|--------|-----------|-------------|
-| Miner (3 pieces) | Basic | 5-11 | 1-6 |
-| Prospector (4 pieces) | Basic | 7-30 | 3-18 |
-| Quarry (4 pieces) | Common | 12-64 | 8-45 |
-| Eternal Warden (4 pieces) | Legendary | 33333 | 33333 |
+- `miningtycoon:item_type` = `pickaxe`, `armor` or `pet`
+- `miningtycoon:item_id` = config key
 
-#### Pets (`items/pets.yml`)
-Pets are worn as helmets and provide passive bonuses. 25+ pets ranging from Basic to Legendary rarity with bonuses up to 20,000 XP and 17,900 coins.
+New items are identified by this persistent data. Items created before 2.1.0 are stamped on player join using the legacy material + custom-model-data (pickaxes/armor) or display name + skull texture (pets) checks. This prevents renamed heads or custom-model-data collisions from granting another item's bonuses.
 
-### 3.3 Prestige System
+Enchant-like upgrades are stored in lore for backward compatibility: Tempo, VeinMiner and GodPick. `/miningtycoon enchant add|remove ...` is available to admins.
 
-**Basic Prestige:**
-- Requirement: Level 120
-- Rewards: 1 Diamond, 10,000 coins, 1 Zentium
+### 3.3 Prestige/rebirth
 
-**Elite Prestige:**
-- Requirement: Level 150
-- Rewards: 1 Diamond, 10,000 coins
+- Five portals are defined under `prestige.portals`.
+- Each portal has a coordinate box, a level requirement and a `rebirth_N` type.
+- Entering a portal opens the prestige GUI (Java) or the Bedrock prestige form.
+- `/prestige confirm` works while standing inside a portal and is also used by the DeluxeMenus confirmation menu.
+- A rebirth resets level to 1, EXP to 0, and the Vault balance to 0 when `reset-level: true`.
+- Permanent EXP bonuses are cumulative (`0.06`, `0.08`, `0.10`, `0.12`, `0.14` in the default config).
+- Rewards support diamonds, Zentium and rebirth points.
 
-### 3.4 Global Boosts
+### 3.4 Fast travel
 
-| Type | Multiplier | Duration |
-|------|------------|----------|
-| EXP | 1.0-3.0x (3.5x super rare) | 60-300s (3600s super rare) |
-| Coins | 2.0x | 60-300s |
-| Both | 1.5x EXP, 2.0x Coins | 60-300s |
+- `/fasttp` opens the 54-slot paginated Java GUI or the Bedrock form.
+- `/fasttp zone <1-40>` teleports directly after checking the zone level requirement.
+- `/fasttp set <zone>` and `/fasttp config <zone> <material> <money> <exp>` are admin operations.
+- Locations are stored in `fasttp_locations.yml` and survive restarts.
 
-- Broadcasts to all players
-- Displays boss bar with countdown
-- Super rare: 0.5% chance for 3.5x multiplier
+### 3.5 AFK and community generators
 
-### 3.5 Commands
+- AFK rewards use `afk.rewards.exp-per-tick` and `afk.rewards.money-per-tick`.
+- AFK time is stored both in player data and `afk_data.yml`; the manager saves asynchronously every 60 seconds and synchronously on shutdown.
+- Community generator zones are configured under `community-generator`; rewards support money, EXP, Zentium, commands and global boosts.
+- Generator cooldowns are per player and per zone, reduced by the Tempo enchant.
 
-#### Player Commands
+### 3.6 Global boosts
 
-| Command | Usage | Description |
-|---------|-------|-------------|
-| `/level` | `/level` | Display current level and XP |
-| `/prestige` | `/prestige [confirm]` | Initiate prestige (requires level 120+) |
-| `/afk` | `/afk` | Teleport to AFK zone |
-| `/fasttp` | `/fasttp zone <1-18>` | Fast teleport to zones |
-| `/droptoggle` | `/droptoggle` | Toggle drop messages |
-| `/booststatus` | `/booststatus` | Check global boost status |
-| `/mode` | `/mode` | Toggle staff mode (no rewards) |
-| `/index` | `/index` | Show command list |
-| `/lobby` | `/lobby` | Return to lobby |
+- Types: `exp`, `coins`, `both`.
+- EXP boosts use the configured min/max multiplier and duration, with a rare super-boost.
+- Coin boosts use `boosts.coins.multiplier`.
+- A shared boss bar shows the remaining time.
+- Boost items are consumed from the actual main-hand stack (one item per activation).
 
-#### Admin Commands
+---
 
-| Command | Usage | Permission |
-|---------|-------|------------|
-| `/admin` | `/admin` | `miningtycoon.admin` |
-| `/giveitem` | `/giveitem <pickaxe_id> <player>` | `miningtycoon.admin` |
-| `/givearmor` | `/givearmor <armor_id> <player>` | `miningtycoon.admin` |
-| `/givepet` | `/givepet <pet_id> <player>` | `miningtycoon.admin` |
-| `/leveladmin` | `/leveladmin <set/reset> <player> [level]` | `miningtycoon.level.admin` |
-| `/prestigeadmin` | `/prestigeadmin <set/reset> <player> [prestige]` | `miningtycoon.prestige.admin` |
-| `/permconfig` | `/permconfig <add/remove/check> <player> <perm>` | `miningtycoon.permhandle` |
-| `/miningtycoon` | `/miningtycoon <reload/save/help/version>` | `miningtycoon.admin` |
+## 4. Commands
 
-### 3.6 Permissions
+### Player commands
 
-| Permission | Description | Default |
-|------------|-------------|---------|
-| `miningtycoon.admin` | Full admin access | OP |
-| `miningtycoon.level.admin` | Level management | OP |
-| `miningtycoon.prestige.admin` | Prestige management | OP |
-| `miningtycoon.permhandle` | Permission handling | OP |
-| `antiblock.bypass` | Bypass block protection | OP |
+| Command | Description |
+|---|---|
+| `/level` | Level, EXP, progress bar |
+| `/prestige` | Prestige information; Bedrock players get the native form |
+| `/prestige confirm` | Confirm a rebirth while inside a portal |
+| `/prestige cancel` | Clear a pending prestige confirmation |
+| `/fasttp` | Fast-travel GUI/form |
+| `/fasttp zone <1-40>` | Direct mine teleport |
+| `/afk` | AFK zone command |
+| `/droptoggle` | Toggle drop messages |
+| `/levelsound` | Toggle level-up sound |
+| `/booststatus` | Global boost status |
+| `/multiplier` | Your EXP multiplier |
+| `/mode` | Staff/player reward mode |
+| `/index` | Command list |
+| `/lobby` | Return to the lobby through the proxy channel |
+| `/menu` | Main menu (DeluxeMenus on Java, native form on Bedrock, native chest menu as fallback) |
 
-### 3.7 Configuration Options
+### Admin commands
 
-#### General Settings (`config.yml`)
+| Command | Permission |
+|---|---|
+| `/admin` | `miningtycoon.admin` |
+| `/giveitem <id> <player>` | `miningtycoon.admin` |
+| `/givearmor <id> <player>` | `miningtycoon.admin` |
+| `/givepet <id> <player>` | `miningtycoon.admin` |
+| `/givemenu <player>` | `miningtycoon.admin` |
+| `/leveladmin <set/reset> <player> [level]` | `miningtycoon.level.admin` |
+| `/prestigeadmin <set/reset> <player> [prestige]` | `miningtycoon.prestige.admin` |
+| `/multiplieradmin <see/set/reset> <player> [multiplier]` | `miningtycoon.multiplier.admin` |
+| `/permconfig <add/remove/check> <player> <permission>` | `miningtycoon.permhandle` |
+| `/miningtycoon reload` | `miningtycoon.admin` |
+| `/miningtycoon save` | `miningtycoon.admin` |
+| `/miningtycoon version` | `miningtycoon.admin` |
+| `/miningtycoon form` | `miningtycoon.admin` (opens the Bedrock form for the sender) |
+| `/miningtycoon bedrock` | `miningtycoon.admin` (Floodgate detection status) |
+| `/miningtycoon top <level/prestige/afk/rebirth/money/balance/zentium/zentium_balance>` | `miningtycoon.admin` |
+| `/miningtycoon enchant <add/remove> ...` | `miningtycoon.admin` |
+
+---
+
+## 5. Permissions
+
+| Permission | Default | Description |
+|---|---|---|
+| `miningtycoon.menu` | true | Open `/menu` |
+| `miningtycoon.admin` | op | Admin commands and GUI |
+| `miningtycoon.level.admin` | op | Level admin |
+| `miningtycoon.prestige.admin` | op | Prestige admin |
+| `miningtycoon.multiplier.admin` | op | Multiplier admin |
+| `miningtycoon.permhandle` | op | Permission handling command |
+| `antiblock.bypass` | op | Bypass mining-world block protection |
+
+---
+
+## 6. Configuration
+
+Key `settings` entries:
 
 ```yaml
 settings:
-  world-name: "mining_tycoon"      # Mining world name
-  max-level: 500                   # Maximum player level
-  level-up-multiplier: 1.1        # XP requirement multiplier per level
+  world-name: "mining_tycoon"
+  max-level: 2100
+  level-up-multiplier: 1.06
+  auto-save-minutes: 5
+  rewards-in-creative: false
+  language: "en"          # en, fr, or auto (client locale)
+  spawn-location: { x: -36.5, y: 124, z: 16.5 }
 ```
 
-#### Economy Settings
+Bedrock:
+
+```yaml
+bedrock:
+  enabled: true
+  use-forms: true
+  zones-per-page: 8
+```
+
+Economy:
 
 ```yaml
 economy:
-  use-commands: true              # Use command-based economy
-  command: "coins give %player% %amount%"  # Currency command
-  currency-symbol: "⛁"           # Currency display symbol
+  use-commands: true
+  command: "give give %player% %amount%"   # fallback only; Vault is preferred
+  currency-symbol: "⛁"
 ```
 
-#### AFK Zone Settings
+AFK and zones:
 
 ```yaml
 afk:
   enabled: true
-  location:
-    x: 9
-    y: 125
-    z: 19
-  rewards:
-    exp-per-tick: 1
-    money-per-tick: 1
-```
-
-#### Zone Requirements
-
-```yaml
+  location: { x: 9, y: 125, z: 19 }
+  rewards: { exp-per-tick: 1, money-per-tick: 1 }
+afk-settings:
+  idle-threshold: 300
 zones:
-  push-delay: 5
+  push-delay: 100
   max-pushes: 3
   requirements:
-    2: 5
-    3: 10
-    4: 26
-    # ... up to zone 18 requiring level 500
+    2: 10
+    # ... up to 40
 ```
 
-#### Database Settings
+`database` is reserved:
 
 ```yaml
 database:
-  type: "yaml"  # or "mysql"
-  mysql:
-    host: "localhost"
-    port: 3306
-    database: "miningtycoon"
-    username: "root"
-    password: "password"
+  type: "yaml"   # only YAML is implemented in 2.1.0
+```
+
+Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on first start. They can be edited and are reloaded on restart (not by `/miningtycoon reload`).
+
+---
+
+## 7. Bedrock support
+
+- Floodgate is a soft dependency; the plugin still enables without it.
+- Bedrock players are detected with `FloodgateApi#isFloodgatePlayer` and fall back to the Floodgate UUID prefix if the API is unavailable.
+- Bedrock players receive native forms for:
+  - main menu and navigation
+  - stats
+  - fast travel (paginated, locked mines shown)
+  - prestige information and confirmation
+  - settings (drop messages/level-up sound)
+  - leaderboard
+  - help
+- Shop, pets and armor buttons open the existing DeluxeMenus chest GUIs; Geyser translates those container UIs. A fully native shop form is not included in 2.1.0.
+- Java players keep DeluxeMenus when installed; if DeluxeMenus is absent, `/menu` uses the built-in native chest menu.
+- Forms use English or French text based on `settings.language`; clients can still use the chest GUI fallback.
+- See `BEDROCK_REPORT.md` for the compatibility matrix and manual test checklist.
+
+---
+
+## 8. Data, performance and operations
+
+- Player data: `plugins/MiningTycoon/playerdata/{uuid}.yml`.
+- AFK leaderboard data: `plugins/MiningTycoon/afk_data.yml`.
+- Mine teleport locations: `plugins/MiningTycoon/fasttp_locations.yml`.
+- Item definitions: `plugins/MiningTycoon/items/*.yml`.
+- Autosave: every `settings.auto-save-minutes`, plus quit and shutdown saves.
+- The level task iterates only online players.
+- The AFK task runs every tick (existing design); it is the first thing to profile at high player counts.
+- `LevelCheckTask` updates the vanilla EXP bar; `AFKCheckTask` checks idle time.
+- PlaceholderAPI expansion: `%miningtycoon_*%`.
+
+### Backup recommendations
+
+Back up before upgrades:
+
+```bash
+tar czf miningtycoon-backup.tgz \
+  -C /path/to/server/plugins MiningTycoon MiningTycoon-*.jar DeluxeMenus
 ```
 
 ---
 
-## 4. Technical Details
+## 9. Compatibility
 
-### API Usage
+| Component | Tested |
+|---|---|
+| Paper 1.21.11 | Startup, commands, reload, Floodgate forms class loading |
+| Paper 26.1.2 | Plugin startup only; Floodgate 2.2.5 itself failed to boot on 26.1.2 |
+| Java 21 | Compile target |
+| Java 25 | Test/deploy runtime |
+| Vault | Hooked successfully on the live Mining server |
+| WorldGuard 7.0.13 | Live server |
+| Floodgate 2.2.5 | Live server and local test |
+| DeluxeMenus 1.14.1 | Live server |
+| PlaceholderAPI 2.11.7 | Live server |
 
-| API | Version | Purpose |
-|-----|---------|---------|
-| **Paper API** | 1.21.4 | Core server API |
-| **Adventure** | (via Paper) | Message styling |
-| **PlaceholderAPI** | 2.11.5 | Placeholder expansion |
-| **WorldGuard** | 7.0.9 | Region protection |
-| **Vault** | 1.7 | Economy abstraction |
-| **HeadDatabase API** | 1.0 | Custom skull textures |
+Known limitations:
 
-### Data Storage
-
-- **Primary:** YAML files in `plugins/MiningTycoon/playerdata/`
-- **Format:** `{uuid}.yml` with keys: `level`, `experience`, `experienceNeeded`, `prestige`, `dropMessagesEnabled`, `playerMode`, `afkTime`
-- **MySQL:** Optional, configured in `config.yml`
-
-### Performance Considerations
-
-1. **Lazy Loading:** Player data loaded on join only
-2. **Item Caching:** All custom items cached in memory by ItemManager
-3. **Scheduled Tasks:** Efficient tick-based reward system
-4. **Boss Bar:** Single shared BossBar for boosts (not per-player)
-
-### Error Handling
-
-- File I/O errors logged with stack traces
-- Invalid item configs logged and skipped
-- Economy failures logged as warnings
-- Default values used for missing config options
+- The item editor is still YAML-based; the admin GUI can list/delete/give but not create items.
+- `database.mysql` is not implemented.
+- The Bedrock shop/pets/armor pages are chest GUIs, not native forms.
+- WorldGuard legacy fallback zone coordinates in `PlayerMoveListener` are only a rough safety net.
+- Legacy packets/chat listeners are avoided, but third-party plugins can still conflict.
+- The live economy uses Vault; command-based economy is a fallback and has no take/set support.
 
 ---
 
-## 5. Installation & Setup
-
-### Requirements
-
-- **Server:** Paper 1.21.4+ (or Spigot with Adventure API)
-- **Java:** JDK 21
-- **Optional Plugins:** PlaceholderAPI, Vault, WorldGuard, HeadDatabase
-
-### Installation Steps
-
-1. **Build the plugin:**
-   ```bash
-   mvn clean package
-   ```
-
-2. **Install the JAR:**
-   ```
-   Copy target/MiningTycoon-2.0.5.jar to plugins/
-   ```
-
-3. **Start server** - Config files will be generated
-
-4. **Configure** - Edit `config.yml` with your settings
-
-5. **Add items** - Edit `items/pickaxes.yml`, `items/armor.yml`, `items/pets.yml`
-
-6. **Restart** or use `/miningtycoon reload`
-
-### World Setup
-
-1. Create world: `mining_tycoon` (or configure in config.yml)
-2. Set up WorldGuard regions for zones (optional)
-3. Configure AFK zone coordinates in config
-
----
-
-## 6. Support & Compatibility
-
-### Supported Versions
-
-| Version | Support |
-|---------|---------|
-| 1.21.4 | Full |
-| 1.21.3 | Full |
-| 1.21.2 | Full |
-| 1.21.1 | Full |
-| 1.21 | Full |
-
-### Supported Server Types
-
-- **Paper** (Recommended)
-- **Spigot** (Requires Adventure API)
-- **Purpur** (Fully compatible)
-
-### Known Limitations
-
-1. No GUI for item creation (manual YAML editing required)
-2. Zone system requires WorldGuard for full functionality
-3. AFK rewards only in designated coordinates (8-11, 108, 18-21)
-4. Currency command requires compatible economy plugin
-
-### Future Improvements
-
-- GUI-based item editor
-- More configurable reward formulas
-- Database optimization for large player bases
-- Additional prestige tiers
-
----
-
-## 7. Developer Notes
-
-### Public API (via MiningTycoon.getInstance())
+## 10. Developer API
 
 ```java
-// Player Data Access
-getPlayerDataManager().getPlayerData(player)
-getPlayerDataManager().addExperience(player, amount)
-
-// Item System
-getItemManager().getPickaxe(id)
-getItemManager().getArmor(id)
-getItemManager().getPet(id)
-
-// Economy
-getEconomyManager().giveMoney(player, amount)
-getEconomyManager().getBalance(player)
-getEconomyManager().isEnabled()
-
-// Boosts
-getBoostManager().isBoostActive()
-getBoostManager().getExpMultiplier()
-getBoostManager().getCoinsMultiplier()
-
-// Prestige
-getPrestigeManager().canPrestige(player, zone)
-getPrestigeManager().performPrestige(player, zone)
-```
-
-### PlaceholderAPI Integration
-
-```
-%miningtycoon_level_current%      - Current level
-%miningtycoon_exp_display%        - XP display (e.g., "150/500✦")
-%miningtycoon_exp_progress%       - Progress bar
-%miningtycoon_exp_percent%       - XP percentage
-%miningtycoon_prestige_current%   - Prestige level
-%miningtycoon_prestige_display%   - Prestige display
-%miningtycoon_level_display%     - Level display with color
-```
-
-### Hooking Into the Plugin
-
-Developers can access all public methods through the singleton instance:
-
-```java
-import skyxnetwork.miningTycoon.MiningTycoon;
-
 MiningTycoon plugin = MiningTycoon.getInstance();
-// Access managers, items, data, etc.
+
+plugin.getPlayerDataManager().getPlayerData(player);
+plugin.getItemManager().getPickaxe("diamond_pickaxe");
+plugin.getEconomyManager().giveMoney(player, 100);
+plugin.getBoostManager().isBoostActive();
+plugin.getPrestigePortalManager().getPortalAtLocation(location);
+plugin.getBedrockSupport().isBedrock(player);
+plugin.getBedrockSupport().openMainMenu(player);
+```
+
+Useful placeholders:
+
+```
+%miningtycoon_level_current%
+%miningtycoon_level_display%
+%miningtycoon_exp_current%
+%miningtycoon_exp_needed%
+%miningtycoon_exp_display%
+%miningtycoon_exp_progress%
+%miningtycoon_exp_percent%
+%miningtycoon_prestige_current%
+%miningtycoon_prestige_display%
+%miningtycoon_rebirth_points%
+%miningtycoon_exp_multiplier%
+%miningtycoon_afk_time%
+%miningtycoon_afk_rank%
+%miningtycoon_level_top_1% ... _10%
+%miningtycoon_prestige_top_1% ... _10%
+%miningtycoon_rebirth_top_1% ... _10%
 ```
 
 ---
 
-## 8. File Structure
+## 11. Build and release
 
-```
-MiningTycoon/
-├── pom.xml                    # Maven build configuration
-├── src/main/
-│   ├── java/skyxnetwork/miningTycoon/
-│   │   ├── MiningTycoon.java          # Main class
-│   │   ├── commands/                  # Command executors (15 files)
-│   │   ├── data/                       # Data classes
-│   │   ├── gui/                        # GUI handlers
-│   │   ├── listeners/                 # Event listeners (10 files)
-│   │   ├── managers/                  # Business logic (8 files)
-│   │   ├── placeholders/              # PlaceholderAPI
-│   │   ├── tasks/                     # Scheduled tasks
-│   │   └── utils/                     # Utilities
-│   └── resources/
-│       ├── plugin.yml                  # Plugin metadata
-│       ├── config.yml                  # Main configuration
-│       └── items/
-│           ├── pickaxes.yml           # Pickaxe definitions
-│           ├── armor.yml              # Armor definitions
-│           └── pets.yml               # Pet definitions
-└── target/
-    └── MiningTycoon-2.0.5.jar         # Compiled plugin
+```bash
+mvn clean package
 ```
 
----
+The shaded JAR is `target/MiningTycoon-2.1.0.jar`. Floodgate/Cumulus are `provided` and must not be shaded; Floodgate supplies the Cumulus classes at runtime.
 
-*Generated for MiningTycoon v2.0.5*
+Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-2.1.0-deploy-20261209/`.

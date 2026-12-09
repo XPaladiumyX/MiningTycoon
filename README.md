@@ -1,135 +1,67 @@
-# MiningTycoon Plugin
+# MiningTycoon
 
-A complete Minecraft mining progression plugin with a leveling system, prestige, pets, custom armor, and progressive zones.
+MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armor, pets, 40 mines, five rebirth portals, AFK rewards, community generators and global boosts. Version 2.1.0 adds native Bedrock forms through Floodgate and safer player-data persistence.
 
-## 🎮 Main Features
+## Requirements
 
-### Progression System
-- **Levels**: Up to 500 levels with exponential progression
-- **Prestige**: Prestige system with portals (Basic & Elite)
-- **Experience**: XP and money earned from mining with multipliers
+- Paper 1.21.11+ (API 1.21)
+- Java 21+
+- Optional: Vault, PlaceholderAPI, WorldGuard, HeadDatabase, DeluxeMenus
+- Optional Bedrock: Floodgate 2.2.5+ (Cumulus forms are shipped inside Floodgate)
 
-### Equipment
-- **Tools**: 13 custom pickaxes with progressive bonuses
-- **Armor**: 30+ armor sets with XP and money bonuses
-- **Pets**: 25 equippable pets with passive bonuses
+## Features
 
-### Zones & Restrictions
-- **18 zones** with level requirements (5 to 500)
-- Fast teleportation system between zones
-- Anti-intrusion protection with pushback
+- Configurable level curve and maximum level (live config: 2100).
+- Vault economy with command fallback.
+- Data-driven pickaxes, armor and pets with EXP/coin bonuses.
+- Lucky Miner, Haste, Tempo, VeinMiner and GodPick upgrades.
+- 40 fast-travel mines across five level-gated zones.
+- Five rebirth portals with permanent EXP multipliers and rewards.
+- AFK zone, community generators and global boost boss bar.
+- Native Bedrock forms for menu, stats, fast travel, prestige, settings, leaderboards and help.
+- Atomic YAML saves, autosave every 5 minutes, quit/shutdown saves and corrupt-file quarantine.
+- PlaceholderAPI leaderboard/stat placeholders.
 
-### Special Systems
-- **AFK Zone**: Passive XP and money gains
-- **Community Generator**: Community generator with drops Rare
-- **Global Boosts**: Server boosts for XP, money, or both
-- **Zentium**: Rare premium currency
+## Installation
 
-### Admin Interface
-- Complete administration GUI
-- Level, prestige, and item management
-- Debug and monitoring system
+1. Build with `mvn clean package` or use `target/MiningTycoon-2.1.0.jar`.
+2. Put the JAR in `plugins/`.
+3. Start the server once to generate `plugins/MiningTycoon/config.yml`, `items/` and `lang/`.
+4. Set `settings.world-name`, spawn, economy and prestige portals.
+5. Restart or run `/miningtycoon reload`.
 
-## 📋 Commands
+## Main commands
 
-### Players
-- `/level` - Display your statistics
-- `/prestige [confirm]` - Prestige system
-- `/afk` - Teleport to AFK zone
-- `/lobby` - Return to lobby
-- `/hub` - Teleport to hub
-- `/droptoggle` - Enable/disable drop messages
-- `/booststatus` - Global boost status
-- `/index` - Command list
+| Command | Description |
+|---|---|
+| `/menu` | Main menu (DeluxeMenus on Java, form on Bedrock) |
+| `/level` | Level and EXP |
+| `/fasttp` | Fast-travel GUI/form |
+| `/fasttp zone <1-40>` | Direct mine teleport |
+| `/prestige` | Prestige information/form |
+| `/prestige confirm` | Confirm inside a rebirth portal |
+| `/afk` | AFK zone |
+| `/booststatus` | Global boost status |
+| `/lobby` | Return to lobby |
 
-### Teleportation
-- `/fasttp zone <1-18>` - Fast teleport to zones
+Admin commands and permissions are documented in [MININGTYCOON_DOCUMENTATION.md](MININGTYCOON_DOCUMENTATION.md).
 
-### Administration
-- `/admin` - GUI Administration
-- `/leveladmin <set/reset> <player> [level]` - Level management
-- `/prestigeadmin <set/reset> <player> [prestige]` - Prestige management
-- `/giveitem <item> <player>` - Give a tool
-- `/givearmor <armor> <player>` - Give armor
-- `/mode` - Toggle staff mode (no rewards)
+## Bedrock
 
-## 🔧 Installation
+Floodgate detection is optional. When present, Bedrock players get native Cumulus forms for the plugin-owned UI. The DeluxeMenus shop/pets/armor pages remain chest GUIs translated by Geyser; a fully native shop is planned for a later release.
 
-1. Download `MiningTycoon.jar`
+## Data
 
-2. Place in the `plugins/` folder
+Player data is stored in `plugins/MiningTycoon/playerdata/`. Writes are atomic and autosaved. The `database.mysql` config block is reserved; 2.1.0 is YAML-only.
 
-3. Restart the server
-4. Configure `config.yml` if necessary
+## Build
 
-## 📊 Dependencies
+```bash
+mvn clean package
+```
 
-- **Paper/Spigot**: 1.21.4+
-- **Java**: 21+
-- **Recommended Plugins**:
+Do not shade Floodgate/Cumulus; they are `provided` and supplied by the Floodgate plugin at runtime.
 
-- Vault (economy)
+## License
 
-- WorldGuard (regions) 
-- PlaceholderAPI (placeholders)
-
-## 🎯 Permissions
-
-- `miningtycoon.admin` - Full admin access
-- `miningtycoon.prestige.admin` - Prestige management
-- `miningtycoon.level.admin` - Level management
-- `antiblock.bypass` - Bypass block protection
-
-## 🏆 Rarity System
-
-### Tools
-- **Basic**: Wooden, Stone Pickaxe
-- **Common**: Reinforced, Rockshredder, Stone Crusher
-- **Rare**: Iron, Tempered Edge, Ore Splitter, Iron Storm
-- **Epic**: Diamond, Crystal Cutter, Shardpiercer, GemReaper, AetherPick
-
-### Armor
-- **Basic**: Miner Set, Prospector Set
-- **Common**: Quarry Set → Saltstone Scraper Set
-- **Rare**: Gold Hunter Set → Emerald Harvester Set
-- **Epic**: Mythril Splitter Set → Starlight Guardian Set
-- **Legendary**: Void Monarch → Eternal Warden Set
-
-### Pets
-- **Basic**: Rocky Mole → Pebble Slime
-- **Common**: Iron Snail → Glow Worm
-- **Rare**: Silver Griffin → Emerald Fox
-- **Epic**: Drill Core → Lava Serpent
-- **Legendary**: Titanium Dragon → Galactic Golem
-
-## 📈 Progression
-
-1. **Start**: Starter Pickaxe + basic equipment
-2. **Levels 1-100**: Unlock zones 1-9
-3. **Level 120**: First Prestige available
-4. **Level 150+**: Elite Prestige and advanced zones
-5. **Level 500**: Maximum level, focus on prestige
-
-## 🎁 Rewards
-
-- **Prestige Basic**: 1 Diamond, 10,000 coins, 1 Zentium
-- **Prestige Elite**: 1 Diamond, 10,000 coins
-- **Community Generator**: Rare drops, global boosts, armor
-
-## 🔄 Global Boosts
-
-- **EXP Boost**: x1.5 to x3.5 (variable duration)
-- **Coin Boost**: x2.0 (variable duration)
-- **Combined**: x1.5 XP + x2.0 coins
-
-## 💾 Storage
-
-All data is saved in `plugins/MiningTycoon/playerdata/`
-
-## 📜 License
-
-© 2026 SkyXNetwork - All rights reserved
-Developed with ❤️ XPaladiumyX
-
----
-
+© 2026 SkyXNetwork. All rights reserved.
