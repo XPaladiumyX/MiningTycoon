@@ -1,6 +1,6 @@
 # MiningTycoon
 
-MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armor, pets, 40 mines, five rebirth portals, AFK rewards, community generators and global boosts. Version 3.0.1 adds additive pickaxe specializations, armor set bonuses, pet levels and four evolution stages, daily contracts with progression-scaled rewards, Mine Mastery across all 40 mines and paginated leaderboards with player heads.
+MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armor, pets, 40 mines, five rebirth portals, AFK rewards, community generators and global boosts. Version 3.0.2 adds additive pickaxe specializations, armor set bonuses, pet levels and four evolution stages, daily contracts with progression-scaled rewards, Mine Mastery across all 40 mines and paginated leaderboards with player heads.
 
 ## Requirements
 
@@ -32,7 +32,7 @@ MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armo
 
 ## Installation
 
-1. Build with `mvn clean package` or use `target/MiningTycoon-3.0.1.jar`.
+1. Build with `mvn clean package` or use `target/MiningTycoon-3.0.2.jar`.
 2. Put the JAR in `plugins/`.
 3. Start the server once to generate `plugins/MiningTycoon/config.yml`, `items/` and `lang/`.
 4. Set `settings.world-name`, spawn, economy and prestige portals.
@@ -68,7 +68,7 @@ Floodgate detection is optional. When present, Bedrock players get native Cumulu
 
 ## Data
 
-Player data is stored in `plugins/MiningTycoon/playerdata/`. Writes are atomic and autosaved. The `database.mysql` config block is reserved; 3.0.1 is YAML-only.
+Player data is stored in `plugins/MiningTycoon/playerdata/`. Writes are atomic and autosaved. The `database.mysql` config block is reserved; 3.0.2 is YAML-only.
 
 ## Build
 

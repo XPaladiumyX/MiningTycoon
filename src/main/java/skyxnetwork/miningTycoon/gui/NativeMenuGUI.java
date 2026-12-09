@@ -88,7 +88,7 @@ public class NativeMenuGUI implements Listener {
                 .setLore("&7Return to the lobby", "&eClick to travel")
                 .build());
         inventory.setItem(33, new ItemBuilder(Material.AMETHYST_SHARD)
-                .setName("&f&lZentium Shop")
+                .setName("&dZentium Shop")
                 .setLore("&7Spend Zentium on permanent upgrades", "&eClick to open")
                 .build());
         inventory.setItem(35, new ItemBuilder(Material.NETHERITE_INGOT)

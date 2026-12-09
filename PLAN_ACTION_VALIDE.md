@@ -2,7 +2,7 @@
 
 **Date :** 9 décembre 2026  
 **Statut :** validé par XPaladiumyX  
-**Version live :** 3.0.1  
+**Version live :** 3.0.2  
 **Branche release :** `release-prep`  
 **Branche 2.2 :** `feature/retention-2.2`
 
@@ -211,6 +211,7 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 - 2.9.2 live : polish du GUI Zentium Shop, titre et textes ajustés.
 - 3.0.0 live : fragments de renaissance, Rebirth Forge, Ascendant Pickaxe et Rebirth Cores.
 - 3.0.1 live : validation du nouvel item crafté.
+- 3.0.2 live : libellé Java du menu Zentium Shop corrigé.
 - `feature/retention-2.2` : admin player management (pas encore live).
 
 ---

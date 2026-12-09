@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.2 - Java menu Zentium Shop label
+
+- Removed bold from the Java menu Zentium Shop item.
+- Changed its color from white to light purple.
+
 ## 3.0.1 - Rebirth Forge validation
 
 - Validation no longer warns about the crafted-only Ascendant Pickaxe.

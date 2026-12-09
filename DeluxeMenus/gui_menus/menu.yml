@@ -180,7 +180,7 @@ items:
     material: AMETHYST_SHARD
     slot: 29
     item_flags: [HIDE_ATTRIBUTES]
-    display_name: "&f&lZentium Shop"
+    display_name: "&dZentium Shop"
     lore:
     - "&7Spend Zentium on permanent upgrades"
     - "&7Boost EXP, coins, lucky drops and VeinMiner"
