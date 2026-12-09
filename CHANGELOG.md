@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.8.4 - Bedrock category colors and icons
+
+- Every Bedrock category now has a distinct color and icon.
+- Fixed duplicate Progression, Pet Levels, Pickaxe Workshop and Mine Mastery colors.
+- Leaderboard categories use unique colors and icons, including separate AFK and Playtime icons.
+- Collection categories use distinct icons for mines, pickaxes, armor and pets.
+- The pickaxe selector uses the real pickaxe material icon.
+- Settings toggles use distinct colors.
+- Language version bumped to 4 to refresh packaged labels.
+
 ## 2.8.3 - Bedrock workshop icon fix
 
 - Replaced the invalid Change pickaxe icon with the diamond pickaxe texture.

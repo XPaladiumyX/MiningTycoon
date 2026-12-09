@@ -1,4 +1,4 @@
-lang-version: 3
+lang-version: 4
 # Messages français de MiningTycoon (formulaires Bedrock et nouvelles commandes).
 # Les propriétaires de serveur peuvent remplacer ce fichier dans plugins/MiningTycoon/lang/fr.yml.
 menu:
@@ -7,26 +7,26 @@ menu:
   progression: "§e§lProgression"
   mines: "§6§lMines & Boutique"
   services: "§b§lServices"
-  stats: "§b§lStatistiques"
+  stats: "§3§lStatistiques"
   fasttp: "§e§lTéléportation rapide"
   shop: "§a§lBoutique"
   pets: "§d§lFamiliers"
   armor: "§b§lArmures"
-  prestige: "§d§lPrestige"
+  prestige: "§c§lPrestige"
   settings: "§e§lParamètres"
-  leaderboard: "§6§lClassements"
-  help: "§b§lAide"
-  lobby: "§e§lLobby"
+  leaderboard: "§f§lClassements"
+  help: "§a§lAide"
+  lobby: "§6§lLobby"
   visibility: "§d§lVisibilité des joueurs"
   close: "§c§lFermer"
   back: "§7« Retour"
 
 stats:
-  title: "§b§lTes statistiques"
+  title: "§3§lTes statistiques"
   content: "§7Joueur : §f%s\n§7Niveau : §e%s§7/§e%s\n§7EXP : §b%s§7/§b%s §8(§b%s%%§8)\n§7Prestige : §d%s\n§7Points de renaissance : §6%s\n§7Multiplicateur EXP : §a%s\n§7Temps AFK : §e%s\n§7Argent gagné : §6%s\n§7Solde : §6%s"
 
 fasttp:
-  title: "§6§lTéléportation rapide §8- §7page §e%s§7/§e%s"
+  title: "§e§lTéléportation rapide §8- §7page §e%s§7/§e%s"
   content: "§7Choisis une mine. §cLes mines verrouillées affichent le niveau requis."
   locked_zone: "§c%s §7- niveau §c%s §7requis"
   zone: "§a%s §7- niveau §e%s"
@@ -34,7 +34,7 @@ fasttp:
   next: "§ePage suivante »"
 
 prestige:
-  title: "§d§lPrestige"
+  title: "§c§lPrestige"
   content: "§7Niveau §e%s §8| §dPrestige %s §8| §6Points %s\n\n%s"
   portal_ready: "§aTu es dans un portail de niveau §e%s§a. Confirme pour être réinitialisé et recevoir les récompenses."
   portal_locked: "§cCe portail demande le niveau §e%s§c. Avance dans un portail d'abord."
@@ -50,16 +50,16 @@ settings:
   title: "§e§lParamètres"
   content: "§7Messages de drop : %s\n§7Son de montée de niveau : %s"
   toggle_drops: "§eBasculer les messages de drop"
-  toggle_sound: "§eBasculer le son de montée de niveau"
+  toggle_sound: "§bBasculer le son de montée de niveau"
   enabled: "§aOUI"
   disabled: "§cNON"
 
 leaderboard:
-  title: "§6§lClassements"
+  title: "§f§lClassements"
   content: "§7Meilleurs niveaux :\n%s"
 
 help:
-  title: "§b§lAide MiningTycoon"
+  title: "§a§lAide MiningTycoon"
   content: "§e/menu §7- ouvrir le menu\n§e/fasttp §7- voyager vers une mine\n§e/level §7- statistiques\n§e/prestige §7- infos prestige\n§e/prestige confirm §7- confirmer dans un portail\n§e/afk §7- zone AFK\n§e/lobby §7- retour au lobby"
 
 common:

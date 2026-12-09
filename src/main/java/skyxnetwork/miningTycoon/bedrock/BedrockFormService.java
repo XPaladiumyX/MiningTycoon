@@ -35,14 +35,15 @@ public class BedrockFormService {
 
     private static final int MAX_ZONES = 40;
 
-    private static final String ICON_STATS = "textures/items/experience_bottle";
+    private static final String ICON_STATS = "textures/items/spyglass";
     private static final String ICON_PRESTIGE = "textures/items/nether_star";
     private static final String ICON_LEADERBOARD = "textures/items/gold_ingot";
     private static final String ICON_FASTTP = "textures/items/ender_eye";
     private static final String ICON_SHOP = "textures/items/emerald";
     private static final String ICON_PETS = "textures/items/bone";
+    private static final String ICON_PET_LEVELS = "textures/items/name_tag";
     private static final String ICON_ARMOR = "textures/items/iron_chestplate";
-    private static final String ICON_SETTINGS = "textures/items/lever";
+    private static final String ICON_SETTINGS = "textures/items/comparator";
     private static final String ICON_HELP = "textures/items/book_writable";
     private static final String ICON_LOBBY = "textures/items/compass_item";
     private static final String ICON_VISIBILITY = "textures/items/ender_pearl";
@@ -51,10 +52,18 @@ public class BedrockFormService {
     private static final String ICON_TOGGLE_ON = "textures/items/dye_powder_lime";
     private static final String ICON_TOGGLE_OFF = "textures/items/dye_powder_red";
     private static final String ICON_PROGRESSION = "textures/items/experience_bottle";
-    private static final String ICON_MINES = "textures/items/diamond_pickaxe";
+    private static final String ICON_MINES = "textures/items/iron_pickaxe";
     private static final String ICON_MASTERY = "textures/items/diamond_pickaxe";
+    private static final String ICON_WORKSHOP = "textures/items/gold_pickaxe";
     private static final String ICON_CONTRACTS = "textures/items/paper";
     private static final String ICON_SERVICES = "textures/items/lever";
+    private static final String ICON_COLLECTION = "textures/items/book_normal";
+    private static final String ICON_COLLECTION_MINES = "textures/blocks/stone";
+    private static final String ICON_COLLECTION_PICKAXES = "textures/items/diamond_pickaxe";
+    private static final String ICON_COLLECTION_ARMOR = "textures/items/iron_chestplate";
+    private static final String ICON_COLLECTION_PETS = "textures/items/bone";
+    private static final String ICON_AFK = "textures/items/feather";
+    private static final String ICON_PLAYTIME = "textures/items/clock_item";
 
     private final MiningTycoon plugin;
     private final Lang lang;
@@ -92,11 +101,11 @@ public class BedrockFormService {
                 .content(content);
         add(form, actions, tr(player, "menu.progression"), ICON_PROGRESSION,
                 () -> openProgressionMenu(player));
-        add(form, actions, "§b§lDaily Contracts", ICON_CONTRACTS,
+        add(form, actions, "§a§lDaily Contracts", ICON_CONTRACTS,
                 () -> openContracts(player));
-        add(form, actions, "§d§lPet Levels", ICON_PETS,
+        add(form, actions, "§d§lPet Levels", ICON_PET_LEVELS,
                 () -> openPetLevels(player, 0));
-        add(form, actions, "§d§lPickaxe Workshop", ICON_MASTERY,
+        add(form, actions, "§5§lPickaxe Workshop", ICON_WORKSHOP,
                 () -> openPickaxeSpecialization(player));
         add(form, actions, tr(player, "menu.mines"), ICON_MINES,
                 () -> openMinesMenu(player));
@@ -124,13 +133,13 @@ public class BedrockFormService {
                 .content(content);
         add(form, actions, tr(player, "menu.stats"), ICON_STATS, () -> openStats(player));
         add(form, actions, tr(player, "menu.prestige"), ICON_PRESTIGE, () -> openPrestige(player));
-        add(form, actions, "§b§lDaily Contracts", ICON_CONTRACTS, () -> openContracts(player));
-        add(form, actions, "§d§lPet Levels", ICON_PETS, () -> openPetLevels(player, 0));
-        add(form, actions, "§d§lPickaxe Workshop", ICON_MASTERY,
+        add(form, actions, "§a§lDaily Contracts", ICON_CONTRACTS, () -> openContracts(player));
+        add(form, actions, "§d§lPet Levels", ICON_PET_LEVELS, () -> openPetLevels(player, 0));
+        add(form, actions, "§5§lPickaxe Workshop", ICON_WORKSHOP,
                 () -> openPickaxeSpecialization(player));
         add(form, actions, tr(player, "menu.leaderboard"), ICON_LEADERBOARD, () -> openLeaderboard(player));
-        add(form, actions, "§b§lMine Mastery", ICON_MASTERY, () -> openMastery(player, 0));
-        add(form, actions, tr(player, "collection.title"), ICON_HELP, () -> openCollection(player));
+        add(form, actions, "§9§lMine Mastery", ICON_MASTERY, () -> openMastery(player, 0));
+        add(form, actions, tr(player, "collection.title"), ICON_COLLECTION, () -> openCollection(player));
         add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openMainMenu(player));
 
         handler(form, actions);
@@ -249,10 +258,12 @@ public class BedrockFormService {
             String name = plugin.getCollectionLogManager().prettyItemName(item);
             PickaxeSpecializationManager.Type type = manager.getType(item);
             String path = type == PickaxeSpecializationManager.Type.NONE
-                    ? "§8None" : "§d" + type.label();
+                    ? "§8None"
+                    : (type == PickaxeSpecializationManager.Type.FORTUNE ? "§6" : "§b")
+                    + type.label();
             String label = "§d" + name + " §8| §7Path: " + path;
             final int selectedSlot = slot;
-            add(form, actions, label, "textures/items/diamond_pickaxe",
+            add(form, actions, label, materialIcon(item),
                     () -> openPickaxeSpecialization(player, selectedSlot));
         }
 
@@ -591,13 +602,13 @@ public class BedrockFormService {
         SimpleForm.Builder form = SimpleForm.builder()
                 .title(tr(player, "collection.title"))
                 .content(tr(player, "collection.content", progress.summary()));
-        add(form, actions, tr(player, "collection.mines"), ICON_MINES,
+        add(form, actions, tr(player, "collection.mines"), ICON_COLLECTION_MINES,
                 () -> openCollectionCategory(player, "mines", 0));
-        add(form, actions, tr(player, "collection.pickaxes"), ICON_MINES,
+        add(form, actions, tr(player, "collection.pickaxes"), ICON_COLLECTION_PICKAXES,
                 () -> openCollectionCategory(player, "pickaxes", 0));
-        add(form, actions, tr(player, "collection.armor"), ICON_ARMOR,
+        add(form, actions, tr(player, "collection.armor"), ICON_COLLECTION_ARMOR,
                 () -> openCollectionCategory(player, "armor", 0));
-        add(form, actions, tr(player, "collection.pets"), ICON_PETS,
+        add(form, actions, tr(player, "collection.pets"), ICON_COLLECTION_PETS,
                 () -> openCollectionCategory(player, "pets", 0));
         add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openProgressionMenu(player));
         handler(form, actions);
@@ -778,14 +789,35 @@ public class BedrockFormService {
         send(player, form);
     }
 
+    private String leaderboardColor(LeaderboardService.Type type) {
+        return switch (type) {
+            case LEVEL -> "§e";
+            case PRESTIGE -> "§c";
+            case REBIRTH -> "§5";
+            case AFK -> "§b";
+            case PLAYTIME -> "§a";
+            case MONEY_EARNED -> "§6";
+            case BALANCE -> "§2";
+            case ZENTIUM -> "§d";
+        };
+    }
+
+    private String leaderboardIcon(LeaderboardService.Type type) {
+        return switch (type) {
+            case AFK -> ICON_AFK;
+            case PLAYTIME -> ICON_PLAYTIME;
+            default -> materialIcon(new org.bukkit.inventory.ItemStack(type.icon()));
+        };
+    }
+
     public void openLeaderboard(Player player) {
         List<Runnable> actions = new ArrayList<>();
         SimpleForm.Builder form = SimpleForm.builder()
-                .title("§6§lLeaderboards")
+                .title("§f§lLeaderboards")
                 .content("§7Choose a leaderboard. All categories show the top 10.");
         for (LeaderboardService.Type type : LeaderboardService.Type.values()) {
-            add(form, actions, "§e§l" + type.label(), materialIcon(new org.bukkit.inventory.ItemStack(type.icon())),
-                    () -> openLeaderboardType(player, type, 0));
+            add(form, actions, leaderboardColor(type) + "§l" + type.label(),
+                    leaderboardIcon(type), () -> openLeaderboardType(player, type, 0));
         }
         add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openProgressionMenu(player));
         handler(form, actions);
@@ -799,7 +831,8 @@ public class BedrockFormService {
         int page = Math.max(0, Math.min(pages - 1, requestedPage));
         List<Runnable> actions = new ArrayList<>();
         SimpleForm.Builder form = SimpleForm.builder()
-                .title("§6§l" + type.label() + " §7(" + (page + 1) + "/" + pages + ")")
+                .title(leaderboardColor(type) + "§l" + type.label()
+                        + " §7(" + (page + 1) + "/" + pages + ")")
                 .content("§7Top " + Math.min(50, entries.size()) + " players, page §e" + (page + 1)
                         + "§7 of §e" + pages + "§7.\n§7Your rank: §e"
                         + rankLabel(type, player.getUniqueId()));

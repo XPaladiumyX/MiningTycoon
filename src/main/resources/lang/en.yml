@@ -1,4 +1,4 @@
-lang-version: 3
+lang-version: 4
 # MiningTycoon English messages (Bedrock forms and new commands).
 # Server owners can override this file at plugins/MiningTycoon/lang/en.yml.
 menu:
@@ -7,26 +7,26 @@ menu:
   progression: "§e§lProgression"
   mines: "§6§lMines & Shop"
   services: "§b§lServices"
-  stats: "§b§lStats"
+  stats: "§3§lStats"
   fasttp: "§e§lFast travel"
   shop: "§a§lShop"
   pets: "§d§lPets"
   armor: "§b§lArmor"
-  prestige: "§d§lPrestige"
+  prestige: "§c§lPrestige"
   settings: "§e§lSettings"
-  leaderboard: "§6§lLeaderboards"
-  help: "§b§lHelp"
-  lobby: "§e§lLobby"
+  leaderboard: "§f§lLeaderboards"
+  help: "§a§lHelp"
+  lobby: "§6§lLobby"
   visibility: "§d§lPlayer visibility"
   close: "§c§lClose"
   back: "§7« Back"
 
 stats:
-  title: "§b§lYour stats"
+  title: "§3§lYour stats"
   content: "§7Player: §f%s\n§7Level: §e%s§7/§e%s\n§7EXP: §b%s§7/§b%s §8(§b%s%%§8)\n§7Prestige: §d%s\n§7Rebirth points: §6%s\n§7EXP multiplier: §a%s\n§7AFK time: §e%s\n§7Money earned: §6%s\n§7Balance: §6%s"
 
 fasttp:
-  title: "§6§lFast travel §8- §7page §e%s§7/§e%s"
+  title: "§e§lFast travel §8- §7page §e%s§7/§e%s"
   content: "§7Choose a mine. §cLocked mines show the required level."
   locked_zone: "§c%s §7- level §c%s §7required"
   zone: "§a%s §7- level §e%s"
@@ -34,7 +34,7 @@ fasttp:
   next: "§eNext page »"
 
 prestige:
-  title: "§d§lPrestige"
+  title: "§c§lPrestige"
   content: "§7Level §e%s §8| §dPrestige %s §8| §6Points %s\n\n%s"
   portal_ready: "§aYou are in a level §e%s§a portal. Confirm to reset and receive the rewards."
   portal_locked: "§cThis portal needs level §e%s§c. Move to a portal first."
@@ -50,32 +50,32 @@ settings:
   title: "§e§lSettings"
   content: "§7Drop messages: %s\n§7Level-up sound: %s"
   toggle_drops: "§eToggle drop messages"
-  toggle_sound: "§eToggle level-up sound"
+  toggle_sound: "§bToggle level-up sound"
   enabled: "§aON"
   disabled: "§cOFF"
 
 leaderboard:
-  title: "§6§lLeaderboards"
+  title: "§f§lLeaderboards"
   content: "§7Top levels:\n%s"
 
 help:
-  title: "§b§lMiningTycoon help"
+  title: "§a§lMiningTycoon help"
   content: "§e/menu §7- open the menu\n§e/fasttp §7- travel to a mine\n§e/level §7- stats\n§e/prestige §7- prestige info\n§e/prestige confirm §7- confirm in a portal\n§e/afk §7- AFK zone\n§e/contracts §7Daily contracts and bonus\n§e/petlevels §7Pet levels and evolution\n§e/specialize §7Pickaxe Workshop\n§e/lobby §7- return to lobby"
 
 common:
   closed: "§7Closed."
 
 collection:
-  title: "§d§lCollection Log"
+  title: "§2§lCollection Log"
   content: "§7Track your discoveries across the mining world.
 
 §e%s"
-  mines: "§b§lMines"
-  pickaxes: "§6§lPickaxes"
-  armor: "§a§lArmor Sets"
+  mines: "§6§lMines"
+  pickaxes: "§9§lPickaxes"
+  armor: "§b§lArmor Sets"
   pets: "§d§lPets"
   back: "§7« Back"
-  page: "§d§lCollection: %s §7(%s/%s)"
+  page: "§2§lCollection: %s §7(%s/%s)"
   found: "§a✔ Discovered"
   missing: "§c✖ Not discovered"
   set: "§7Pieces: §e%s§7/§e%s"
