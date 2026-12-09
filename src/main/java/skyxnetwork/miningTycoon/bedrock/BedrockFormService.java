@@ -39,17 +39,17 @@ public class BedrockFormService {
     private static final String ICON_SHOP = "textures/items/emerald";
     private static final String ICON_PETS = "textures/items/bone";
     private static final String ICON_ARMOR = "textures/items/iron_chestplate";
-    private static final String ICON_SETTINGS = "textures/items/comparator";
+    private static final String ICON_SETTINGS = "textures/items/lever";
     private static final String ICON_HELP = "textures/items/book_writable";
-    private static final String ICON_LOBBY = "textures/items/compass";
+    private static final String ICON_LOBBY = "textures/items/compass_item";
     private static final String ICON_VISIBILITY = "textures/items/ender_pearl";
-    private static final String ICON_CLOSE = "textures/items/barrier";
+    private static final String ICON_CLOSE = "textures/blocks/barrier";
     private static final String ICON_BACK = "textures/items/arrow";
-    private static final String ICON_TOGGLE_ON = "textures/items/lime_dye";
-    private static final String ICON_TOGGLE_OFF = "textures/items/red_dye";
+    private static final String ICON_TOGGLE_ON = "textures/items/dye_powder_lime";
+    private static final String ICON_TOGGLE_OFF = "textures/items/dye_powder_red";
     private static final String ICON_PROGRESSION = "textures/items/experience_bottle";
     private static final String ICON_MINES = "textures/items/diamond_pickaxe";
-    private static final String ICON_SERVICES = "textures/items/comparator";
+    private static final String ICON_SERVICES = "textures/items/lever";
 
     private final MiningTycoon plugin;
     private final Lang lang;
@@ -126,9 +126,9 @@ public class BedrockFormService {
                 .title(tr(player, "menu.mines"))
                 .content(tr(player, "fasttp.content"));
         add(form, actions, tr(player, "menu.fasttp"), ICON_FASTTP, () -> openFastTravel(player, 0));
-        add(form, actions, tr(player, "menu.shop"), ICON_SHOP, () -> runCommand(player, "shop"));
-        add(form, actions, tr(player, "menu.pets"), ICON_PETS, () -> runCommand(player, "pets"));
-        add(form, actions, tr(player, "menu.armor"), ICON_ARMOR, () -> runCommand(player, "armor"));
+        add(form, actions, tr(player, "menu.shop"), ICON_SHOP, () -> runMenuCommand(player, "shop"));
+        add(form, actions, tr(player, "menu.pets"), ICON_PETS, () -> runMenuCommand(player, "pets"));
+        add(form, actions, tr(player, "menu.armor"), ICON_ARMOR, () -> runMenuCommand(player, "armor"));
         add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openMainMenu(player));
 
         handler(form, actions);
@@ -391,8 +391,32 @@ public class BedrockFormService {
     }
 
     private void runCommand(Player player, String command) {
-        player.closeInventory();
-        player.performCommand(command);
+        // Geyser needs a moment to finish closing the form before a command
+        // that opens a container is executed.
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (player.isOnline()) {
+                player.performCommand(command);
+            }
+        }, 20L);
+    }
+
+    private void runMenuCommand(Player player, String menu) {
+        // DeluxeMenus opens a chest GUI. Opening it in the same tick as the
+        // form response is unreliable on Bedrock; wait one second.
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!player.isOnline()) {
+                return;
+            }
+            player.performCommand(menu);
+            // If the command handler did not open a container, try the
+            // command-typed path as a fallback (DeluxeMenus also listens there).
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (player.isOnline() && player.getOpenInventory().getType()
+                        != org.bukkit.event.inventory.InventoryType.CHEST) {
+                    player.chat("/" + menu);
+                }
+            }, 20L);
+        }, 20L);
     }
 
     private String portalSummary() {
@@ -432,8 +456,29 @@ public class BedrockFormService {
         if (entry == null || entry.block == null || entry.block == Material.AIR) {
             return "textures/items/paper";
         }
-        String folder = entry.block.isBlock() ? "blocks" : "items";
-        return "textures/" + folder + "/" + entry.block.name().toLowerCase(Locale.ROOT);
+        Material material = entry.block;
+        String name = material.name().toLowerCase(Locale.ROOT);
+        switch (material) {
+            case NETHER_QUARTZ_ORE:
+                return "textures/blocks/quartz_ore";
+            case QUARTZ_BLOCK:
+                return "textures/blocks/quartz_block_side";
+            case ANCIENT_DEBRIS:
+                return "textures/blocks/ancient_debris_side";
+            case LODESTONE:
+                return "textures/blocks/lodestone_side";
+            case END_STONE_BRICKS:
+                return "textures/blocks/end_bricks";
+            case EMERALD:
+                return "textures/items/emerald";
+            default:
+                break;
+        }
+        if (name.startsWith("deepslate_")) {
+            return "textures/blocks/deepslate/" + name;
+        }
+        String folder = material.isBlock() ? "blocks" : "items";
+        return "textures/" + folder + "/" + name;
     }
 
     private String tr(Player player, String key, Object... arguments) {
