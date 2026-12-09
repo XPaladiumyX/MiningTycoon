@@ -381,7 +381,7 @@ mines:
 contracts:
   enabled: true
   timezone: "UTC"
-  # Goals and rewards scale automatically with level and unlocked mines.
+  # Goals scale with level and unlocked mines. Rewards scale with level and wealth.
 
 # Mine mastery: five tiers per mine, stars across all 40 mines grant a small
 # account-wide EXP and coin multiplier.

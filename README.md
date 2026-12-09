@@ -1,6 +1,6 @@
 # MiningTycoon
 
-MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armor, pets, 40 mines, five rebirth portals, AFK rewards, community generators and global boosts. Version 2.4.1 adds three daily contracts with claimable EXP and coin rewards, a daily bonus, Mine Mastery across all 40 mines and paginated leaderboards with player heads.
+MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armor, pets, 40 mines, five rebirth portals, AFK rewards, community generators and global boosts. Version 2.4.2 adds three daily contracts with progression-scaled EXP and coin rewards, a daily bonus, Mine Mastery across all 40 mines and paginated leaderboards with player heads.
 
 ## Requirements
 
@@ -19,14 +19,14 @@ MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armo
 - Five rebirth portals with permanent EXP multipliers and rewards.
 - AFK zone, community generators and global boost boss bar.
 - Mine Mastery: five tiers per mine, 200 stars and up to +20% global EXP and coin bonus.
-- Daily contracts: three objectives per day, claimable EXP and coins, plus a completion bonus.
+- Daily contracts: three objectives per day with level and wealth scaled rewards, plus a completion bonus.
 - Native Bedrock forms for menu, stats, fast travel, prestige, settings, leaderboards, mastery, collection and help.
 - Atomic YAML saves, autosave every 5 minutes, quit/shutdown saves and corrupt-file quarantine.
 - PlaceholderAPI leaderboard/stat placeholders.
 
 ## Installation
 
-1. Build with `mvn clean package` or use `target/MiningTycoon-2.4.1.jar`.
+1. Build with `mvn clean package` or use `target/MiningTycoon-2.4.2.jar`.
 2. Put the JAR in `plugins/`.
 3. Start the server once to generate `plugins/MiningTycoon/config.yml`, `items/` and `lang/`.
 4. Set `settings.world-name`, spawn, economy and prestige portals.
@@ -58,7 +58,7 @@ Floodgate detection is optional. When present, Bedrock players get native Cumulu
 
 ## Data
 
-Player data is stored in `plugins/MiningTycoon/playerdata/`. Writes are atomic and autosaved. The `database.mysql` config block is reserved; 2.4.1 is YAML-only.
+Player data is stored in `plugins/MiningTycoon/playerdata/`. Writes are atomic and autosaved. The `database.mysql` config block is reserved; 2.4.2 is YAML-only.
 
 ## Build
 

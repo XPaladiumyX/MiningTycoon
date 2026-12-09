@@ -24,6 +24,8 @@ import java.util.Random;
 public class DailyContractManager {
 
     public static final int CONTRACT_COUNT = 3;
+    private static final double MIN_CONTRACT_COINS = 1000.0;
+    private static final double MAX_BASE_CONTRACT_COINS = 250_000_000_000.0;
 
     public enum Type {
         ORE_RUSH("Ore Rush", Material.DIAMOND_PICKAXE),
@@ -111,11 +113,16 @@ public class DailyContractManager {
         int level = Math.max(1, data.getLevel());
         int highest = highestAccessibleZone(player);
 
-        int oreTarget = 120 + 3 * Math.min(level, 500);
-        int zoneTarget = 60 + Math.min(level, 440);
+        int oreTarget = 120 + 3 * level;
+        int zoneTarget = 60 + level;
         int tourTarget = 3 + Math.min(level / 100, 7);
 
-        double baseCoins = Math.max(750.0, 10.0 * level * level);
+        double balance = plugin.getEconomyManager().isEnabled()
+                ? Math.max(0.0, plugin.getEconomyManager().getBalance(player))
+                : 0.0;
+        double wealth = Math.max(balance, data.getTotalMoneyEarned());
+        double baseCoins = Math.max(MIN_CONTRACT_COINS,
+                Math.min(MAX_BASE_CONTRACT_COINS, Math.max(10.0 * level * level, wealth * 0.02)));
         double baseExp = Math.max(200.0, data.getExperienceNeeded() * 0.04);
         int zone = pickZone(player, highest);
 
@@ -277,7 +284,14 @@ public class DailyContractManager {
     }
 
     public double bonusCoins(PlayerData data) {
-        return Math.max(2500.0, 30.0 * data.getLevel() * data.getLevel());
+        double sum = 0.0;
+        for (PlayerData.ContractState contract : data.getDailyContracts()) {
+            sum += contract.getRewardCoins();
+        }
+        if (sum <= 0.0) {
+            return Math.max(3000.0, 30.0 * data.getLevel() * data.getLevel());
+        }
+        return Math.max(3000.0, sum * 1.5);
     }
 
     public String describe(PlayerData.ContractState contract) {

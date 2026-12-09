@@ -2,7 +2,7 @@
 
 **Date :** 9 décembre 2026  
 **Statut :** validé par XPaladiumyX  
-**Version live :** 2.4.1  
+**Version live :** 2.4.2  
 **Branche release :** `release-prep`  
 **Branche 2.2 :** `feature/retention-2.2`
 
@@ -195,6 +195,7 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 - 2.3.1 live : message de chat anglais à chaque palier de mastery débloqué.
 - 2.4.0 live : contrats quotidiens, 3 objectifs par jour, récompenses EXP et coins, bonus journalier.
 - 2.4.1 live : polish des contrats quotidiens Java et Bedrock.
+- 2.4.2 live : mise à l’échelle des objectifs et récompenses des contrats avec la progression et la richesse.
 - `feature/retention-2.2` : admin player management (pas encore live).
 
 ---

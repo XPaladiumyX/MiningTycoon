@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.4.2 - Daily Contract scaling
+
+- Contract targets keep scaling with level instead of capping at level 500.
+- EXP rewards remain a percentage of the current level requirement.
+- Coin rewards now scale with level and player wealth, balance or lifetime earnings, with a cap.
+- Daily bonus coins scale with the three stored contract rewards.
+- New scaling applies to contracts generated from the next daily reset.
+
 ## 2.4.1 - Daily Contracts polish
 
 - Bedrock contract form now shows the Mine Specialist target mine.
