@@ -16,8 +16,8 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.data.PlayerData;
-import skyxnetwork.miningTycoon.managers.ArmorSetBonusManager;
 import skyxnetwork.miningTycoon.managers.MineManager;
+import skyxnetwork.miningTycoon.managers.MiningBonusManager;
 import skyxnetwork.miningTycoon.managers.PickaxeSpecializationManager;
 import skyxnetwork.miningTycoon.utils.ActionBarUtil;
 import skyxnetwork.miningTycoon.utils.NumberFormatter;
@@ -133,10 +133,14 @@ public class BlockBreakListener implements Listener {
         }
 
         applyOverlevelFatigue(player, requiredZone, data);
-        ArmorSetBonusManager.Bonuses setBonuses = plugin.getArmorSetBonusManager().getBonuses(player);
         ItemStack heldTool = player.getInventory().getItemInMainHand();
         PickaxeSpecializationManager.Type specialization =
                 plugin.getPickaxeSpecializationManager().getType(heldTool);
+        MiningBonusManager miningBonuses = plugin.getMiningBonusManager();
+        double itemExpMultiplier = miningBonuses.getExpMultiplier(player, heldTool);
+        double itemCoinMultiplier = miningBonuses.getCoinMultiplier(player, heldTool);
+        int luckyChance = miningBonuses.getLuckyChance(player, heldTool);
+        int veinChance = miningBonuses.getVeinChance(player, heldTool);
 
         double totalExp = reward.getExp();
         double totalMoney = reward.getMoney();
@@ -150,11 +154,6 @@ public class BlockBreakListener implements Listener {
         totalExp += getArmorBonus(player, true);
         totalMoney += getArmorBonus(player, false);
 
-        int luckyLevel = getLuckyMinerLevel(heldTool);
-        int luckyChance = luckyLevel == 1 ? 15 : luckyLevel == 2 ? 35 : luckyLevel == 3 ? 50 : 0;
-        luckyChance += (int) Math.round(setBonuses.luckyChance());
-        luckyChance += (int) Math.round(
-                plugin.getPickaxeSpecializationManager().getLuckyChance(heldTool));
         boolean luckyDrop = false;
         if (luckyChance > 0 && random.nextInt(100) < luckyChance) {
             luckyDrop = true;
@@ -170,17 +169,8 @@ public class BlockBreakListener implements Listener {
             totalMoney *= 3;
         }
 
-        int veinMinerLevel = getVeinMinerLevel(heldTool);
-        if (veinMinerLevel == 0 && specialization == PickaxeSpecializationManager.Type.VELOCITY) {
-            veinMinerLevel = 1;
-        }
-        if (veinMinerLevel > 0) {
-            int chance = getVeinMinerChance(veinMinerLevel);
-            if (specialization == PickaxeSpecializationManager.Type.VELOCITY) {
-                chance += (int) Math.round(
-                        plugin.getPickaxeSpecializationManager().getVeinChance(heldTool));
-            }
-            chance = Math.min(100, chance);
+        if (veinChance > 0) {
+            int chance = Math.min(100, veinChance);
             if (random.nextInt(100) < chance) {
                 Set<Block> nearbyBlocks = getNearbyBlocks(event.getBlock(), player);
                 if (!nearbyBlocks.isEmpty()) {
@@ -207,10 +197,8 @@ public class BlockBreakListener implements Listener {
         totalExp *= data.getTotalExpMultiplier();
         totalExp *= masteryMultiplier;
         totalMoney *= masteryMultiplier;
-        totalExp *= setBonuses.expMultiplier();
-        totalMoney *= setBonuses.moneyMultiplier();
-        totalExp *= plugin.getPickaxeSpecializationManager().getExpMultiplier(heldTool);
-        totalMoney *= plugin.getPickaxeSpecializationManager().getCoinMultiplier(heldTool);
+        totalExp *= itemExpMultiplier;
+        totalMoney *= itemCoinMultiplier;
 
         data.addExperience(totalExp);
 
@@ -233,15 +221,26 @@ public class BlockBreakListener implements Listener {
             player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5f, 1.5f);
         }
 
-        int hasteLevel = getHasteLevel(player.getInventory().getItemInMainHand());
-        int hasteDuration = getHasteDuration(player.getInventory().getItemInMainHand());
+        int hasteLevel = getHasteLevel(heldTool);
+        int hasteDuration = getHasteDuration(heldTool);
         if (hasteLevel > 0) {
             int chance = hasteLevel == 1 ? 15 : hasteLevel == 2 ? 35 : 50;
             if (random.nextInt(100) < chance) {
                 int duration = hasteDuration > 0 ? hasteDuration * 20 : (hasteLevel == 2 ? 600 : 200);
-                int amplifier = hasteLevel == 3 ? 1 : 0;
-                player.addPotionEffect(new PotionEffect(
-                        PotionEffectType.HASTE, duration, amplifier, false, false));
+                if (specialization == PickaxeSpecializationManager.Type.VELOCITY) {
+                    duration = (int) Math.round(duration
+                            * plugin.getPickaxeSpecializationManager()
+                            .getVelocityHasteDurationMultiplier());
+                }
+                int totalHaste = miningBonuses.getHasteProcLevel(player, heldTool, hasteLevel);
+                int amplifier = Math.max(0, totalHaste - 1);
+                PotionEffect current = player.getPotionEffect(PotionEffectType.HASTE);
+                if (current == null || current.getAmplifier() <= amplifier) {
+                    int finalDuration = current != null && current.getAmplifier() == amplifier
+                            ? Math.max(duration, current.getDuration()) : duration;
+                    player.addPotionEffect(new PotionEffect(
+                            PotionEffectType.HASTE, finalDuration, amplifier, false, false));
+                }
             }
         }
 
@@ -271,12 +270,11 @@ public class BlockBreakListener implements Listener {
 
     private void processVeinMinerBlocks(Set<Block> blocks, Map<Location, BlockData> originalBlockData, Player player, double baseExp, double baseMoney) {
         List<Block> blockList = new ArrayList<>(blocks);
-        ArmorSetBonusManager.Bonuses setBonuses = plugin.getArmorSetBonusManager().getBonuses(player);
         ItemStack heldTool = player.getInventory().getItemInMainHand();
-        double specializationExp =
-                plugin.getPickaxeSpecializationManager().getExpMultiplier(heldTool);
-        double specializationMoney =
-                plugin.getPickaxeSpecializationManager().getCoinMultiplier(heldTool);
+        double itemExpMultiplier = plugin.getMiningBonusManager()
+                .getExpMultiplier(player, heldTool);
+        double itemCoinMultiplier = plugin.getMiningBonusManager()
+                .getCoinMultiplier(player, heldTool);
 
         new BukkitRunnable() {
             int index = 0;
@@ -325,13 +323,11 @@ public class BlockBreakListener implements Listener {
                         plugin.getDailyContractManager().recordMine(player, reward.getZone());
                         plugin.getPetLevelManager().recordMine(player, reward.getZone());
                         double mastery = plugin.getMineMasteryManager().getGlobalMultiplier(data);
-                        data.addExperience(exp * mastery * setBonuses.expMultiplier()
-                                * specializationExp);
+                        data.addExperience(exp * mastery * itemExpMultiplier);
 
                         if (plugin.getEconomyManager().isEnabled()) {
                             plugin.getEconomyManager().giveMoney(player,
-                                    money * mastery * setBonuses.moneyMultiplier()
-                                            * specializationMoney);
+                                    money * mastery * itemCoinMultiplier);
                         }
                     }
                 }

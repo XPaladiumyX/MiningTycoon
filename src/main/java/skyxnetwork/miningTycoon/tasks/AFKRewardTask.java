@@ -7,7 +7,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.data.PlayerData;
-import skyxnetwork.miningTycoon.managers.ArmorSetBonusManager;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -73,12 +72,8 @@ public class AFKRewardTask extends BukkitRunnable {
                     exp += getArmorBonus(player, true);
                     money += getArmorBonus(player, false);
 
-                    ArmorSetBonusManager.Bonuses setBonuses =
-                            plugin.getArmorSetBonusManager().getBonuses(player);
-                    exp *= setBonuses.expMultiplier();
-                    money *= setBonuses.moneyMultiplier();
-                    exp *= plugin.getPickaxeSpecializationManager().getExpMultiplier(tool);
-                    money *= plugin.getPickaxeSpecializationManager().getCoinMultiplier(tool);
+                    exp *= plugin.getMiningBonusManager().getExpMultiplier(player, tool);
+                    money *= plugin.getMiningBonusManager().getCoinMultiplier(player, tool);
 
                     data.addExperience(exp);
                     data.addAfkTime(1);

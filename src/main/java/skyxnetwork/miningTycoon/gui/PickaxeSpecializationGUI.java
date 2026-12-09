@@ -19,11 +19,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Java pickaxe specialization browser. Bedrock players get the native form.
+ * Java pickaxe workshop. Shows the held pickaxe's current enchants, the two
+ * specialization paths and how each path adds to those enchants.
  */
 public class PickaxeSpecializationGUI implements Listener {
 
-    private static final String TITLE = "§8§lPickaxe Specialization";
+    private static final String TITLE = "§8§lPickaxe Workshop";
     private static final int FORTUNE_SLOT = 20;
     private static final int VELOCITY_SLOT = 24;
     private static final int INFO_SLOT = 40;
@@ -37,7 +38,8 @@ public class PickaxeSpecializationGUI implements Listener {
 
     public void open(Player player) {
         ItemStack tool = player.getInventory().getItemInMainHand();
-        if (plugin.getItemManager().getPickaxeId(tool) == null) {
+        String pickaxeId = plugin.getItemManager().getPickaxeId(tool);
+        if (pickaxeId == null) {
             player.sendMessage("§cHold a MiningTycoon pickaxe in your main hand.");
             return;
         }
@@ -54,7 +56,10 @@ public class PickaxeSpecializationGUI implements Listener {
             List<String> lore = headerMeta.hasLore()
                     ? new ArrayList<>(headerMeta.getLore()) : new ArrayList<>();
             lore.add("");
-            lore.add("§7Current: " + (current == PickaxeSpecializationManager.Type.NONE
+            lore.add("§8Current enchants");
+            addEnchantLore(lore, tool, pickaxeId);
+            lore.add("");
+            lore.add("§7Current path: " + (current == PickaxeSpecializationManager.Type.NONE
                     ? "§8None" : "§d" + current.label()));
             headerMeta.setLore(lore);
             header.setItemMeta(headerMeta);
@@ -66,20 +71,29 @@ public class PickaxeSpecializationGUI implements Listener {
                 "§7Focus: rewards and lucky drops",
                 "§7EXP: §a+" + NumberFormatter.format(manager.getFortuneExpPercent()) + "%",
                 "§7Coins: §6+" + NumberFormatter.format(manager.getFortuneCoinPercent()) + "%",
-                "§7Lucky Drop: §e+" + NumberFormatter.format(manager.getFortuneLuckyChance()) + "% chance",
+                "§7Lucky Miner: §e+" + manager.getFortuneLuckyTierBonus() + " tier"
+                        + (manager.getFortuneLuckyTierBonus() == 1 ? "" : "s"),
                 current == PickaxeSpecializationManager.Type.FORTUNE));
 
+        boolean hasHaste = manager.hasHasteEnchant(tool);
         inventory.setItem(VELOCITY_SLOT, option(
                 PickaxeSpecializationManager.Type.VELOCITY,
                 "§7Focus: speed and area mining",
-                "§7Haste " + manager.getVelocityHasteName() + " while held",
-                "§7VeinMiner: §b+" + NumberFormatter.format(manager.getVelocityVeinChance()) + "% chance",
-                "§7Great for fast mining and area clears",
+                hasHaste
+                        ? "§7Haste procs: §b+" + manager.getVelocityHasteProcBonus() + " level"
+                        + ", +" + NumberFormatter.format(
+                        (manager.getVelocityHasteDurationMultiplier() - 1.0) * 100.0) + "% duration"
+                        : "§7Haste " + manager.getVelocityHasteName() + " while held",
+                "§7VeinMiner: §b+" + NumberFormatter.format(manager.getVelocityVeinChance())
+                        + "% if enchanted",
+                "§7Base VeinMiner: §b+" + NumberFormatter.format(
+                        manager.getVelocityBaseVeinChance()) + "% if not",
                 current == PickaxeSpecializationManager.Type.VELOCITY));
 
         inventory.setItem(INFO_SLOT, new ItemBuilder(Material.BOOK)
                 .setName("§e§lHow it works")
-                .setLore("§7Specialization is stored on the pickaxe.",
+                .setLore("§7Path bonuses add to your current enchants.",
+                        "§7The path is stored on the pickaxe.",
                         "§7Trades and auction storage keep it.",
                         "§7You can switch at any time.")
                 .build());
@@ -88,6 +102,31 @@ public class PickaxeSpecializationGUI implements Listener {
                 .build());
 
         player.openInventory(inventory);
+    }
+
+    private void addEnchantLore(List<String> lore, ItemStack tool, String pickaxeId) {
+        int hasteLevel = plugin.getItemManager().getPickaxeHasteLevel(pickaxeId);
+        int hasteDuration = plugin.getItemManager().getPickaxeHasteDuration(pickaxeId);
+        int lucky = plugin.getItemManager().getPickaxeLuckyMinerLevel(pickaxeId);
+        int efficiency = plugin.getItemManager().getPickaxesConfig()
+                .getInt(pickaxeId + ".efficiency", 0);
+        int tempo = plugin.getItemManager().getPickaxeTempoLevel(pickaxeId);
+        int vein = plugin.getItemManager().getPickaxeVeinMinerLevel(pickaxeId);
+        if (vein <= 0) {
+            vein = plugin.getItemManager().getPickaxeVeinMinerLevelFromItem(tool);
+        }
+        boolean godPick = plugin.getItemManager().getPickaxeGodPickLevel(pickaxeId) > 0
+                || plugin.getItemManager().hasGodPickEnchant(tool);
+
+        lore.add(hasteLevel > 0
+                ? "§7Haste: §eLevel " + hasteLevel
+                + (hasteDuration > 0 ? ", " + hasteDuration + "s" : "")
+                : "§7Haste: §8None");
+        lore.add("§7Lucky Miner: §e" + lucky);
+        lore.add("§7Efficiency: §e" + efficiency);
+        lore.add("§7Tempo: §e" + tempo);
+        lore.add(vein > 0 ? "§7VeinMiner: §e" + vein : "§7VeinMiner: §8None");
+        lore.add(godPick ? "§7GodPick: §aYes" : "§7GodPick: §8No");
     }
 
     private ItemStack option(PickaxeSpecializationManager.Type type, String focus,
@@ -137,7 +176,8 @@ public class PickaxeSpecializationGUI implements Listener {
         plugin.getPickaxeSpecializationManager().setType(tool, type);
         player.getInventory().setItemInMainHand(tool);
         player.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.7f, 1.3f);
-        player.sendMessage("§d§lSPECIALIZATION §8» §fYour pickaxe is now §d" + type.label() + "§f.");
+        player.sendMessage("§d§lPICKAXE WORKSHOP §8» §fYour pickaxe is now §d"
+                + type.label() + "§f.");
         open(player);
     }
 

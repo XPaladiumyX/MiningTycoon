@@ -1,4 +1,4 @@
-# MiningTycoon 2.8.0 — Bedrock Report
+# MiningTycoon 2.8.1 — Bedrock Report
 
 ## 1. Environment
 
@@ -9,7 +9,7 @@
 | Floodgate (backend) | 2.2.5-SNAPSHOT (b125-a772911) |
 | Geyser (proxy) | 2.12.2-b1326 on the Velocity proxy |
 | Floodgate prefix | `*` |
-| MiningTycoon | 2.8.0 |
+| MiningTycoon | 2.8.1 |
 
 The backend does not run Geyser-Spigot; Bedrock connections are accepted by the proxy Geyser and forwarded to the backend, where Floodgate provides the Bedrock identity.
 

@@ -80,7 +80,7 @@ public class NativeMenuGUI implements Listener {
                 .setLore("&7Command list", "&eClick to view")
                 .build());
         inventory.setItem(31, new ItemBuilder(Material.DIAMOND_PICKAXE)
-                .setName("&d&lPickaxe Specialization")
+                .setName("&d&lPickaxe Workshop")
                 .setLore("&7Choose Fortune or Velocity", "&eClick to open")
                 .build());
         inventory.setItem(32, new ItemBuilder(Material.COMPASS)

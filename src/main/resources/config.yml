@@ -382,8 +382,11 @@ pickaxe-specialization:
   enabled: true
   fortune-exp-multiplier: 1.10
   fortune-coin-multiplier: 1.30
-  fortune-lucky-chance: 10.0
+  fortune-lucky-tier-bonus: 1
   velocity-haste-level: 1
+  velocity-haste-proc-bonus: 1
+  velocity-haste-duration-multiplier: 1.5
+  velocity-base-vein-chance: 10.0
   velocity-vein-chance: 15.0
 
 # Armor set bonuses for wearing 2 or 3 matching pieces. Sets cycle through

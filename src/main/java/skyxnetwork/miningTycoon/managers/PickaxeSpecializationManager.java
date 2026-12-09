@@ -60,8 +60,11 @@ public class PickaxeSpecializationManager {
     private boolean enabled = true;
     private double fortuneExpMultiplier = 1.10;
     private double fortuneCoinMultiplier = 1.30;
-    private double fortuneLuckyChance = 10.0;
+    private int fortuneLuckyTierBonus = 1;
     private int velocityHasteLevel = 1;
+    private int velocityHasteProcBonus = 1;
+    private double velocityHasteDurationMultiplier = 1.5;
+    private double velocityBaseVeinChance = 10.0;
     private double velocityVeinChance = 15.0;
 
     public PickaxeSpecializationManager(MiningTycoon plugin) {
@@ -76,10 +79,17 @@ public class PickaxeSpecializationManager {
                 plugin.getConfig().getDouble("pickaxe-specialization.fortune-exp-multiplier", 1.10));
         fortuneCoinMultiplier = Math.max(1.0,
                 plugin.getConfig().getDouble("pickaxe-specialization.fortune-coin-multiplier", 1.30));
-        fortuneLuckyChance = Math.max(0.0,
-                plugin.getConfig().getDouble("pickaxe-specialization.fortune-lucky-chance", 10.0));
+        fortuneLuckyTierBonus = Math.max(0, Math.min(5,
+                plugin.getConfig().getInt("pickaxe-specialization.fortune-lucky-tier-bonus", 1)));
         velocityHasteLevel = Math.max(0, Math.min(4,
                 plugin.getConfig().getInt("pickaxe-specialization.velocity-haste-level", 1)));
+        velocityHasteProcBonus = Math.max(0, Math.min(3,
+                plugin.getConfig().getInt("pickaxe-specialization.velocity-haste-proc-bonus", 1)));
+        velocityHasteDurationMultiplier = Math.max(1.0,
+                plugin.getConfig().getDouble(
+                        "pickaxe-specialization.velocity-haste-duration-multiplier", 1.5));
+        velocityBaseVeinChance = Math.max(0.0,
+                plugin.getConfig().getDouble("pickaxe-specialization.velocity-base-vein-chance", 10.0));
         velocityVeinChance = Math.max(0.0,
                 plugin.getConfig().getDouble("pickaxe-specialization.velocity-vein-chance", 15.0));
     }
@@ -124,12 +134,36 @@ public class PickaxeSpecializationManager {
         return getType(item) == Type.FORTUNE ? fortuneCoinMultiplier : 1.0;
     }
 
-    public double getLuckyChance(ItemStack item) {
-        return getType(item) == Type.FORTUNE ? fortuneLuckyChance : 0.0;
+    public int getFortuneLuckyTierBonus() {
+        return fortuneLuckyTierBonus;
     }
 
-    public int getHasteLevel(ItemStack item) {
-        return getType(item) == Type.VELOCITY ? velocityHasteLevel : 0;
+    public int getVelocityHasteProcBonus() {
+        return velocityHasteProcBonus;
+    }
+
+    public double getVelocityHasteDurationMultiplier() {
+        return velocityHasteDurationMultiplier;
+    }
+
+    public double getVelocityBaseVeinChance() {
+        return velocityBaseVeinChance;
+    }
+
+    public boolean hasHasteEnchant(ItemStack item) {
+        String pickaxeId = plugin.getItemManager().getPickaxeId(item);
+        return pickaxeId != null && plugin.getItemManager().getPickaxeHasteLevel(pickaxeId) > 0;
+    }
+
+    /**
+     * Velocity grants permanent Haste only when the pickaxe has no Haste
+     * enchant. Pickaxes with Haste get stronger procs instead.
+     */
+    public int getPermanentHasteLevel(ItemStack item) {
+        if (getType(item) != Type.VELOCITY || hasHasteEnchant(item)) {
+            return 0;
+        }
+        return velocityHasteLevel;
     }
 
     public double getVeinChance(ItemStack item) {
@@ -142,10 +176,6 @@ public class PickaxeSpecializationManager {
 
     public double getFortuneCoinPercent() {
         return (fortuneCoinMultiplier - 1.0) * 100.0;
-    }
-
-    public double getFortuneLuckyChance() {
-        return fortuneLuckyChance;
     }
 
     public int getVelocityHasteLevel() {
@@ -207,10 +237,17 @@ public class PickaxeSpecializationManager {
             if (type == Type.FORTUNE) {
                 lore.add("§7EXP: §a+" + percent(fortuneExpMultiplier) + "%");
                 lore.add("§7Coins: §6+" + percent(fortuneCoinMultiplier) + "%");
-                lore.add("§7Lucky Drop: §e+" + NumberFormatter.format(fortuneLuckyChance) + "% chance");
+                lore.add("§7Lucky Miner: §e+" + fortuneLuckyTierBonus + " tier"
+                        + (fortuneLuckyTierBonus == 1 ? "" : "s"));
+            } else if (hasHasteEnchant(item)) {
+                lore.add("§7Haste procs: §b+" + velocityHasteProcBonus + " level"
+                        + (velocityHasteProcBonus == 1 ? "" : "s"));
+                lore.add("§7Haste duration: §b+" + percent(velocityHasteDurationMultiplier) + "%");
+                lore.add("§7VeinMiner: §b+" + NumberFormatter.format(velocityVeinChance) + "% chance");
             } else {
                 lore.add("§7Haste " + roman(velocityHasteLevel) + " while held");
                 lore.add("§7VeinMiner: §b+" + NumberFormatter.format(velocityVeinChance) + "% chance");
+                lore.add("§7Base VeinMiner: §b+" + NumberFormatter.format(velocityBaseVeinChance) + "%");
             }
             lore.add(LORE_FOOTER);
         }

@@ -2,7 +2,7 @@
 
 **Date :** 9 décembre 2026  
 **Statut :** validé par XPaladiumyX  
-**Version live :** 2.8.0  
+**Version live :** 2.8.1  
 **Branche release :** `release-prep`  
 **Branche 2.2 :** `feature/retention-2.2`
 
@@ -202,6 +202,7 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 - 2.6.1 live : vérification et rafraîchissement trade des pioches et armures.
 - 2.7.0 live : bonus de sets d’armure 2 et 3 pièces, rôles Fortune, Greed, Haste et Lucky.
 - 2.8.0 live : spécialisations de pioche Fortune et Velocity, stockées sur l’item.
+- 2.8.1 live : synergies additives avec les enchants, Lucky Miner IV/V corrigé, atelier de pioche.
 - `feature/retention-2.2` : admin player management (pas encore live).
 
 ---

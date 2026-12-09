@@ -31,10 +31,9 @@ import skyxnetwork.miningTycoon.managers.*;
 import skyxnetwork.miningTycoon.placeholders.MiningTycoonPlaceholders;
 import skyxnetwork.miningTycoon.tasks.AFKRewardTask;
 import skyxnetwork.miningTycoon.tasks.AFKCheckTask;
-import skyxnetwork.miningTycoon.tasks.ArmorSetBonusTask;
 import skyxnetwork.miningTycoon.tasks.AutoSaveTask;
 import skyxnetwork.miningTycoon.tasks.LevelCheckTask;
-import skyxnetwork.miningTycoon.tasks.PickaxeSpecializationTask;
+import skyxnetwork.miningTycoon.tasks.MiningHasteTask;
 import skyxnetwork.miningTycoon.tasks.RegionTimeTask;
 import skyxnetwork.miningTycoon.config.CommunityGeneratorConfig;
 import skyxnetwork.miningTycoon.utils.ConfigUtil;
@@ -75,6 +74,7 @@ public final class MiningTycoon extends JavaPlugin {
     private ArmorSetBonusManager armorSetBonusManager;
     private PickaxeSpecializationManager pickaxeSpecializationManager;
     private PickaxeSpecializationGUI pickaxeSpecializationGUI;
+    private MiningBonusManager miningBonusManager;
 
     // GUI
     private PrestigePortalGUI prestigePortalGUI;
@@ -120,6 +120,7 @@ public final class MiningTycoon extends JavaPlugin {
         collectionLogManager = new CollectionLogManager(this);
         armorSetBonusManager = new ArmorSetBonusManager(this);
         pickaxeSpecializationManager = new PickaxeSpecializationManager(this);
+        miningBonusManager = new MiningBonusManager(this);
         leaderboardService = new LeaderboardService(this);
         mineMasteryManager = new MineMasteryManager(this);
         dailyContractManager = new DailyContractManager(this);
@@ -285,8 +286,7 @@ public final class MiningTycoon extends JavaPlugin {
         new RegionTimeTask(this).runTaskTimer(this, 100L, 100L);
         new AFKRewardTask(this).runTaskTimer(this, 1L, 1L);
         new AFKCheckTask(this).runTaskTimer(this, 20L, 20L);
-        new ArmorSetBonusTask(this).runTaskTimer(this, 40L, 20L);
-        new PickaxeSpecializationTask(this).runTaskTimer(this, 40L, 20L);
+        new MiningHasteTask(this).runTaskTimer(this, 40L, 20L);
 
         long autoSaveMinutes = getConfig().getLong("settings.auto-save-minutes", 5L);
         if (autoSaveMinutes > 0) {
@@ -429,5 +429,9 @@ public final class MiningTycoon extends JavaPlugin {
 
     public PickaxeSpecializationGUI getPickaxeSpecializationGUI() {
         return pickaxeSpecializationGUI;
+    }
+
+    public MiningBonusManager getMiningBonusManager() {
+        return miningBonusManager;
     }
 }

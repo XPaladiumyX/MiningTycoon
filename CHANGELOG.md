@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.8.1 - Additive enchant synergies
+
+- Fortune now adds +1 effective Lucky Miner tier instead of a flat lucky chance.
+- Armor set and Fortune percentage bonuses now stack additively.
+- Velocity upgrades existing Haste procs by +1 level and +50% duration.
+- Velocity only grants permanent Haste when the pickaxe has no Haste enchant.
+- Velocity gives a 10% base VeinMiner chance without the enchant, or +15% with it.
+- Armor set Haste and Velocity permanent Haste now add together.
+- Pickaxe Haste procs now add on top of permanent Haste sources.
+- Fixed Lucky Miner IV and V chances to 65% and 80%.
+- Renamed the menu to Pickaxe Workshop and added the current enchant summary.
+- Pets keep their additive flat bonuses; future pet effects use the same additive bonus manager.
+
 ## 2.8.0 - Pickaxe specializations (P1-6)
 
 - Added Fortune and Velocity pickaxe specializations.

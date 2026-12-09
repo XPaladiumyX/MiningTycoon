@@ -96,7 +96,7 @@ public class BedrockFormService {
                 () -> openContracts(player));
         add(form, actions, "§d§lPet Levels", ICON_PETS,
                 () -> openPetLevels(player, 0));
-        add(form, actions, "§d§lPickaxe Specialization", ICON_MASTERY,
+        add(form, actions, "§d§lPickaxe Workshop", ICON_MASTERY,
                 () -> openPickaxeSpecialization(player));
         add(form, actions, tr(player, "menu.mines"), ICON_MINES,
                 () -> openMinesMenu(player));
@@ -126,7 +126,7 @@ public class BedrockFormService {
         add(form, actions, tr(player, "menu.prestige"), ICON_PRESTIGE, () -> openPrestige(player));
         add(form, actions, "§b§lDaily Contracts", ICON_CONTRACTS, () -> openContracts(player));
         add(form, actions, "§d§lPet Levels", ICON_PETS, () -> openPetLevels(player, 0));
-        add(form, actions, "§d§lPickaxe Specialization", ICON_MASTERY,
+        add(form, actions, "§d§lPickaxe Workshop", ICON_MASTERY,
                 () -> openPickaxeSpecialization(player));
         add(form, actions, tr(player, "menu.leaderboard"), ICON_LEADERBOARD, () -> openLeaderboard(player));
         add(form, actions, "§b§lMine Mastery", ICON_MASTERY, () -> openMastery(player, 0));
@@ -214,17 +214,19 @@ public class BedrockFormService {
         String toolName = plugin.getCollectionLogManager().prettyItemName(tool);
         List<Runnable> actions = new ArrayList<>();
         SimpleForm.Builder form = SimpleForm.builder()
-                .title("§d§lPickaxe Specialization")
+                .title("§d§lPickaxe Workshop")
                 .content("§7Held: §f" + toolName
                         + "\n§7Current: " + (current == PickaxeSpecializationManager.Type.NONE
                         ? "§8None" : "§d" + current.label())
-                        + "\n\n§7Choose a branch. You can switch at any time."
+                        + "\n" + enchantSummary(tool, pickaxeId)
+                        + "\n\n§7Path bonuses add to your current enchants."
                         + "\n§7The choice is stored on the pickaxe.");
 
         String fortunePrefix = current == PickaxeSpecializationManager.Type.FORTUNE ? "§a✓ " : "§6";
         add(form, actions, fortunePrefix + "§lFortune §8| §7+"
                         + NumberFormatter.format(manager.getFortuneExpPercent()) + "% EXP, +"
-                        + NumberFormatter.format(manager.getFortuneCoinPercent()) + "% coins",
+                        + NumberFormatter.format(manager.getFortuneCoinPercent()) + "% coins, +"
+                        + manager.getFortuneLuckyTierBonus() + " Lucky tier",
                 "textures/items/gold_ingot", () -> {
                     ItemStack held = player.getInventory().getItemInMainHand();
                     if (plugin.getItemManager().getPickaxeId(held) == null) {
@@ -233,14 +235,20 @@ public class BedrockFormService {
                     }
                     manager.setType(held, PickaxeSpecializationManager.Type.FORTUNE);
                     player.getInventory().setItemInMainHand(held);
-                    player.sendMessage("§d§lSPECIALIZATION §8» §fYour pickaxe is now §dFortune§f.");
+                    player.sendMessage("§d§lPICKAXE WORKSHOP §8» §fYour pickaxe is now §dFortune§f.");
                     openPickaxeSpecialization(player);
                 });
 
         String velocityPrefix = current == PickaxeSpecializationManager.Type.VELOCITY ? "§a✓ " : "§b";
-        add(form, actions, velocityPrefix + "§lVelocity §8| §7Haste "
-                        + manager.getVelocityHasteName() + ", +"
-                        + NumberFormatter.format(manager.getVelocityVeinChance()) + "% VeinMiner",
+        boolean hasHaste = manager.hasHasteEnchant(tool);
+        String velocityHaste = hasHaste
+                ? "§7Haste procs: +" + manager.getVelocityHasteProcBonus() + " level, +"
+                + NumberFormatter.format((manager.getVelocityHasteDurationMultiplier() - 1.0) * 100.0)
+                + "% duration"
+                : "§7Haste " + manager.getVelocityHasteName() + " while held";
+        add(form, actions, velocityPrefix + "§lVelocity §8| " + velocityHaste
+                        + ", +" + NumberFormatter.format(manager.getVelocityVeinChance())
+                        + "% Vein if enchanted",
                 "textures/items/feather", () -> {
                     ItemStack held = player.getInventory().getItemInMainHand();
                     if (plugin.getItemManager().getPickaxeId(held) == null) {
@@ -249,13 +257,28 @@ public class BedrockFormService {
                     }
                     manager.setType(held, PickaxeSpecializationManager.Type.VELOCITY);
                     player.getInventory().setItemInMainHand(held);
-                    player.sendMessage("§d§lSPECIALIZATION §8» §fYour pickaxe is now §dVelocity§f.");
+                    player.sendMessage("§d§lPICKAXE WORKSHOP §8» §fYour pickaxe is now §dVelocity§f.");
                     openPickaxeSpecialization(player);
                 });
 
         add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openProgressionMenu(player));
         handler(form, actions);
         send(player, form.build());
+    }
+
+    private String enchantSummary(ItemStack tool, String pickaxeId) {
+        int haste = plugin.getItemManager().getPickaxeHasteLevel(pickaxeId);
+        int lucky = plugin.getItemManager().getPickaxeLuckyMinerLevel(pickaxeId);
+        int efficiency = plugin.getItemManager().getPickaxesConfig()
+                .getInt(pickaxeId + ".efficiency", 0);
+        int vein = plugin.getItemManager().getPickaxeVeinMinerLevel(pickaxeId);
+        if (vein <= 0) {
+            vein = plugin.getItemManager().getPickaxeVeinMinerLevelFromItem(tool);
+        }
+        return "§7Haste: §e" + (haste > 0 ? haste : "None")
+                + " §8| §7Lucky: §e" + lucky
+                + "\n§7Efficiency: §e" + efficiency
+                + " §8| §7VeinMiner: §e" + (vein > 0 ? vein : "None");
     }
 
     public void openPetLevels(Player player, int requestedPage) {

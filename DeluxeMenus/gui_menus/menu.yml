@@ -168,10 +168,10 @@ items:
     material: DIAMOND_PICKAXE
     slot: 27
     item_flags: [HIDE_ATTRIBUTES]
-    display_name: "&dPickaxe Specialization"
+    display_name: "&dPickaxe Workshop"
     lore:
     - "&7Choose Fortune or Velocity"
-    - "&7Build your pickaxe around your playstyle"
+    - "&7Path bonuses add to your current enchants"
     - ""
     - "&e&lCLICK TO OPEN IT"
     left_click_commands:
