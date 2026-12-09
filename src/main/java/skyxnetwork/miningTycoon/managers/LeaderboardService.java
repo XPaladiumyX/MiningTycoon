@@ -1,8 +1,11 @@
 package skyxnetwork.miningTycoon.managers;
 
+import me.clip.placeholderapi.PlaceholderAPI;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.Statistic;
+import org.bukkit.entity.Player;
 import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.data.PlayerData;
 import skyxnetwork.miningTycoon.utils.NumberFormatter;
@@ -10,11 +13,10 @@ import skyxnetwork.miningTycoon.utils.NumberFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 
 /**
- * Shared leaderboard source for the Java GUI, Bedrock forms and commands.
+ * Shared leaderboard source for the Java GUI and Bedrock forms.
  */
 public class LeaderboardService {
 
@@ -23,10 +25,10 @@ public class LeaderboardService {
         PRESTIGE("prestige", "Prestige", Material.NETHER_STAR),
         REBIRTH("rebirth", "Rebirth Points", Material.ECHO_SHARD),
         AFK("afk", "AFK Time", Material.CLOCK),
+        PLAYTIME("playtime", "Playtime", Material.CLOCK),
         MONEY_EARNED("money", "Money Earned", Material.GOLD_INGOT),
         BALANCE("balance", "Balance", Material.EMERALD),
-        ZENTIUM_EARNED("zentium", "Zentium Earned", Material.AMETHYST_SHARD),
-        ZENTIUM_BALANCE("zentium_balance", "Zentium Balance", Material.AMETHYST_CLUSTER);
+        ZENTIUM("zentium", "Zentium", Material.AMETHYST_SHARD);
 
         private final String key;
         private final String label;
@@ -74,12 +76,17 @@ public class LeaderboardService {
             return topAfk(limit);
         }
         List<PlayerData> data = new ArrayList<>(plugin.getPlayerDataManager().getAllPlayerData().values());
-        data.sort(comparator(type));
+        if (type == Type.ZENTIUM) {
+            data.sort((a, b) -> Double.compare(zentiumBalance(b), zentiumBalance(a)));
+        } else if (type == Type.PLAYTIME) {
+            data.sort(Comparator.comparingLong(this::playtimeTicks).reversed());
+        } else {
+            data.sort(comparator(type));
+        }
         List<Entry> result = new ArrayList<>();
         for (int i = 0; i < Math.min(limit, data.size()); i++) {
             PlayerData entry = data.get(i);
-            result.add(new Entry(entry.getUuid(), name(entry.getUuid()),
-                    value(type, entry)));
+            result.add(new Entry(entry.getUuid(), name(entry.getUuid()), value(type, entry)));
         }
         return result;
     }
@@ -101,8 +108,7 @@ public class LeaderboardService {
             case REBIRTH -> Comparator.comparingInt(PlayerData::getRebirthPoints).reversed();
             case MONEY_EARNED -> Comparator.comparingDouble(PlayerData::getTotalMoneyEarned).reversed();
             case BALANCE -> Comparator.comparingDouble(PlayerData::getLastKnownBalance).reversed();
-            case ZENTIUM_EARNED -> Comparator.comparingDouble(PlayerData::getTotalZentiumEarned).reversed();
-            case ZENTIUM_BALANCE -> Comparator.comparingDouble(PlayerData::getLastKnownZentium).reversed();
+            case ZENTIUM -> Comparator.comparingDouble(this::zentiumBalance).reversed();
             default -> Comparator.comparingInt(PlayerData::getLevel).reversed();
         };
     }
@@ -112,7 +118,13 @@ public class LeaderboardService {
             return plugin.getAfkManager().getPlayerRank(uuid);
         }
         List<PlayerData> data = new ArrayList<>(plugin.getPlayerDataManager().getAllPlayerData().values());
-        data.sort(comparator(type));
+        if (type == Type.ZENTIUM) {
+            data.sort((a, b) -> Double.compare(zentiumBalance(b), zentiumBalance(a)));
+        } else if (type == Type.PLAYTIME) {
+            data.sort(Comparator.comparingLong(this::playtimeTicks).reversed());
+        } else {
+            data.sort(comparator(type));
+        }
         for (int i = 0; i < data.size(); i++) {
             if (data.get(i).getUuid().equals(uuid)) {
                 return i + 1;
@@ -127,11 +139,50 @@ public class LeaderboardService {
             case PRESTIGE -> data.getPrestige() + " Prestige";
             case REBIRTH -> data.getRebirthPoints() + " points";
             case AFK -> plugin.getAfkManager().getDetailedAfkTime(data.getUuid());
+            case PLAYTIME -> formatTicks(playtimeTicks(data));
             case MONEY_EARNED -> NumberFormatter.format(data.getTotalMoneyEarned()) + " coins";
             case BALANCE -> NumberFormatter.format(data.getLastKnownBalance()) + " coins";
-            case ZENTIUM_EARNED -> NumberFormatter.format(data.getTotalZentiumEarned()) + " Zentium";
-            case ZENTIUM_BALANCE -> NumberFormatter.format(data.getLastKnownZentium()) + " Zentium";
+            case ZENTIUM -> NumberFormatter.format(zentiumBalance(data)) + " Zentium";
         };
+    }
+
+    private long playtimeTicks(PlayerData data) {
+        try {
+            return Bukkit.getOfflinePlayer(data.getUuid()).getStatistic(Statistic.PLAY_ONE_MINUTE);
+        } catch (Exception ignored) {
+            return 0;
+        }
+    }
+
+    private String formatTicks(long ticks) {
+        long seconds = ticks / 20;
+        long days = seconds / 86400;
+        long hours = (seconds % 86400) / 3600;
+        long minutes = (seconds % 3600) / 60;
+        if (days > 0) return days + "d " + hours + "h";
+        if (hours > 0) return hours + "h " + minutes + "m";
+        return minutes + "m";
+    }
+
+    /**
+     * Uses the live ExcellentEconomy balance for online players and the last
+     * saved balance for offline players.
+     */
+    public double zentiumBalance(PlayerData data) {
+        Player player = Bukkit.getPlayer(data.getUuid());
+        if (player != null && player.isOnline()
+                && Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
+            try {
+                String raw = PlaceholderAPI.setPlaceholders(player,
+                        "%excellenteconomy_balance_raw_zentium%");
+                if (raw != null && !raw.isBlank() && !raw.contains("%")) {
+                    return Double.parseDouble(raw.replaceAll("[^0-9.]", ""));
+                }
+            } catch (Exception ignored) {
+                // Fall back to the saved balance.
+            }
+        }
+        return data.getLastKnownZentium();
     }
 
     public String name(UUID uuid) {

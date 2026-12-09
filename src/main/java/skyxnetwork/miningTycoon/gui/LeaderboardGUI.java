@@ -17,12 +17,15 @@ import skyxnetwork.miningTycoon.utils.ItemBuilder;
 import java.util.List;
 
 /**
- * Java leaderboard browser with category selection and player-head entries.
+ * Java leaderboard browser with category, pagination and player-head entries.
  */
 public class LeaderboardGUI implements Listener {
 
     private static final String MAIN_TITLE = "§8§lLeaderboards";
-    private static final String PREFIX = "§8§lLeaderboard: ";
+    private static final String TYPE_PREFIX = "§8§l";
+    private static final int PAGE_SIZE = 10;
+    private static final int MAX_ENTRIES = 50;
+    private static final int[] ENTRY_SLOTS = {11, 12, 13, 14, 15, 20, 21, 22, 23, 24};
 
     private final MiningTycoon plugin;
 
@@ -35,8 +38,8 @@ public class LeaderboardGUI implements Listener {
         fill(inventory);
 
         inventory.setItem(4, new ItemBuilder(Material.BOOK)
-                .setName("§6§lTop 10 Leaderboards")
-                .setLore("§7Choose a category", "§7Each page shows the top 10 players")
+                .setName("§6§lTop Leaderboards")
+                .setLore("§7Choose a category", "§7Each category has paginated top 50")
                 .build());
 
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 19};
@@ -46,7 +49,7 @@ public class LeaderboardGUI implements Listener {
             int rank = plugin.getLeaderboardService().rank(type, player.getUniqueId());
             inventory.setItem(slots[i], new ItemBuilder(type.icon())
                     .setName("§6§l" + type.label())
-                    .setLore("§7View the top 10 players",
+                    .setLore("§7View the top players",
                             "§7Your rank: " + (rank > 0 ? "§e#" + rank : "§8Unranked"),
                             "",
                             "§eClick to open")
@@ -57,30 +60,41 @@ public class LeaderboardGUI implements Listener {
         player.openInventory(inventory);
     }
 
-    private void openType(Player player, LeaderboardService.Type type) {
-        Inventory inventory = Bukkit.createInventory(null, 54, PREFIX + type.label() + " §7Top 10");
+    private void openType(Player player, LeaderboardService.Type type, int requestedPage) {
+        List<LeaderboardService.Entry> entries = plugin.getLeaderboardService().top(type, MAX_ENTRIES);
+        int pages = Math.max(1, (int) Math.ceil(entries.size() / (double) PAGE_SIZE));
+        int page = Math.max(0, Math.min(pages - 1, requestedPage));
+        String title = TYPE_PREFIX + type.label() + " §7(" + (page + 1) + "/" + pages + ")";
+        Inventory inventory = Bukkit.createInventory(null, 54, title);
         fill(inventory);
 
         int rank = plugin.getLeaderboardService().rank(type, player.getUniqueId());
         inventory.setItem(4, new ItemBuilder(type.icon())
                 .setName("§6§l" + type.label())
-                .setLore("§7Top 10 players",
+                .setLore("§7Page " + (page + 1) + " of " + pages,
                         "§7Your rank: " + (rank > 0 ? "§e#" + rank : "§8Unranked"))
                 .build());
 
-        List<LeaderboardService.Entry> entries = plugin.getLeaderboardService().top(type, 10);
         if (entries.isEmpty()) {
             inventory.setItem(22, new ItemBuilder(Material.PAPER)
                     .setName("§7No entries yet")
                     .build());
         } else {
-            for (int i = 0; i < entries.size(); i++) {
-                inventory.setItem(10 + i, playerHead(entries.get(i), i + 1));
+            int start = page * PAGE_SIZE;
+            int end = Math.min(entries.size(), start + PAGE_SIZE);
+            for (int index = start; index < end; index++) {
+                inventory.setItem(ENTRY_SLOTS[index - start], playerHead(entries.get(index), index + 1));
             }
         }
 
+        if (page > 0) {
+            inventory.setItem(45, new ItemBuilder(Material.ARROW).setName("§a« Previous page").build());
+        }
         inventory.setItem(49, new ItemBuilder(Material.ARROW).setName("§a« Back").build());
-        inventory.setItem(53, new ItemBuilder(Material.BARRIER).setName("§c§lClose").build());
+        if (page < pages - 1) {
+            inventory.setItem(53, new ItemBuilder(Material.ARROW).setName("§aNext page »").build());
+        }
+
         player.openInventory(inventory);
     }
 
@@ -89,7 +103,11 @@ public class LeaderboardGUI implements Listener {
         SkullMeta meta = (SkullMeta) head.getItemMeta();
         if (meta != null) {
             OfflinePlayer owner = Bukkit.getOfflinePlayer(entry.uuid());
-            meta.setOwningPlayer(owner);
+            try {
+                meta.setPlayerProfile(owner.getPlayerProfile());
+            } catch (Exception ignored) {
+                meta.setOwningPlayer(owner);
+            }
             meta.setDisplayName(rankColor(rank) + "#" + rank + " §f" + entry.name());
             meta.setLore(List.of("§7" + entry.value()));
             head.setItemMeta(meta);
@@ -125,7 +143,7 @@ public class LeaderboardGUI implements Listener {
             LeaderboardService.Type[] types = LeaderboardService.Type.values();
             for (int i = 0; i < slots.length && i < types.length; i++) {
                 if (event.getSlot() == slots[i]) {
-                    openType(player, types[i]);
+                    openType(player, types[i], 0);
                     return;
                 }
             }
@@ -135,10 +153,32 @@ public class LeaderboardGUI implements Listener {
             return;
         }
 
-        if (event.getSlot() == 49) {
+        LeaderboardService.Type type = null;
+        for (LeaderboardService.Type candidate : LeaderboardService.Type.values()) {
+            if (title.startsWith(TYPE_PREFIX + candidate.label())) {
+                type = candidate;
+                break;
+            }
+        }
+        if (type == null) {
+            return;
+        }
+        int page = parsePage(title) - 1;
+        if (event.getSlot() == 45) {
+            openType(player, type, page - 1);
+        } else if (event.getSlot() == 49) {
             openMain(player);
         } else if (event.getSlot() == 53) {
-            player.closeInventory();
+            openType(player, type, page + 1);
+        }
+    }
+
+    private int parsePage(String title) {
+        try {
+            return Integer.parseInt(title.substring(title.lastIndexOf('(') + 1,
+                    title.lastIndexOf('/')).trim());
+        } catch (Exception ignored) {
+            return 1;
         }
     }
 

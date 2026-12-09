@@ -387,33 +387,53 @@ public class BedrockFormService {
                 .content("§7Choose a leaderboard. All categories show the top 10.");
         for (LeaderboardService.Type type : LeaderboardService.Type.values()) {
             add(form, actions, "§e§l" + type.label(), materialIcon(new org.bukkit.inventory.ItemStack(type.icon())),
-                    () -> openLeaderboardType(player, type));
+                    () -> openLeaderboardType(player, type, 0));
         }
         add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openProgressionMenu(player));
         handler(form, actions);
         send(player, form.build());
     }
 
-    private void openLeaderboardType(Player player, LeaderboardService.Type type) {
-        List<LeaderboardService.Entry> entries = plugin.getLeaderboardService().top(type, 10);
-        StringBuilder content = new StringBuilder("§7Top 10: §e" + type.label() + "\n\n");
-        if (entries.isEmpty()) {
-            content.append("§7No entries yet.");
-        } else {
-            for (int i = 0; i < entries.size(); i++) {
-                LeaderboardService.Entry entry = entries.get(i);
-                content.append("§e#").append(i + 1).append(" §f").append(entry.name())
-                        .append(" §8, §7").append(entry.value()).append("\n");
-            }
-        }
+    private void openLeaderboardType(Player player, LeaderboardService.Type type, int requestedPage) {
+        List<LeaderboardService.Entry> entries = plugin.getLeaderboardService().top(type, 50);
+        int perPage = 10;
+        int pages = Math.max(1, (int) Math.ceil(entries.size() / (double) perPage));
+        int page = Math.max(0, Math.min(pages - 1, requestedPage));
         List<Runnable> actions = new ArrayList<>();
         SimpleForm.Builder form = SimpleForm.builder()
-                .title("§6§l" + type.label())
-                .content(content.toString());
+                .title("§6§l" + type.label() + " §7(" + (page + 1) + "/" + pages + ")")
+                .content("§7Top " + Math.min(50, entries.size()) + " players, page §e" + (page + 1)
+                        + "§7 of §e" + pages + "§7.\n§7Your rank: §e"
+                        + rankLabel(type, player.getUniqueId()));
+
+        int start = page * perPage;
+        int end = Math.min(entries.size(), start + perPage);
+        for (int index = start; index < end; index++) {
+            LeaderboardService.Entry entry = entries.get(index);
+            String label = "§e#" + (index + 1) + " §f" + entry.name() + " §8, §7" + entry.value();
+            form.button(label, FormImage.Type.URL,
+                    "https://mc-heads.net/avatar/" + entry.uuid() + "/64");
+            actions.add(null);
+        }
+        if (page > 0) {
+            final int previous = page - 1;
+            add(form, actions, "§a« Previous page", ICON_BACK,
+                    () -> openLeaderboardType(player, type, previous));
+        }
+        if (page < pages - 1) {
+            final int following = page + 1;
+            add(form, actions, "§aNext page »", ICON_BACK,
+                    () -> openLeaderboardType(player, type, following));
+        }
         add(form, actions, "§7« Leaderboards", ICON_BACK, () -> openLeaderboard(player));
         add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openProgressionMenu(player));
         handler(form, actions);
         send(player, form.build());
+    }
+
+    private String rankLabel(LeaderboardService.Type type, java.util.UUID uuid) {
+        int rank = plugin.getLeaderboardService().rank(type, uuid);
+        return rank > 0 ? "#" + rank : "Unranked";
     }
 
     // ---------------------------------------------------------------------

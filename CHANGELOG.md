@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.2 - Leaderboard layout and pages
+
+- Java leaderboard entries are now centered in two rows of five, with realistic player heads.
+- Added pagination (10 per page, top 50) to Java and Bedrock leaderboards.
+- Removed the "Zentium Earned" category; the single "Zentium" leaderboard now uses the current balance.
+- Shortened GUI titles so they fit on screen.
+- Removed the extra dynamic text from head lore; each head shows only its value.
+- Bedrock leaderboard entries use player-head images via mc-heads.net and page navigation.
+- Added a Playtime leaderboard based on the vanilla play-one-minute statistic.
+
 ## 2.2.1 - Leaderboard and collection polish
 
 - Fixed Bedrock item icons: `wood_pickaxe` for the starter pickaxe and `clock_item` for AFK time.
