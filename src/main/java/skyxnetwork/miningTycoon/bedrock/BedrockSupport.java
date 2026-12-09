@@ -88,6 +88,20 @@ public class BedrockSupport {
         }
     }
 
+    public boolean openLeaderboard(Player player) {
+        if (!isBedrock(player)) {
+            return false;
+        }
+        try {
+            forms.openLeaderboard(player);
+            return true;
+        } catch (Throwable throwable) {
+            plugin.getLogger().warning("Could not open the Bedrock leaderboard form for " + player.getName()
+                    + ": " + throwable.getClass().getSimpleName());
+            return false;
+        }
+    }
+
     public boolean openCollection(Player player) {
         if (!isBedrock(player)) {
             return false;

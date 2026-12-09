@@ -8,6 +8,7 @@ import skyxnetwork.miningTycoon.commands.*;
 import skyxnetwork.miningTycoon.data.DataStorage;
 import skyxnetwork.miningTycoon.gui.AdminGUINew;
 import skyxnetwork.miningTycoon.gui.CollectionLogGUI;
+import skyxnetwork.miningTycoon.gui.LeaderboardGUI;
 import skyxnetwork.miningTycoon.gui.NativeMenuGUI;
 import skyxnetwork.miningTycoon.gui.PrestigePortalGUI;
 import skyxnetwork.miningTycoon.listeners.AFKActivityListener;
@@ -57,6 +58,8 @@ public final class MiningTycoon extends JavaPlugin {
     private ValidationService validationService;
     private CollectionLogManager collectionLogManager;
     private CollectionLogGUI collectionLogGUI;
+    private LeaderboardService leaderboardService;
+    private LeaderboardGUI leaderboardGUI;
 
     // GUI
     private PrestigePortalGUI prestigePortalGUI;
@@ -100,10 +103,12 @@ public final class MiningTycoon extends JavaPlugin {
         fastTPManager = new FastTPManager(this);
         communityGeneratorConfig = new CommunityGeneratorConfig(this);
         collectionLogManager = new CollectionLogManager(this);
+        leaderboardService = new LeaderboardService(this);
 
         // Initialize GUI and optional Bedrock form bridge.
         prestigePortalGUI = new PrestigePortalGUI(this);
         collectionLogGUI = new CollectionLogGUI(this);
+        leaderboardGUI = new LeaderboardGUI(this);
         nativeMenuGUI = new NativeMenuGUI(this);
         bedrockSupport = new BedrockSupport(this);
         validationService = new ValidationService(this);
@@ -176,6 +181,7 @@ public final class MiningTycoon extends JavaPlugin {
         pm.registerEvents(new PrestigePortalListener(this), this);
         pm.registerEvents(prestigePortalGUI, this);
         pm.registerEvents(collectionLogGUI, this);
+        pm.registerEvents(leaderboardGUI, this);
         pm.registerEvents(nativeMenuGUI, this);
         pm.registerEvents(new BlockPlaceListener(this), this);
         pm.registerEvents(new AdminGUINew(this), this);
@@ -228,6 +234,7 @@ public final class MiningTycoon extends JavaPlugin {
         getCommand("givemenu").setExecutor(new GiveMenuCommand(this));
         getCommand("menu").setExecutor(new MenuCommand(this));
         getCommand("collection").setExecutor(new CollectionCommand(this));
+        getCommand("leaderboard").setExecutor(new LeaderboardCommand(this));
 
         // Permission management
         permissionCommand = new PermissionCommand(this);
@@ -344,5 +351,13 @@ public final class MiningTycoon extends JavaPlugin {
 
     public CollectionLogGUI getCollectionLogGUI() {
         return collectionLogGUI;
+    }
+
+    public LeaderboardService getLeaderboardService() {
+        return leaderboardService;
+    }
+
+    public LeaderboardGUI getLeaderboardGUI() {
+        return leaderboardGUI;
     }
 }

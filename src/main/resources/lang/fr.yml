@@ -1,4 +1,4 @@
-lang-version: 2
+lang-version: 3
 # Messages français de MiningTycoon (formulaires Bedrock et nouvelles commandes).
 # Les propriétaires de serveur peuvent remplacer ce fichier dans plugins/MiningTycoon/lang/fr.yml.
 menu:

@@ -60,6 +60,12 @@ commands:
     aliases: [ cl ]
     permission: miningtycoon.collection
 
+  leaderboard:
+    description: Open all leaderboards
+    usage: /leaderboard
+    aliases: [ lb ]
+    permission: miningtycoon.leaderboard
+
   leveladmin:
     description: Manage player levels
     usage: /leveladmin <set/reset> <player> [level]
@@ -126,6 +132,10 @@ permissions:
 
   miningtycoon.collection:
     description: Access to the collection log
+    default: true
+
+  miningtycoon.leaderboard:
+    description: Access to all leaderboards
     default: true
 
   miningtycoon.admin:

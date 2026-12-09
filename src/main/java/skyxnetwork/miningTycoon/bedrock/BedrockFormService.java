@@ -1,7 +1,6 @@
 package skyxnetwork.miningTycoon.bedrock;
 
 import org.bukkit.Bukkit;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.geysermc.cumulus.form.ModalForm;
@@ -11,13 +10,13 @@ import org.geysermc.floodgate.api.FloodgateApi;
 import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.data.PlayerData;
 import skyxnetwork.miningTycoon.managers.CollectionLogManager;
+import skyxnetwork.miningTycoon.managers.LeaderboardService;
 import skyxnetwork.miningTycoon.managers.FastTPManager;
 import skyxnetwork.miningTycoon.managers.PrestigePortalManager;
 import skyxnetwork.miningTycoon.utils.Lang;
 import skyxnetwork.miningTycoon.utils.NumberFormatter;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -362,32 +361,36 @@ public class BedrockFormService {
     }
 
     public void openLeaderboard(Player player) {
-        List<PlayerData> top = new ArrayList<>(plugin.getPlayerDataManager().getAllPlayerData().values());
-        top.sort(Comparator.comparingInt(PlayerData::getLevel).reversed());
-
-        StringBuilder lines = new StringBuilder();
-        int position = 1;
-        for (PlayerData data : top) {
-            if (position > 10) {
-                break;
-            }
-            OfflinePlayer offline = Bukkit.getOfflinePlayer(data.getUuid());
-            String name = offline.getName();
-            if (name == null) {
-                name = plugin.getAfkManager().getPlayerName(data.getUuid());
-            }
-            lines.append("§e").append(position).append(". §f").append(name)
-                    .append(" §8- §bLv ").append(data.getLevel()).append('\n');
-            position++;
-        }
-        if (lines.length() == 0) {
-            lines.append("§7-");
-        }
-
         List<Runnable> actions = new ArrayList<>();
         SimpleForm.Builder form = SimpleForm.builder()
-                .title(tr(player, "leaderboard.title"))
-                .content(tr(player, "leaderboard.content", lines.toString()));
+                .title("§6§lLeaderboards")
+                .content("§7Choose a leaderboard. All categories show the top 10.");
+        for (LeaderboardService.Type type : LeaderboardService.Type.values()) {
+            add(form, actions, "§e§l" + type.label(), materialIcon(new org.bukkit.inventory.ItemStack(type.icon())),
+                    () -> openLeaderboardType(player, type));
+        }
+        add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openProgressionMenu(player));
+        handler(form, actions);
+        send(player, form.build());
+    }
+
+    private void openLeaderboardType(Player player, LeaderboardService.Type type) {
+        List<LeaderboardService.Entry> entries = plugin.getLeaderboardService().top(type, 10);
+        StringBuilder content = new StringBuilder("§7Top 10: §e" + type.label() + "\n\n");
+        if (entries.isEmpty()) {
+            content.append("§7No entries yet.");
+        } else {
+            for (int i = 0; i < entries.size(); i++) {
+                LeaderboardService.Entry entry = entries.get(i);
+                content.append("§e#").append(i + 1).append(" §f").append(entry.name())
+                        .append(" §8, §7").append(entry.value()).append("\n");
+            }
+        }
+        List<Runnable> actions = new ArrayList<>();
+        SimpleForm.Builder form = SimpleForm.builder()
+                .title("§6§l" + type.label())
+                .content(content.toString());
+        add(form, actions, "§7« Leaderboards", ICON_BACK, () -> openLeaderboard(player));
         add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openProgressionMenu(player));
         handler(form, actions);
         send(player, form.build());

@@ -116,6 +116,18 @@ items:
     - "&e&lCLICK TO OPEN IT"
     left_click_commands:
       - '[player] collection'
+  'leaderboard':
+    material: GOLD_INGOT
+    slot: 23
+    item_flags: [HIDE_ATTRIBUTES]
+    display_name: "&6Leaderboards"
+    lore:
+    - "&7Levels, prestige, rebirth, AFK, money"
+    - "&7Zentium and balance"
+    - ""
+    - "&e&lCLICK TO OPEN IT"
+    left_click_commands:
+      - '[player] leaderboard'
   'lobby':
     material: compass
     slot: 45

@@ -1,4 +1,4 @@
-lang-version: 2
+lang-version: 3
 # MiningTycoon English messages (Bedrock forms and new commands).
 # Server owners can override this file at plugins/MiningTycoon/lang/en.yml.
 menu:

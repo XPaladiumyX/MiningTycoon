@@ -7,6 +7,10 @@
 - Mines are discovered by mining them or using fast travel; equipment is scanned on join, on mining and when opening the log.
 - Added `/collection` (`/cl`) with a Java chest GUI and a native Bedrock form.
 - Added a Collection Log entry to the Java main menu and Bedrock progression form.
+- Added `/leaderboard` (`/lb`) with all categories: levels, prestige, rebirth points, AFK time, money earned, balance, Zentium earned and Zentium balance.
+- Added Java and Bedrock leaderboard browsers (top 10 per category).
+- Collection and leaderboard UI text is English; collection detection now runs after shop clicks/inventory closes and on held-item changes.
+- Armor set entries preserve leather colors; fixed the Eternal Warden leggings color.
 - Added progress summaries and discovery sounds/action bars.
 - Collection UI and messages are in English.
 - Purchases and equipment changes are detected through inventory click/close and held-item events.

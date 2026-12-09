@@ -176,6 +176,7 @@ Enchant-like upgrades are stored in lore for backward compatibility: Tempo, Vein
 | `/lobby` | Return to the lobby through the proxy channel |
 | `/menu` | Main menu (DeluxeMenus on Java, native form on Bedrock, native chest menu as fallback) |
 | `/collection` (`/cl`) | Collection log for mines, pickaxes, armor sets and pets |
+| `/leaderboard` (`/lb`) | All leaderboards: levels, prestige, rebirth, AFK, money, balance, Zentium |
 
 ### Admin commands
 
