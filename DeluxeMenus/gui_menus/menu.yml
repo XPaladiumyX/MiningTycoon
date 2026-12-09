@@ -200,6 +200,18 @@ items:
     - "&e&lCLICK TO OPEN IT"
     left_click_commands:
       - '[player] reforge'
+  'mystats':
+    material: BOOK
+    slot: 31
+    item_flags: [HIDE_ATTRIBUTES]
+    display_name: "&3My Stats"
+    lore:
+    - "&7See all your progression and bonuses"
+    - "&7Level, economy, gear, forge, pets and more"
+    - ""
+    - "&e&lCLICK TO OPEN IT"
+    left_click_commands:
+      - '[player] mystats'
   'lobby':
     material: compass
     slot: 45

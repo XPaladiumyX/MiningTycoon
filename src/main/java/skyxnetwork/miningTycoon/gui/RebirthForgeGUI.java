@@ -43,11 +43,19 @@ public class RebirthForgeGUI implements Listener {
         Inventory inventory = Bukkit.createInventory(null, 54, TITLE);
         fill(inventory);
 
+        int cores = manager.getCores(data);
+        String activeBonus = cores > 0
+                ? "§aActive bonus: §e+" + NumberFormatter.format(
+                        cores * RebirthForgeManager.CORE_BONUS * 100)
+                        + "% EXP §7and §6+" + NumberFormatter.format(
+                        cores * RebirthForgeManager.CORE_BONUS * 100) + "% coins"
+                : "§7No active Rebirth Core bonus yet.";
         inventory.setItem(4, new ItemBuilder(Material.ECHO_SHARD)
                 .setName("§4Rebirth Forge")
                 .setLore("§7Fragments: §5" + manager.countFragments(player),
-                        "§7Rebirth Cores: §5" + manager.getCores(data)
+                        "§7Rebirth Cores: §5" + cores
                                 + "§7/§5" + RebirthForgeManager.MAX_CORES,
+                        activeBonus,
                         "§7Balance: §6" + NumberFormatter.format(
                                 plugin.getEconomyManager().getBalance(player)),
                         "",
@@ -61,6 +69,8 @@ public class RebirthForgeGUI implements Listener {
                 .setName("§e§lHow it works")
                 .setLore("§7Rebirth portals now give §5Rebirth Fragments§7.",
                         "§7Veterans receive fragments for completed rebirths.",
+                        "§7Cores give permanent EXP and coin bonuses.",
+                        "§7Open §d/mystats §7to see all your active bonuses.",
                         "",
                         "§7Fragments are stored as items and can be traded.")
                 .build());
@@ -102,6 +112,11 @@ public class RebirthForgeGUI implements Listener {
         lore.add("§7Bonus: §e+2% EXP §7and §6+2% coins §7per core.");
         lore.add("");
         lore.add("§7Cores: §5" + cores + "§7/§5" + RebirthForgeManager.MAX_CORES);
+        if (cores > 0) {
+            double active = cores * RebirthForgeManager.CORE_BONUS * 100;
+            lore.add("§aActive: §e+" + NumberFormatter.format(active)
+                    + "% EXP §7and §6+" + NumberFormatter.format(active) + "% coins");
+        }
         lore.add("§7Requires:");
         lore.add("§8• §58 Rebirth Fragments");
         lore.add("§8• §6" + manager.formatCoins(RebirthForgeManager.CORE_COINS)
@@ -146,9 +161,17 @@ public class RebirthForgeGUI implements Listener {
                 : plugin.getRebirthForgeManager().craftCore(player);
         if (result == RebirthForgeManager.Result.SUCCESS) {
             player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 0.8f, 1.2f);
-            player.sendMessage("§4§lREBIRTH FORGE §8» §aCrafted §f"
-                    + (event.getSlot() == PICKAXE_SLOT ? "Ascendant Pickaxe" : "Rebirth Core")
-                    + "§a.");
+            if (event.getSlot() == PICKAXE_SLOT) {
+                player.sendMessage("§4§lREBIRTH FORGE §8» §aCrafted the §dAscendant Pickaxe§a.");
+            } else {
+                PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
+                int cores = plugin.getRebirthForgeManager().getCores(data);
+                double active = cores * RebirthForgeManager.CORE_BONUS * 100;
+                player.sendMessage("§4§lREBIRTH FORGE §8» §aCrafted Rebirth Core §e"
+                        + cores + "§7/§5" + RebirthForgeManager.MAX_CORES
+                        + "§a. Active: §e+" + NumberFormatter.format(active)
+                        + "% EXP §7and §6+" + NumberFormatter.format(active) + "% coins§a.");
+            }
             open(player);
         } else {
             ActionBarUtil.sendActionBar(player, "§7" + switch (result) {

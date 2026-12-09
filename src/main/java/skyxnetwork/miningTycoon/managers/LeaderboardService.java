@@ -133,6 +133,15 @@ public class LeaderboardService {
         return -1;
     }
 
+    public String playtime(UUID uuid) {
+        try {
+            return formatTicks(Bukkit.getOfflinePlayer(uuid)
+                    .getStatistic(Statistic.PLAY_ONE_MINUTE));
+        } catch (Exception ignored) {
+            return "0m";
+        }
+    }
+
     public String value(Type type, PlayerData data) {
         return switch (type) {
             case LEVEL -> "Lv " + data.getLevel();

@@ -28,8 +28,12 @@ public class NativeMenuGUI implements Listener {
         Inventory inventory = Bukkit.createInventory(null, 54, TITLE);
 
         inventory.setItem(10, new ItemBuilder(Material.BOOK)
-                .setName("&b&lStats")
-                .setLore("&7Level, EXP and prestige", "&eClick to view")
+                .setName("&b&lLevel Stats")
+                .setLore("&7Level, EXP and progress", "&eClick to view")
+                .build());
+        inventory.setItem(11, new ItemBuilder(Material.BOOK)
+                .setName("&3My Stats")
+                .setLore("&7See all your progression and bonuses", "&eClick to open")
                 .build());
         inventory.setItem(12, new ItemBuilder(Material.ENDER_EYE)
                 .setName("&e&lFast Travel")
@@ -118,6 +122,7 @@ public class NativeMenuGUI implements Listener {
 
         switch (event.getSlot()) {
             case 10 -> closeAndRun(player, "level");
+            case 11 -> closeAndRun(player, "mystats");
             case 12 -> closeAndRun(player, "fasttp");
             case 14 -> closeAndRun(player, "mtshop");
             case 16 -> closeAndRun(player, "mtpets");

@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.1.0 - My Stats and Rebirth Core visibility
+
+- Added `/mystats` for Java and Bedrock with progression, economy, pickaxe, armor, forge, Zentium, pet, mastery, collection, contracts, AFK, playtime and rank details.
+- Added My Stats buttons to the Java menu, native fallback menu and Bedrock main menu.
+- Rebirth Forge now shows the active Rebirth Core bonus.
+- Crafting a Rebirth Core confirms the new total and active EXP/coin bonus.
+- `/level` now shows Rebirth Cores, their active bonus and owned fragments.
+
 ## 3.0.2 - Java menu Zentium Shop label
 
 - Removed bold from the Java menu Zentium Shop item.

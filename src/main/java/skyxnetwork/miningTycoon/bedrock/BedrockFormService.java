@@ -13,6 +13,7 @@ import skyxnetwork.miningTycoon.data.PlayerData;
 import skyxnetwork.miningTycoon.managers.CollectionLogManager;
 import skyxnetwork.miningTycoon.managers.DailyContractManager;
 import skyxnetwork.miningTycoon.managers.LeaderboardService;
+import skyxnetwork.miningTycoon.managers.PlayerStatsService;
 import skyxnetwork.miningTycoon.managers.PickaxeSpecializationManager;
 import skyxnetwork.miningTycoon.managers.RebirthForgeManager;
 import skyxnetwork.miningTycoon.managers.ZentiumShopManager;
@@ -115,6 +116,8 @@ public class BedrockFormService {
                 () -> openZentiumShop(player));
         add(form, actions, "§4§lRebirth Forge", ICON_FORGE,
                 () -> openRebirthForge(player));
+        add(form, actions, "§3§lMy Stats", ICON_STATS,
+                () -> openMyStats(player));
         add(form, actions, tr(player, "menu.mines"), ICON_MINES,
                 () -> openMinesMenu(player));
         add(form, actions, tr(player, "menu.services"), ICON_SERVICES,
@@ -469,15 +472,45 @@ public class BedrockFormService {
                 plugin.getPetLevelManager().getStage(level));
     }
 
+    public void openMyStats(Player player) {
+        PlayerStatsService stats = plugin.getPlayerStatsService();
+        String content = section("Progression", stats.progression(player))
+                + "\n\n" + section("Economy", stats.economy(player))
+                + "\n\n" + section("Pickaxe", stats.pickaxe(player))
+                + "\n\n" + section("Armor Set", stats.armor(player))
+                + "\n\n" + section("Rebirth Forge", stats.rebirth(player))
+                + "\n\n" + section("Zentium Upgrades", stats.zentium(player))
+                + "\n\n" + section("Pet", stats.pet(player))
+                + "\n\n" + section("Mastery & Collection", stats.misc(player));
+        List<Runnable> actions = new ArrayList<>();
+        SimpleForm.Builder form = SimpleForm.builder()
+                .title("§3§lMy Stats")
+                .content(content);
+        add(form, actions, "§aRefresh", ICON_STATS, () -> openMyStats(player));
+        add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openMainMenu(player));
+        handler(form, actions);
+        send(player, form.build());
+    }
+
+    private String section(String title, List<String> lines) {
+        return "§e§l" + title + "\n§r" + String.join("\n", lines);
+    }
+
     public void openRebirthForge(Player player) {
         RebirthForgeManager manager = plugin.getRebirthForgeManager();
         PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
+        int cores = manager.getCores(data);
+        double active = cores * RebirthForgeManager.CORE_BONUS * 100;
         List<Runnable> actions = new ArrayList<>();
         SimpleForm.Builder form = SimpleForm.builder()
                 .title("§4§lRebirth Forge")
                 .content("§7Fragments: §5" + manager.countFragments(player)
-                        + "\n§7Rebirth Cores: §5" + manager.getCores(data)
+                        + "\n§7Rebirth Cores: §5" + cores
                         + "§7/§5" + RebirthForgeManager.MAX_CORES
+                        + (cores > 0
+                        ? "\n§aActive: §e+" + NumberFormatter.format(active)
+                        + "% EXP §7and §6+" + NumberFormatter.format(active) + "% coins"
+                        : "\n§7No active Rebirth Core bonus yet.")
                         + "\n§7Balance: §6" + NumberFormatter.format(
                         plugin.getEconomyManager().getBalance(player))
                         + "\n\n§7Ascendant Pickaxe: 1 Omniscient, "
@@ -495,12 +528,23 @@ public class BedrockFormService {
                     openRebirthForge(player);
                 });
 
-        add(form, actions, "§5§lRebirth Core §7R" + manager.getCores(data)
+        add(form, actions, "§5§lRebirth Core §7R" + cores
                         + "/" + RebirthForgeManager.MAX_CORES
                         + " §8| §7" + RebirthForgeManager.CORE_FRAGMENTS + " fragments",
                 "textures/items/nether_star", () -> {
                     RebirthForgeManager.Result result = manager.craftCore(player);
-                    sendForgeResult(player, result, "Rebirth Core");
+                    if (result == RebirthForgeManager.Result.SUCCESS) {
+                        PlayerData fresh = plugin.getPlayerDataManager().getPlayerData(player);
+                        int total = manager.getCores(fresh);
+                        double bonus = total * RebirthForgeManager.CORE_BONUS * 100;
+                        player.sendMessage("§4§lREBIRTH FORGE §8» §aCrafted Rebirth Core §e"
+                                + total + "§7/§5" + RebirthForgeManager.MAX_CORES
+                                + "§a. Active: §e+" + NumberFormatter.format(bonus)
+                                + "% EXP §7and §6+" + NumberFormatter.format(bonus)
+                                + "% coins§a.");
+                    } else {
+                        sendForgeResult(player, result, "Rebirth Core");
+                    }
                     openRebirthForge(player);
                 });
 

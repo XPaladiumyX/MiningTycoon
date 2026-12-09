@@ -116,6 +116,20 @@ public class BedrockSupport {
         }
     }
 
+    public boolean openMyStats(Player player) {
+        if (!isBedrock(player)) {
+            return false;
+        }
+        try {
+            forms.openMyStats(player);
+            return true;
+        } catch (Throwable throwable) {
+            plugin.getLogger().warning("Could not open the Bedrock My Stats form for "
+                    + player.getName() + ": " + throwable.getClass().getSimpleName());
+            return false;
+        }
+    }
+
     public boolean openRebirthForge(Player player) {
         if (!isBedrock(player)) {
             return false;

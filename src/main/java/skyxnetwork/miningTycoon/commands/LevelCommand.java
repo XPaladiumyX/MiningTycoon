@@ -6,6 +6,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.data.PlayerData;
+import skyxnetwork.miningTycoon.managers.RebirthForgeManager;
 import skyxnetwork.miningTycoon.utils.NumberFormatter;
 
 public class LevelCommand implements CommandExecutor {
@@ -32,6 +33,18 @@ public class LevelCommand implements CommandExecutor {
         player.sendMessage("§fPlayer: §7" + player.getName());
         player.sendMessage("§fLevel: §6" + data.getLevel() + "§7/§c" + skyxnetwork.miningTycoon.utils.ConfigUtil.getMaxLevel(plugin));
         player.sendMessage("§fEXP: §b" + NumberFormatter.format(data.getExperience()) + "§7/§b" + NumberFormatter.format(data.getExperienceNeeded()));
+
+        int cores = plugin.getRebirthForgeManager().getCores(data);
+        String coreBonus = cores > 0
+                ? " §7(§a+" + NumberFormatter.format(
+                        cores * RebirthForgeManager.CORE_BONUS * 100)
+                        + "% EXP §7| §6+" + NumberFormatter.format(
+                        cores * RebirthForgeManager.CORE_BONUS * 100) + "% coins§7)"
+                : "";
+        player.sendMessage("§fRebirth Cores: §5" + cores + "§7/§5"
+                + RebirthForgeManager.MAX_CORES + coreBonus);
+        player.sendMessage("§fRebirth Fragments: §5"
+                + plugin.getRebirthForgeManager().countFragments(player));
 
         // Progress bar
         StringBuilder progress = new StringBuilder("§8[§d");

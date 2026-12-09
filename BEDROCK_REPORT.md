@@ -1,4 +1,4 @@
-# MiningTycoon 3.0.2 — Bedrock Report
+# MiningTycoon 3.1.0 — Bedrock Report
 
 ## 1. Environment
 
@@ -9,7 +9,7 @@
 | Floodgate (backend) | 2.2.5-SNAPSHOT (b125-a772911) |
 | Geyser (proxy) | 2.12.2-b1326 on the Velocity proxy |
 | Floodgate prefix | `*` |
-| MiningTycoon | 3.0.2 |
+| MiningTycoon | 3.1.0 |
 
 The backend does not run Geyser-Spigot; Bedrock connections are accepted by the proxy Geyser and forwarded to the backend, where Floodgate provides the Bedrock identity.
 
@@ -24,6 +24,7 @@ The backend does not run Geyser-Spigot; Bedrock connections are accepted by the 
 | Fast travel | 54-slot chest GUI | ✅ native form | Paginated, locked mines show the level requirement; direct `/fasttp zone` still works. |
 | Prestige | chest GUI + `/prestige confirm` | ✅ native form + modal | Portal position is still required; the modal calls the same server-side execution path. |
 | Stats / level | chat + action bar | ✅ native form | Action-bar legacy codes fixed for all clients. |
+| My Stats | chest GUI | ✅ native form | Complete progression, economy, gear, forge, pet, mastery and rank overview. |
 | Settings (drop messages/sound) | commands | ✅ native form | Toggles persist in player data. |
 | Leaderboard | `/mt top` chat | ✅ native form | Uses the same cached/offline data; PAPI not required for the form. |
 | Shop / pets / armor | DeluxeMenus chest GUI | ⚠️ chest GUI through Geyser | Not yet native forms. Geyser translates container UIs; DeluxeMenus left-click actions work, but layout is denser than a form. |
@@ -84,6 +85,7 @@ No claim is made that the forms render correctly on a specific device until the 
 - [ ] Join through Geyser; verify the `*` prefix and that the player data loads.
 - [ ] `/menu` opens the native form, not a chest GUI.
 - [ ] Stats show level, EXP, prestige, rebirth points and multiplier.
+- [ ] My Stats shows progression, economy, gear, forge cores, pets, mastery and ranks.
 - [ ] Fast travel: page forward/back, locked mine shows “Locked - level N”, unlocked mine teleports.
 - [ ] Prestige: walk into a portal; the form shows “Confirm prestige”; the modal executes and teleports to spawn.
 - [ ] Settings toggles drop messages and level-up sound; reopen confirms the state.

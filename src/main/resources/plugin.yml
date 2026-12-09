@@ -1,5 +1,5 @@
 name: MiningTycoon
-version: '3.0.2'
+version: '3.1.0'
 main: skyxnetwork.miningTycoon.MiningTycoon
 api-version: '1.21'
 prefix: MiningTycoon
@@ -102,6 +102,12 @@ commands:
     aliases: [ rebirthforge ]
     permission: miningtycoon.reforge
 
+  mystats:
+    description: Open your complete stats overview
+    usage: /mystats
+    aliases: [ mystat ]
+    permission: miningtycoon.mystats
+
   leveladmin:
     description: Manage player levels
     usage: /leveladmin <set/reset> <player> [level]
@@ -196,6 +202,10 @@ permissions:
 
   miningtycoon.reforge:
     description: Access to the Rebirth Forge
+    default: true
+
+  miningtycoon.mystats:
+    description: Access to the My Stats overview
     default: true
 
   miningtycoon.admin:

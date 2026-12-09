@@ -1,6 +1,6 @@
 # MiningTycoon Plugin Documentation
 
-**Version:** 3.0.2  
+**Version:** 3.1.0  
 **Author:** XPaladiumyX  
 **Website:** skyxnetwork.net  
 **API version:** 1.21  
@@ -74,7 +74,7 @@ skyxnetwork.miningTycoon/
 - Writes go to a temporary file and are moved atomically over the target.
 - The periodic autosave takes a snapshot on the server thread and writes on a single background IO thread.
 - Corrupt files are moved to `{uuid}.yml.corrupt-{timestamp}` instead of being overwritten silently.
-- `database.type: yaml` is the supported backend in 3.0.2. The `database.mysql` block is reserved and currently unused.
+- `database.type: yaml` is the supported backend in 3.1.0. The `database.mysql` block is reserved and currently unused.
 
 ---
 
@@ -92,7 +92,7 @@ skyxnetwork.miningTycoon/
 - Java gets a chest GUI; Bedrock gets native forms.
 - No stat bonuses are attached yet; it is an objective/collection system.
 
-### 3.0.2 Mine Mastery
+### 2.3.0 Mine Mastery
 
 `/mastery` (or `/mm`) opens the mine mastery log:
 
@@ -104,7 +104,7 @@ skyxnetwork.miningTycoon/
 - Java gets a paginated chest GUI; Bedrock gets a paginated native form.
 - The tier thresholds and bonus are configurable under `mastery` in `config.yml`.
 
-### 3.0.2 Daily Contracts
+### 2.4.0 Daily Contracts
 
 `/contracts` (or `/daily`, `/dc`) opens the daily contract board:
 
@@ -209,6 +209,21 @@ Fragments are tradeable ECHO_SHARD items identified by persistent data. Players 
 - Core bonuses add to armor, specialization and Zentium bonuses.
 - Java gets a chest GUI; Bedrock gets a native form.
 
+### 3.0.9 My Stats
+
+`/mystats` (or `/mystat`) opens a complete account overview:
+
+- Progression: level, EXP, rebirth EXP bonus, prestige, rebirth points and level/prestige/rebirth ranks.
+- Economy: balance, lifetime money, Zentium, lifetime Zentium and money/Zentium ranks.
+- Pickaxe: held pickaxe, specialization, total EXP and coin bonuses, Lucky, VeinMiner and permanent Haste.
+- Armor: active set, pieces, EXP/coin bonuses, Haste and Lucky.
+- Rebirth Forge: active cores, current core bonus, fragments and completed rebirths.
+- Zentium Upgrades: every rank and its current bonus.
+- Pet: equipped pet, level, stage, EXP and effective bonuses.
+- Mastery and collection: stars, global bonus, mines, pickaxes, armor sets, pets, contracts, AFK time, playtime and ranks.
+
+Java gets a chest GUI; Bedrock gets a single native form. The Rebirth Forge also shows the active core bonus, and `/level` displays the current cores and their bonus.
+
 ### 3.1 Levels and rewards
 
 - Maximum level: `settings.max-level` (live: 2100; defaults to 2100).
@@ -301,6 +316,7 @@ Enchant-like upgrades are stored in lore for backward compatibility: Tempo, Vein
 | `/specialize` (`/spec`, `/pickaxespec`) | Choose Fortune or Velocity for the held pickaxe. Java GUI and Bedrock form. |
 | `/zshop` (`/zentiumshop`) | Spend Zentium on permanent mining upgrades. Java GUI and Bedrock form. |
 | `/reforge` (`/rebirthforge`) | Craft the Ascendant Pickaxe and Rebirth Cores from Rebirth Fragments. Java GUI and Bedrock form. |
+| `/mystats` (`/mystat`) | Complete account, equipment, forge, pet, mastery and activity overview. Java GUI and Bedrock form. |
 
 ### Admin commands
 
@@ -394,7 +410,7 @@ zones:
 
 ```yaml
 database:
-  type: "yaml"   # only YAML is implemented in 3.0.2
+  type: "yaml"   # only YAML is implemented in 3.1.0
 ```
 
 Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on first start. They can be edited and are reloaded on restart (not by `/miningtycoon reload`).
@@ -413,7 +429,7 @@ Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on 
   - settings (drop messages/level-up sound)
   - leaderboard
   - help
-- Shop, pets and armor buttons open the existing DeluxeMenus chest GUIs; Geyser translates those container UIs. A fully native shop form is not included in 3.0.2.
+- Shop, pets and armor buttons open the existing DeluxeMenus chest GUIs; Geyser translates those container UIs. A fully native shop form is not included in 3.1.0.
 - Java players keep DeluxeMenus when installed; if DeluxeMenus is absent, `/menu` uses the built-in native chest menu.
 - Forms use English or French text based on `settings.language`; clients can still use the chest GUI fallback.
 - See `BEDROCK_REPORT.md` for the compatibility matrix and manual test checklist.
@@ -511,6 +527,6 @@ Useful placeholders:
 mvn clean package
 ```
 
-The shaded JAR is `target/MiningTycoon-3.0.2.jar`. Floodgate/Cumulus are `provided` and must not be shaded; Floodgate supplies the Cumulus classes at runtime.
+The shaded JAR is `target/MiningTycoon-3.1.0.jar`. Floodgate/Cumulus are `provided` and must not be shaded; Floodgate supplies the Cumulus classes at runtime.
 
-Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-3.0.2-deploy-20261209/`.
+Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-3.1.0-deploy-20261209/`.

@@ -14,6 +14,7 @@ import skyxnetwork.miningTycoon.gui.MineMasteryGUI;
 import skyxnetwork.miningTycoon.gui.NativeMenuGUI;
 import skyxnetwork.miningTycoon.gui.PetLevelGUI;
 import skyxnetwork.miningTycoon.gui.PickaxeSpecializationGUI;
+import skyxnetwork.miningTycoon.gui.MyStatsGUI;
 import skyxnetwork.miningTycoon.gui.RebirthForgeGUI;
 import skyxnetwork.miningTycoon.gui.ZentiumShopGUI;
 import skyxnetwork.miningTycoon.gui.PrestigePortalGUI;
@@ -81,6 +82,8 @@ public final class MiningTycoon extends JavaPlugin {
     private RebirthForgeManager rebirthForgeManager;
     private RebirthForgeGUI rebirthForgeGUI;
     private MiningBonusManager miningBonusManager;
+    private PlayerStatsService playerStatsService;
+    private MyStatsGUI myStatsGUI;
 
     // GUI
     private PrestigePortalGUI prestigePortalGUI;
@@ -129,6 +132,7 @@ public final class MiningTycoon extends JavaPlugin {
         zentiumShopManager = new ZentiumShopManager(this);
         rebirthForgeManager = new RebirthForgeManager(this);
         miningBonusManager = new MiningBonusManager(this);
+        playerStatsService = new PlayerStatsService(this);
         leaderboardService = new LeaderboardService(this);
         mineMasteryManager = new MineMasteryManager(this);
         dailyContractManager = new DailyContractManager(this);
@@ -144,6 +148,7 @@ public final class MiningTycoon extends JavaPlugin {
         pickaxeSpecializationGUI = new PickaxeSpecializationGUI(this);
         zentiumShopGUI = new ZentiumShopGUI(this);
         rebirthForgeGUI = new RebirthForgeGUI(this);
+        myStatsGUI = new MyStatsGUI(this);
         nativeMenuGUI = new NativeMenuGUI(this);
         bedrockSupport = new BedrockSupport(this);
         validationService = new ValidationService(this);
@@ -223,6 +228,7 @@ public final class MiningTycoon extends JavaPlugin {
         pm.registerEvents(pickaxeSpecializationGUI, this);
         pm.registerEvents(zentiumShopGUI, this);
         pm.registerEvents(rebirthForgeGUI, this);
+        pm.registerEvents(myStatsGUI, this);
         pm.registerEvents(nativeMenuGUI, this);
         pm.registerEvents(new BlockPlaceListener(this), this);
         pm.registerEvents(new AdminGUINew(this), this);
@@ -282,6 +288,7 @@ public final class MiningTycoon extends JavaPlugin {
         getCommand("specialize").setExecutor(new PickaxeSpecializationCommand(this));
         getCommand("zshop").setExecutor(new ZentiumShopCommand(this));
         getCommand("reforge").setExecutor(new RebirthForgeCommand(this));
+        getCommand("mystats").setExecutor(new MyStatsCommand(this));
 
         // Permission management
         permissionCommand = new PermissionCommand(this);
@@ -463,5 +470,13 @@ public final class MiningTycoon extends JavaPlugin {
 
     public RebirthForgeGUI getRebirthForgeGUI() {
         return rebirthForgeGUI;
+    }
+
+    public PlayerStatsService getPlayerStatsService() {
+        return playerStatsService;
+    }
+
+    public MyStatsGUI getMyStatsGUI() {
+        return myStatsGUI;
     }
 }

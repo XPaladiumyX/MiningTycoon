@@ -2,7 +2,7 @@
 
 **Date :** 9 décembre 2026  
 **Statut :** validé par XPaladiumyX  
-**Version live :** 3.0.2  
+**Version live :** 3.1.0  
 **Branche release :** `release-prep`  
 **Branche 2.2 :** `feature/retention-2.2`
 
@@ -10,7 +10,7 @@
 
 ## 1. Résumé exécutif
 
-Le jeu a déjà beaucoup de contenu : 5 zones, 40 mines, 34 pickaxes, 105 pièces d’armure (35 sets), 37 pets, 5 rebirths, AFK, générateurs communautaires et boosts.
+Le jeu a déjà beaucoup de contenu : 5 zones, 40 mines, 35 pickaxes, 105 pièces d’armure (35 sets), 37 pets, 5 rebirths, AFK, générateurs communautaires et boosts.
 
 Le problème n’est pas le volume, mais **l’accessibilité et la pertinence** :
 
@@ -212,6 +212,7 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 - 3.0.0 live : fragments de renaissance, Rebirth Forge, Ascendant Pickaxe et Rebirth Cores.
 - 3.0.1 live : validation du nouvel item crafté.
 - 3.0.2 live : libellé Java du menu Zentium Shop corrigé.
+- 3.1.0 live : My Stats Java et Bedrock, bonus des Rebirth Cores visibles.
 - `feature/retention-2.2` : admin player management (pas encore live).
 
 ---
