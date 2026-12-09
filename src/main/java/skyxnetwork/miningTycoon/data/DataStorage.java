@@ -167,6 +167,15 @@ public class DataStorage {
             }
         }
         data.setPetExperiences(petExperience);
+        Map<String, Integer> zentiumUpgrades = new java.util.HashMap<>();
+        org.bukkit.configuration.ConfigurationSection zentiumSection =
+                config.getConfigurationSection("zentium-upgrades");
+        if (zentiumSection != null) {
+            for (String key : zentiumSection.getKeys(false)) {
+                zentiumUpgrades.put(key, Math.max(0, zentiumSection.getInt(key, 0)));
+            }
+        }
+        data.setZentiumUpgrades(zentiumUpgrades);
         data.setDiscoveredMines(config.getIntegerList("collection.mines"));
         Map<Integer, Integer> mastery = new java.util.HashMap<>();
         org.bukkit.configuration.ConfigurationSection masterySection =
@@ -290,6 +299,7 @@ public class DataStorage {
                 data.getDiscoveredPets().stream().sorted().toList(),
                 new java.util.HashMap<>(data.getPetLevels()),
                 new java.util.HashMap<>(data.getPetExperiences()),
+                new java.util.HashMap<>(data.getZentiumUpgrades()),
                 data.getDiscoveredMines().stream().sorted().toList(),
                 new java.util.HashMap<>(data.getMineMastery()),
                 data.getContractDate(),
@@ -334,6 +344,7 @@ public class DataStorage {
         config.set("collection.pets", snapshot.discoveredPets());
         config.set("pets.levels", snapshot.petLevels());
         config.set("pets.experience", snapshot.petExperience());
+        config.set("zentium-upgrades", snapshot.zentiumUpgrades());
         config.set("collection.mines", snapshot.discoveredMines());
         config.set("mastery.mines", snapshot.mineMastery());
         config.set("contracts.date", snapshot.contractDate());
@@ -431,6 +442,7 @@ public class DataStorage {
             List<String> discoveredPets,
             Map<String, Integer> petLevels,
             Map<String, Double> petExperience,
+            Map<String, Integer> zentiumUpgrades,
             List<Integer> discoveredMines,
             Map<Integer, Integer> mineMastery,
             String contractDate,

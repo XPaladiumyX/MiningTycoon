@@ -18,7 +18,7 @@ import java.nio.charset.StandardCharsets;
  */
 public class Lang {
 
-    private static final int PACKAGED_LANG_VERSION = 4;
+    private static final int PACKAGED_LANG_VERSION = 5;
 
     private final MiningTycoon plugin;
     private final YamlConfiguration english;

@@ -14,6 +14,7 @@ import skyxnetwork.miningTycoon.managers.CollectionLogManager;
 import skyxnetwork.miningTycoon.managers.DailyContractManager;
 import skyxnetwork.miningTycoon.managers.LeaderboardService;
 import skyxnetwork.miningTycoon.managers.PickaxeSpecializationManager;
+import skyxnetwork.miningTycoon.managers.ZentiumShopManager;
 import skyxnetwork.miningTycoon.managers.FastTPManager;
 import skyxnetwork.miningTycoon.managers.PrestigePortalManager;
 import skyxnetwork.miningTycoon.utils.Lang;
@@ -64,6 +65,7 @@ public class BedrockFormService {
     private static final String ICON_COLLECTION_PETS = "textures/items/bone";
     private static final String ICON_AFK = "textures/items/feather";
     private static final String ICON_PLAYTIME = "textures/items/clock_item";
+    private static final String ICON_ZENTIUM = "textures/items/amethyst_shard";
 
     private final MiningTycoon plugin;
     private final Lang lang;
@@ -107,6 +109,8 @@ public class BedrockFormService {
                 () -> openPetLevels(player, 0));
         add(form, actions, "§5§lPickaxe Workshop", ICON_WORKSHOP,
                 () -> openPickaxeSpecialization(player));
+        add(form, actions, "§f§lZentium Shop", ICON_ZENTIUM,
+                () -> openZentiumShop(player));
         add(form, actions, tr(player, "menu.mines"), ICON_MINES,
                 () -> openMinesMenu(player));
         add(form, actions, tr(player, "menu.services"), ICON_SERVICES,
@@ -459,6 +463,55 @@ public class BedrockFormService {
                 + " Lv " + level + ", "
                 + plugin.getPetLevelManager().getStageName(
                 plugin.getPetLevelManager().getStage(level));
+    }
+
+    public void openZentiumShop(Player player) {
+        ZentiumShopManager manager = plugin.getZentiumShopManager();
+        PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
+        List<Runnable> actions = new ArrayList<>();
+        SimpleForm.Builder form = SimpleForm.builder()
+                .title("§f§lZentium Shop")
+                .content("§7Balance: §d" + NumberFormatter.format(manager.getBalance(player))
+                        + " Zentium"
+                        + "\n§7Total earned: §d" + manager.getTotalEarned(data)
+                        + "\n\n§7Permanent account upgrades."
+                        + "\n§7Each rank adds to your mining bonuses.");
+
+        for (ZentiumShopManager.Upgrade upgrade : ZentiumShopManager.Upgrade.values()) {
+            int rank = manager.getRank(data, upgrade);
+            int maxRank = upgrade.maxRank();
+            if (rank >= maxRank) {
+                add(form, actions, upgrade.color() + "§l" + upgrade.label()
+                                + " §8| §aMaxed",
+                        materialIcon(upgrade.icon()), null);
+                continue;
+            }
+            int cost = manager.getCost(data, upgrade);
+            add(form, actions, upgrade.color() + "§l" + upgrade.label()
+                            + " §7rank " + rank + "/" + maxRank
+                            + " §8| §e+" + NumberFormatter.format(manager.getBonus(data, upgrade))
+                            + "% " + upgrade.stat()
+                            + " §8| §d" + cost + " Zentium",
+                    materialIcon(upgrade.icon()), () -> {
+                        ZentiumShopManager.Result result = manager.buy(player, upgrade);
+                        switch (result) {
+                            case SUCCESS -> player.sendMessage(
+                                    "§d§lZENTIUM SHOP §8» §aUpgrade purchased: §f"
+                                            + upgrade.label() + "§a.");
+                            case MAXED -> player.sendMessage(
+                                    "§d§lZENTIUM SHOP §8» §7This upgrade is already maxed.");
+                            case NOT_ENOUGH -> player.sendMessage(
+                                    "§d§lZENTIUM SHOP §8» §7You do not have enough Zentium.");
+                            case UNAVAILABLE -> player.sendMessage(
+                                    "§d§lZENTIUM SHOP §8» §7The Zentium economy is unavailable.");
+                        }
+                        openZentiumShop(player);
+                    });
+        }
+
+        add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openMainMenu(player));
+        handler(form, actions);
+        send(player, form.build());
     }
 
     public void openContracts(Player player) {

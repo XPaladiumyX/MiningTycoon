@@ -21,14 +21,18 @@ public class MiningBonusManager {
         double armorSet = plugin.getArmorSetBonusManager().getBonuses(player).expMultiplier() - 1.0;
         double specialization = plugin.getPickaxeSpecializationManager()
                 .getExpMultiplier(tool) - 1.0;
-        return 1.0 + armorSet + specialization;
+        double zentium = plugin.getZentiumShopManager()
+                .getExpBonus(plugin.getPlayerDataManager().getPlayerData(player));
+        return 1.0 + armorSet + specialization + zentium;
     }
 
     public double getCoinMultiplier(Player player, ItemStack tool) {
         double armorSet = plugin.getArmorSetBonusManager().getBonuses(player).moneyMultiplier() - 1.0;
         double specialization = plugin.getPickaxeSpecializationManager()
                 .getCoinMultiplier(tool) - 1.0;
-        return 1.0 + armorSet + specialization;
+        double zentium = plugin.getZentiumShopManager()
+                .getCoinBonus(plugin.getPlayerDataManager().getPlayerData(player));
+        return 1.0 + armorSet + specialization + zentium;
     }
 
     public int getPermanentHasteLevel(Player player, ItemStack tool) {
@@ -62,23 +66,27 @@ public class MiningBonusManager {
         int chance = luckyChanceForTier(tier);
         chance += (int) Math.round(
                 plugin.getArmorSetBonusManager().getBonuses(player).luckyChance());
+        chance += (int) Math.round(plugin.getZentiumShopManager()
+                .getLuckyBonus(plugin.getPlayerDataManager().getPlayerData(player)));
         return chance;
     }
 
     public int getVeinChance(Player player, ItemStack tool) {
-        if (plugin.getPickaxeSpecializationManager().getType(tool)
-                != PickaxeSpecializationManager.Type.VELOCITY) {
-            return veinChanceForLevel(getVeinMinerLevel(tool));
-        }
         int level = getVeinMinerLevel(tool);
-        if (level > 0) {
-            int chance = veinChanceForLevel(level);
-            chance += (int) Math.round(
-                    plugin.getPickaxeSpecializationManager().getVeinChance(tool));
-            return Math.min(100, chance);
+        int chance;
+        if (plugin.getPickaxeSpecializationManager().getType(tool)
+                == PickaxeSpecializationManager.Type.VELOCITY) {
+            chance = level > 0
+                    ? veinChanceForLevel(level) + (int) Math.round(
+                    plugin.getPickaxeSpecializationManager().getVeinChance(tool))
+                    : (int) Math.round(
+                    plugin.getPickaxeSpecializationManager().getVelocityBaseVeinChance());
+        } else {
+            chance = veinChanceForLevel(level);
         }
-        return (int) Math.round(
-                plugin.getPickaxeSpecializationManager().getVelocityBaseVeinChance());
+        chance += (int) Math.round(plugin.getZentiumShopManager()
+                .getVeinBonus(plugin.getPlayerDataManager().getPlayerData(player)));
+        return Math.min(100, chance);
     }
 
     private int getVeinMinerLevel(ItemStack tool) {

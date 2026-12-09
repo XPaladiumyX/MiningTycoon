@@ -42,6 +42,7 @@ public class IndexCommand implements CommandExecutor {
         player.sendMessage("§e/contracts §7Daily contracts and bonus");
         player.sendMessage("§e/petlevels §7Pet levels and evolution");
         player.sendMessage("§e/specialize §7Pickaxe Workshop");
+        player.sendMessage("§e/zshop §7Zentium Shop");
         player.sendMessage("§8§m-----------------------------");
 
         return true;

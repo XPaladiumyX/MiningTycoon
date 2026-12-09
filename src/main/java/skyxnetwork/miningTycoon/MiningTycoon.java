@@ -14,6 +14,7 @@ import skyxnetwork.miningTycoon.gui.MineMasteryGUI;
 import skyxnetwork.miningTycoon.gui.NativeMenuGUI;
 import skyxnetwork.miningTycoon.gui.PetLevelGUI;
 import skyxnetwork.miningTycoon.gui.PickaxeSpecializationGUI;
+import skyxnetwork.miningTycoon.gui.ZentiumShopGUI;
 import skyxnetwork.miningTycoon.gui.PrestigePortalGUI;
 import skyxnetwork.miningTycoon.listeners.AFKActivityListener;
 import skyxnetwork.miningTycoon.listeners.BlockBreakListener;
@@ -74,6 +75,8 @@ public final class MiningTycoon extends JavaPlugin {
     private ArmorSetBonusManager armorSetBonusManager;
     private PickaxeSpecializationManager pickaxeSpecializationManager;
     private PickaxeSpecializationGUI pickaxeSpecializationGUI;
+    private ZentiumShopManager zentiumShopManager;
+    private ZentiumShopGUI zentiumShopGUI;
     private MiningBonusManager miningBonusManager;
 
     // GUI
@@ -120,6 +123,7 @@ public final class MiningTycoon extends JavaPlugin {
         collectionLogManager = new CollectionLogManager(this);
         armorSetBonusManager = new ArmorSetBonusManager(this);
         pickaxeSpecializationManager = new PickaxeSpecializationManager(this);
+        zentiumShopManager = new ZentiumShopManager(this);
         miningBonusManager = new MiningBonusManager(this);
         leaderboardService = new LeaderboardService(this);
         mineMasteryManager = new MineMasteryManager(this);
@@ -134,6 +138,7 @@ public final class MiningTycoon extends JavaPlugin {
         dailyContractGUI = new DailyContractGUI(this);
         petLevelGUI = new PetLevelGUI(this);
         pickaxeSpecializationGUI = new PickaxeSpecializationGUI(this);
+        zentiumShopGUI = new ZentiumShopGUI(this);
         nativeMenuGUI = new NativeMenuGUI(this);
         bedrockSupport = new BedrockSupport(this);
         validationService = new ValidationService(this);
@@ -211,6 +216,7 @@ public final class MiningTycoon extends JavaPlugin {
         pm.registerEvents(dailyContractGUI, this);
         pm.registerEvents(petLevelGUI, this);
         pm.registerEvents(pickaxeSpecializationGUI, this);
+        pm.registerEvents(zentiumShopGUI, this);
         pm.registerEvents(nativeMenuGUI, this);
         pm.registerEvents(new BlockPlaceListener(this), this);
         pm.registerEvents(new AdminGUINew(this), this);
@@ -268,6 +274,7 @@ public final class MiningTycoon extends JavaPlugin {
         getCommand("contracts").setExecutor(new DailyContractCommand(this));
         getCommand("petlevels").setExecutor(new PetLevelCommand(this));
         getCommand("specialize").setExecutor(new PickaxeSpecializationCommand(this));
+        getCommand("zshop").setExecutor(new ZentiumShopCommand(this));
 
         // Permission management
         permissionCommand = new PermissionCommand(this);
@@ -433,5 +440,13 @@ public final class MiningTycoon extends JavaPlugin {
 
     public MiningBonusManager getMiningBonusManager() {
         return miningBonusManager;
+    }
+
+    public ZentiumShopManager getZentiumShopManager() {
+        return zentiumShopManager;
+    }
+
+    public ZentiumShopGUI getZentiumShopGUI() {
+        return zentiumShopGUI;
     }
 }

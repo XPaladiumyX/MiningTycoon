@@ -1,4 +1,4 @@
-lang-version: 4
+lang-version: 5
 # Messages français de MiningTycoon (formulaires Bedrock et nouvelles commandes).
 # Les propriétaires de serveur peuvent remplacer ce fichier dans plugins/MiningTycoon/lang/fr.yml.
 menu:
@@ -60,7 +60,7 @@ leaderboard:
 
 help:
   title: "§a§lAide MiningTycoon"
-  content: "§e/menu §7- ouvrir le menu\n§e/fasttp §7- voyager vers une mine\n§e/level §7- statistiques\n§e/prestige §7- infos prestige\n§e/prestige confirm §7- confirmer dans un portail\n§e/afk §7- zone AFK\n§e/lobby §7- retour au lobby"
+  content: "§e/menu §7- ouvrir le menu\n§e/fasttp §7- voyager vers une mine\n§e/level §7- statistiques\n§e/prestige §7- infos prestige\n§e/prestige confirm §7- confirmer dans un portail\n§e/afk §7- zone AFK\n§e/zshop §7Boutique Zentium\n§e/lobby §7- retour au lobby"
 
 common:
   closed: "§7Fermé."

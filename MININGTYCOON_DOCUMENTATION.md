@@ -1,6 +1,6 @@
 # MiningTycoon Plugin Documentation
 
-**Version:** 2.8.4  
+**Version:** 2.9.1  
 **Author:** XPaladiumyX  
 **Website:** skyxnetwork.net  
 **API version:** 1.21  
@@ -74,7 +74,7 @@ skyxnetwork.miningTycoon/
 - Writes go to a temporary file and are moved atomically over the target.
 - The periodic autosave takes a snapshot on the server thread and writes on a single background IO thread.
 - Corrupt files are moved to `{uuid}.yml.corrupt-{timestamp}` instead of being overwritten silently.
-- `database.type: yaml` is the supported backend in 2.8.4. The `database.mysql` block is reserved and currently unused.
+- `database.type: yaml` is the supported backend in 2.9.1. The `database.mysql` block is reserved and currently unused.
 
 ---
 
@@ -175,6 +175,20 @@ Run `/specialize` (or `/spec`, `/pickaxespec`) to choose a branch. If a pickaxe 
 - Java gets the Pickaxe Workshop chest GUI; Bedrock gets a native form with the same pickaxe selector.
 - Values are configurable under `pickaxe-specialization` in `config.yml`.
 
+### 3.0.7 Zentium Shop
+
+`/zshop` (or `/zentiumshop`) opens the Zentium Shop:
+
+- Fortune Core: +5% coins per rank, up to 10 ranks.
+- Wisdom Core: +5% EXP per rank, up to 10 ranks.
+- Lucky Core: +1% Lucky Drop chance per rank, up to 10 ranks.
+- Vein Core: +2% VeinMiner chance per rank, up to 5 ranks.
+- Costs increase with each rank and are paid in Zentium.
+- Ranks are permanent account upgrades stored under `zentium-upgrades` in player data.
+- Bonuses add to armor set, pickaxe specialization and other mining bonuses.
+- Java gets a chest GUI; Bedrock gets a native form.
+- Zentium is earned through mining, rebirths and community generators.
+
 ### 3.1 Levels and rewards
 
 - Maximum level: `settings.max-level` (live: 2100; defaults to 2100).
@@ -265,6 +279,7 @@ Enchant-like upgrades are stored in lore for backward compatibility: Tempo, Vein
 | `/petlevels` (`/petlvl`, `/petprogress`) | Pet levels, evolution stages and effective bonuses. Java GUI and Bedrock form. |
 | Armor sets | Two or three matching pieces grant EXP, coin, Haste or Lucky bonuses. Shown in armor lore and the Collection Log. |
 | `/specialize` (`/spec`, `/pickaxespec`) | Choose Fortune or Velocity for the held pickaxe. Java GUI and Bedrock form. |
+| `/zshop` (`/zentiumshop`) | Spend Zentium on permanent mining upgrades. Java GUI and Bedrock form. |
 
 ### Admin commands
 
@@ -358,7 +373,7 @@ zones:
 
 ```yaml
 database:
-  type: "yaml"   # only YAML is implemented in 2.8.4
+  type: "yaml"   # only YAML is implemented in 2.9.1
 ```
 
 Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on first start. They can be edited and are reloaded on restart (not by `/miningtycoon reload`).
@@ -377,7 +392,7 @@ Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on 
   - settings (drop messages/level-up sound)
   - leaderboard
   - help
-- Shop, pets and armor buttons open the existing DeluxeMenus chest GUIs; Geyser translates those container UIs. A fully native shop form is not included in 2.8.4.
+- Shop, pets and armor buttons open the existing DeluxeMenus chest GUIs; Geyser translates those container UIs. A fully native shop form is not included in 2.9.1.
 - Java players keep DeluxeMenus when installed; if DeluxeMenus is absent, `/menu` uses the built-in native chest menu.
 - Forms use English or French text based on `settings.language`; clients can still use the chest GUI fallback.
 - See `BEDROCK_REPORT.md` for the compatibility matrix and manual test checklist.
@@ -475,6 +490,6 @@ Useful placeholders:
 mvn clean package
 ```
 
-The shaded JAR is `target/MiningTycoon-2.8.4.jar`. Floodgate/Cumulus are `provided` and must not be shaded; Floodgate supplies the Cumulus classes at runtime.
+The shaded JAR is `target/MiningTycoon-2.9.1.jar`. Floodgate/Cumulus are `provided` and must not be shaded; Floodgate supplies the Cumulus classes at runtime.
 
-Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-2.8.4-deploy-20261209/`.
+Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-2.9.1-deploy-20261209/`.

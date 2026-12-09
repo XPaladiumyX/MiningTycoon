@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.9.1 - Zentium purchase persistence
+
+- Zentium upgrade purchases now save player data immediately.
+- Prevents losing a paid rank if the server stops before the next autosave.
+
+## 2.9.0 - Zentium sink (P1-7)
+
+- Added the Zentium Shop with four permanent account upgrades.
+- Fortune Core: +5% coins per rank, up to 10 ranks.
+- Wisdom Core: +5% EXP per rank, up to 10 ranks.
+- Lucky Core: +1% Lucky Drop chance per rank, up to 10 ranks.
+- Vein Core: +2% VeinMiner chance per rank, up to 5 ranks.
+- Upgrade costs increase with each rank and are paid in Zentium.
+- Upgrades are saved under `zentium-upgrades` in player data.
+- Bonuses add to armor set, pickaxe specialization and other mining bonuses.
+- Added the Java Zentium Shop GUI, Bedrock form, `/zshop` command and menu buttons.
+
 ## 2.8.4 - Bedrock category colors and icons
 
 - Every Bedrock category now has a distinct color and icon.

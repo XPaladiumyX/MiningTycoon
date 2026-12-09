@@ -1,5 +1,5 @@
 name: MiningTycoon
-version: '2.8.4'
+version: '2.9.1'
 main: skyxnetwork.miningTycoon.MiningTycoon
 api-version: '1.21'
 prefix: MiningTycoon
@@ -90,6 +90,12 @@ commands:
     aliases: [ spec, pickaxespec ]
     permission: miningtycoon.specialize
 
+  zshop:
+    description: Open the Zentium Shop
+    usage: /zshop
+    aliases: [ zentiumshop ]
+    permission: miningtycoon.zentium
+
   leveladmin:
     description: Manage player levels
     usage: /leveladmin <set/reset> <player> [level]
@@ -176,6 +182,10 @@ permissions:
 
   miningtycoon.specialize:
     description: Access to pickaxe specializations
+    default: true
+
+  miningtycoon.zentium:
+    description: Access to the Zentium Shop
     default: true
 
   miningtycoon.admin:

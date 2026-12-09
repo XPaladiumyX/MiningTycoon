@@ -2,7 +2,7 @@
 
 **Date :** 9 décembre 2026  
 **Statut :** validé par XPaladiumyX  
-**Version live :** 2.8.4  
+**Version live :** 2.9.1  
 **Branche release :** `release-prep`  
 **Branche 2.2 :** `feature/retention-2.2`
 
@@ -206,6 +206,8 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 - 2.8.2 live : sélecteur de pioche dans l’atelier, plus besoin de tenir la pioche en main.
 - 2.8.3 live : icône Bedrock du bouton Change pickaxe corrigée.
 - 2.8.4 live : couleurs et icônes uniques pour les catégories Bedrock.
+- 2.9.0 live : boutique Zentium avec améliorations permanentes.
+- 2.9.1 live : sauvegarde immédiate des achats Zentium.
 - `feature/retention-2.2` : admin player management (pas encore live).
 
 ---
@@ -222,7 +224,7 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 - [x] P1-4 pets niveaux/évolution
 - [x] P1-5 bonus de sets
 - [x] P1-6 spécialisations pickaxe
-- [ ] P1-7 sink Zentium
+- [x] P1-7 sink Zentium
 - [ ] P1-8 perfs validées
 - [ ] P2 extension 5 zones
 - [ ] P3 endgame

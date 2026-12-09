@@ -30,6 +30,7 @@ public class PlayerData {
     private final Set<String> discoveredPets = new HashSet<>();
     private final Map<String, Integer> petLevels = new HashMap<>();
     private final Map<String, Double> petExperience = new HashMap<>();
+    private final Map<String, Integer> zentiumUpgrades = new HashMap<>();
     private final Set<Integer> discoveredMines = new HashSet<>();
     private final Map<Integer, Integer> mineMastery = new HashMap<>();
     private String contractDate = "";
@@ -268,6 +269,31 @@ public class PlayerData {
         double value = getPetExperience(id) + amount;
         petExperience.put(id, value);
         return value;
+    }
+
+    public int getZentiumUpgrade(String id) {
+        return zentiumUpgrades.getOrDefault(id, 0);
+    }
+
+    public void setZentiumUpgrade(String id, int rank) {
+        if (id != null && !id.isBlank()) {
+            zentiumUpgrades.put(id, Math.max(0, rank));
+        }
+    }
+
+    public Map<String, Integer> getZentiumUpgrades() {
+        return new HashMap<>(zentiumUpgrades);
+    }
+
+    public void setZentiumUpgrades(Map<String, Integer> values) {
+        zentiumUpgrades.clear();
+        if (values != null) {
+            values.forEach((id, rank) -> {
+                if (id != null && !id.isBlank() && rank != null && rank > 0) {
+                    zentiumUpgrades.put(id, rank);
+                }
+            });
+        }
     }
 
     public Set<Integer> getDiscoveredMines() {

@@ -1,6 +1,6 @@
 # MiningTycoon
 
-MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armor, pets, 40 mines, five rebirth portals, AFK rewards, community generators and global boosts. Version 2.8.4 adds additive pickaxe specializations, armor set bonuses, pet levels and four evolution stages, daily contracts with progression-scaled rewards, Mine Mastery across all 40 mines and paginated leaderboards with player heads.
+MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armor, pets, 40 mines, five rebirth portals, AFK rewards, community generators and global boosts. Version 2.9.1 adds additive pickaxe specializations, armor set bonuses, pet levels and four evolution stages, daily contracts with progression-scaled rewards, Mine Mastery across all 40 mines and paginated leaderboards with player heads.
 
 ## Requirements
 
@@ -24,13 +24,14 @@ MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armo
 - Pickaxes and armor keep their stats through trade and auction storage because their bonuses are tied to the item.
 - Armor sets: two or three matching pieces grant Fortune, Greed, Haste or Lucky bonuses.
 - Pickaxe Workshop: Fortune rewards or Velocity speed and VeinMiner, with bonuses that add to current enchants, a pickaxe selector and trade-safe item data.
+- Zentium Shop: permanent upgrades for EXP, coins, Lucky Drop and VeinMiner.
 - Native Bedrock forms for menu, stats, fast travel, prestige, settings, leaderboards, mastery, contracts, pet levels, collection and help, with distinct category colors and icons.
 - Atomic YAML saves, autosave every 5 minutes, quit/shutdown saves and corrupt-file quarantine.
 - PlaceholderAPI leaderboard/stat placeholders.
 
 ## Installation
 
-1. Build with `mvn clean package` or use `target/MiningTycoon-2.8.4.jar`.
+1. Build with `mvn clean package` or use `target/MiningTycoon-2.9.1.jar`.
 2. Put the JAR in `plugins/`.
 3. Start the server once to generate `plugins/MiningTycoon/config.yml`, `items/` and `lang/`.
 4. Set `settings.world-name`, spawn, economy and prestige portals.
@@ -55,6 +56,7 @@ MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armo
 | `/contracts` (`/daily`, `/dc`) | Daily contracts |
 | `/petlevels` (`/petlvl`, `/petprogress`) | Pet levels and evolution |
 | `/specialize` (`/spec`, `/pickaxespec`) | Pickaxe specialization |
+| `/zshop` (`/zentiumshop`) | Zentium Shop |
 
 Admin commands and permissions are documented in [MININGTYCOON_DOCUMENTATION.md](MININGTYCOON_DOCUMENTATION.md).
 
@@ -64,7 +66,7 @@ Floodgate detection is optional. When present, Bedrock players get native Cumulu
 
 ## Data
 
-Player data is stored in `plugins/MiningTycoon/playerdata/`. Writes are atomic and autosaved. The `database.mysql` config block is reserved; 2.8.4 is YAML-only.
+Player data is stored in `plugins/MiningTycoon/playerdata/`. Writes are atomic and autosaved. The `database.mysql` config block is reserved; 2.9.1 is YAML-only.
 
 ## Build
 

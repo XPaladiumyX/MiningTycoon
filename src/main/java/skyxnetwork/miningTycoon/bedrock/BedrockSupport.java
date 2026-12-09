@@ -116,6 +116,20 @@ public class BedrockSupport {
         }
     }
 
+    public boolean openZentiumShop(Player player) {
+        if (!isBedrock(player)) {
+            return false;
+        }
+        try {
+            forms.openZentiumShop(player);
+            return true;
+        } catch (Throwable throwable) {
+            plugin.getLogger().warning("Could not open the Bedrock Zentium shop for "
+                    + player.getName() + ": " + throwable.getClass().getSimpleName());
+            return false;
+        }
+    }
+
     public boolean openPetLevels(Player player, int page) {
         if (!isBedrock(player)) {
             return false;

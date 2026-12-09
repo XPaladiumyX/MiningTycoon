@@ -1,14 +1,14 @@
-# MiningTycoon 2.8.4 — release prep
+# MiningTycoon 2.9.1 — release prep
 
 ## Summary
 
-This PR turns the 2.0.6-experimental state into a 2.8.4 release candidate. It fixes data-loss/progression bugs, adds optional Floodgate Bedrock forms, hardens custom-item identity, scopes rewards to the mining world, and updates the documentation.
+This PR turns the 2.0.6-experimental state into a 2.9.1 release candidate. It fixes data-loss/progression bugs, adds optional Floodgate Bedrock forms, hardens custom-item identity, scopes rewards to the mining world, and updates the documentation.
 
 ## What changed
 
 ### Bedrock
 - Optional Floodgate detection with native Cumulus forms for the main menu, stats, fast travel, prestige confirmation, settings, leaderboards and help.
-- 2.8.4: colour-coded category forms (Progression, Mines & Shop, Services), vanilla item/block icons on every button, per-mine icons, and automatic `lang-version` upgrades.
+- 2.9.1: colour-coded category forms (Progression, Mines & Shop, Services), vanilla item/block icons on every button, per-mine icons, and automatic `lang-version` upgrades.
 - English/French form files copied to `plugins/MiningTycoon/lang/`.
 - Native Java chest-menu fallback when DeluxeMenus is missing.
 - `/miningtycoon form` and `/miningtycoon bedrock` diagnostics.
@@ -55,7 +55,7 @@ This PR turns the 2.0.6-experimental state into a 2.8.4 release candidate. It fi
 
 ## Rollback
 
-The previous JAR and plugin folder/config/items/DeluxeMenus are backed up in `/home/xpaladiumyx/miningtycoon-2.8.4-deploy-20261209/backup/`. See `RELEASE_CHECKLIST.md` for the exact restore commands.
+The previous JAR and plugin folder/config/items/DeluxeMenus are backed up in `/home/xpaladiumyx/miningtycoon-2.9.1-deploy-20261209/backup/`. See `RELEASE_CHECKLIST.md` for the exact restore commands.
 
 ## Branch
 

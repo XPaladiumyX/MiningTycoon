@@ -176,6 +176,18 @@ items:
     - "&e&lCLICK TO OPEN IT"
     left_click_commands:
       - '[player] specialize'
+  'zentium':
+    material: AMETHYST_SHARD
+    slot: 29
+    item_flags: [HIDE_ATTRIBUTES]
+    display_name: "&f&lZentium Shop"
+    lore:
+    - "&7Spend Zentium on permanent upgrades"
+    - "&7Boost EXP, coins, lucky drops and VeinMiner"
+    - ""
+    - "&e&lCLICK TO OPEN IT"
+    left_click_commands:
+      - '[player] zshop'
   'lobby':
     material: compass
     slot: 45

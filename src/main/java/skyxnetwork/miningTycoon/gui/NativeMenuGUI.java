@@ -87,6 +87,10 @@ public class NativeMenuGUI implements Listener {
                 .setName("&e&lLobby")
                 .setLore("&7Return to the lobby", "&eClick to travel")
                 .build());
+        inventory.setItem(33, new ItemBuilder(Material.AMETHYST_SHARD)
+                .setName("&f&lZentium Shop")
+                .setLore("&7Spend Zentium on permanent upgrades", "&eClick to open")
+                .build());
         inventory.setItem(34, new ItemBuilder(Material.PURPLE_DYE)
                 .setName("&d&lPlayer Visibility")
                 .setLore("&7Toggle other players", "&eClick to change")
@@ -131,6 +135,7 @@ public class NativeMenuGUI implements Listener {
             case 30 -> closeAndRun(player, "index");
             case 31 -> closeAndRun(player, "specialize");
             case 32 -> closeAndRun(player, "lobby");
+            case 33 -> closeAndRun(player, "zshop");
             case 34 -> closeAndRun(player, "playerhide");
             case 49 -> player.closeInventory();
             default -> {
