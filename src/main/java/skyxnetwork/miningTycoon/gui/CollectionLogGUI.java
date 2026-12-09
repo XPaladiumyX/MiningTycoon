@@ -46,19 +46,19 @@ public class CollectionLogGUI implements Listener {
         fill(inventory);
 
         inventory.setItem(10, categoryItem(Material.DIAMOND_ORE, "§b§lMines",
-                "§7Découvre les 40 mines",
-                "§e" + progress.mines() + "§7/§e" + progress.minesTotal() + " découvertes"));
+                "§7Discover all 40 mines",
+                "§e" + progress.mines() + "§7/§e" + progress.minesTotal() + " discovered"));
         inventory.setItem(12, categoryItem(Material.DIAMOND_PICKAXE, "§6§lPickaxes",
-                "§7Collectionne les pickaxes",
-                "§e" + progress.pickaxes() + "§7/§e" + progress.pickaxesTotal() + " découvertes"));
+                "§7Collect the pickaxes",
+                "§e" + progress.pickaxes() + "§7/§e" + progress.pickaxesTotal() + " discovered"));
         inventory.setItem(14, categoryItem(Material.LEATHER_CHESTPLATE, "§a§lArmor Sets",
-                "§7Complète les 35 sets",
-                "§e" + progress.armorSets() + "§7/§e" + progress.armorSetsTotal() + " sets complets",
-                "§7Pièces: §e" + progress.armorPieces() + "§7/§e" + progress.armorPiecesTotal()));
+                "§7Complete the 35 sets",
+                "§e" + progress.armorSets() + "§7/§e" + progress.armorSetsTotal() + " complete sets",
+                "§7Pieces: §e" + progress.armorPieces() + "§7/§e" + progress.armorPiecesTotal()));
         inventory.setItem(16, categoryItem(Material.BONE, "§d§lPets",
-                "§7Collectionne les pets",
-                "§e" + progress.pets() + "§7/§e" + progress.petsTotal() + " découverts"));
-        inventory.setItem(22, new ItemBuilder(Material.BARRIER).setName("§c§lFermer").build());
+                "§7Collect the pets",
+                "§e" + progress.pets() + "§7/§e" + progress.petsTotal() + " discovered"));
+        inventory.setItem(22, new ItemBuilder(Material.BARRIER).setName("§c§lClose").build());
 
         player.openInventory(inventory);
     }
@@ -84,11 +84,11 @@ public class CollectionLogGUI implements Listener {
         }
 
         if (page > 0) {
-            inventory.setItem(45, new ItemBuilder(Material.ARROW).setName("§a« Page précédente").build());
+            inventory.setItem(45, new ItemBuilder(Material.ARROW).setName("§a« Previous page").build());
         }
-        inventory.setItem(49, new ItemBuilder(Material.BARRIER).setName("§c§lRetour").build());
+        inventory.setItem(49, new ItemBuilder(Material.BARRIER).setName("§c§lBack").build());
         if (page < pages - 1) {
-            inventory.setItem(53, new ItemBuilder(Material.ARROW).setName("§aPage suivante »").build());
+            inventory.setItem(53, new ItemBuilder(Material.ARROW).setName("§aNext page »").build());
         }
 
         player.openInventory(inventory);
@@ -183,7 +183,7 @@ public class CollectionLogGUI implements Listener {
                 List<String> lore = new ArrayList<>();
                 lore.add("§7Mine: §e" + manager.getMineName(zone));
                 lore.add("");
-                lore.add(found ? "§a✔ Découverte" : "§c✖ Non découverte");
+                lore.add(found ? "§a✔ Discovered" : "§c✖ Not discovered");
                 return new ItemBuilder(material != null ? material : Material.COAL_ORE)
                         .setName((found ? "§a✔ " : "§c✖ ") + manager.getMineName(zone))
                         .setLore(lore)
@@ -204,7 +204,7 @@ public class CollectionLogGUI implements Listener {
                 List<String> lore = new ArrayList<>();
                 lore.add("§7ID: §e" + id);
                 lore.add("");
-                lore.add(found ? "§a✔ Découverte" : "§c✖ Non découverte");
+                lore.add(found ? "§a✔ Discovered" : "§c✖ Not discovered");
                 String name = (found ? "§a✔ " : "§c✖ ") + manager.prettyItemName(item);
                 return decorate(item != null ? item : new ItemStack(Material.DIAMOND_PICKAXE), name, lore);
             }
@@ -223,13 +223,12 @@ public class CollectionLogGUI implements Listener {
                 ItemStack icon = set.pieces().isEmpty() ? new ItemStack(Material.LEATHER_CHESTPLATE)
                         : plugin.getItemManager().getArmor(set.pieces().get(0));
                 List<String> lore = new ArrayList<>();
-                lore.add("§7Pièces: §e" + owned + "§7/§e" + set.pieces().size());
+                lore.add("§7Pieces: §e" + owned + "§7/§e" + set.pieces().size());
+                lore.add("§7Leather color: §f" + set.color());
                 lore.add("");
-                lore.add(complete ? "§a✔ Set complet" : "§c✖ Set incomplet");
-                return new ItemBuilder(icon != null ? icon.getType() : Material.LEATHER_CHESTPLATE)
-                        .setName((complete ? "§a✔ " : "§c✖ ") + set.name())
-                        .setLore(lore)
-                        .build();
+                lore.add(complete ? "§a✔ Complete set" : "§c✖ Incomplete set");
+                return decorate(icon != null ? icon : new ItemStack(Material.LEATHER_CHESTPLATE),
+                        (complete ? "§a✔ " : "§c✖ ") + set.name(), lore);
             }
         },
         PETS("Pets") {
@@ -246,7 +245,7 @@ public class CollectionLogGUI implements Listener {
                 List<String> lore = new ArrayList<>();
                 lore.add("§7ID: §e" + id);
                 lore.add("");
-                lore.add(found ? "§a✔ Découvert" : "§c✖ Non découvert");
+                lore.add(found ? "§a✔ Discovered" : "§c✖ Not discovered");
                 String name = (found ? "§a✔ " : "§c✖ ") + manager.prettyItemName(item);
                 return decorate(item != null ? item : new ItemStack(Material.BONE), name, lore);
             }

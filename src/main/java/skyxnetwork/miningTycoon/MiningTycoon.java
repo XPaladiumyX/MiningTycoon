@@ -14,6 +14,7 @@ import skyxnetwork.miningTycoon.listeners.AFKActivityListener;
 import skyxnetwork.miningTycoon.listeners.BlockBreakListener;
 import skyxnetwork.miningTycoon.listeners.BlockPlaceListener;
 import skyxnetwork.miningTycoon.listeners.BoostItemListener;
+import skyxnetwork.miningTycoon.listeners.CollectionLogListener;
 import skyxnetwork.miningTycoon.listeners.CommunityGeneratorListener;
 import skyxnetwork.miningTycoon.listeners.DropListener;
 import skyxnetwork.miningTycoon.listeners.InventoryClickListener;
@@ -171,6 +172,7 @@ public final class MiningTycoon extends JavaPlugin {
         pm.registerEvents(new InventoryClickListener(this), this);
         pm.registerEvents(new DropListener(this), this);
         pm.registerEvents(new AFKActivityListener(this), this);
+        pm.registerEvents(new CollectionLogListener(this), this);
         pm.registerEvents(new PrestigePortalListener(this), this);
         pm.registerEvents(prestigePortalGUI, this);
         pm.registerEvents(collectionLogGUI, this);

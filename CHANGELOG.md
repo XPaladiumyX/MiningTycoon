@@ -8,6 +8,9 @@
 - Added `/collection` (`/cl`) with a Java chest GUI and a native Bedrock form.
 - Added a Collection Log entry to the Java main menu and Bedrock progression form.
 - Added progress summaries and discovery sounds/action bars.
+- Collection UI and messages are in English.
+- Purchases and equipment changes are detected through inventory click/close and held-item events.
+- Armor set entries use the correct leather color; the Eternal Warden leggings color was fixed to match the set.
 - No stat bonuses attached yet; this is a collection/objective system.
 
 ## 2.1.5 - Validation and explicit data migrations

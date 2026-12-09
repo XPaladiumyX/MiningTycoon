@@ -281,7 +281,8 @@ public class BedrockFormService {
             int owned = set.owned(data);
             boolean complete = set.isComplete(data);
             String label = (complete ? tr(player, "collection.found") : tr(player, "collection.missing"))
-                    + " §r" + set.name() + " §7(" + owned + "/" + set.pieces().size() + ")";
+                    + " §r" + set.name() + " §7(" + owned + "/" + set.pieces().size()
+                    + ", RGB " + set.color() + ")";
             var icon = set.pieces().isEmpty() ? null : plugin.getItemManager().getArmor(set.pieces().get(0));
             return new CollectionEntry(label, materialIcon(icon));
         }

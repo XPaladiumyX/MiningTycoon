@@ -6,6 +6,7 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.LeatherArmorMeta;
 import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.data.PlayerData;
 import skyxnetwork.miningTycoon.utils.ActionBarUtil;
@@ -50,7 +51,8 @@ public class CollectionLogManager {
             if (name.isBlank()) {
                 name = "Armor Set " + (armorSets.size() + 1);
             }
-            ArmorSet set = new ArmorSet(firstId, name, pieces);
+            String color = armorColor(first);
+            ArmorSet set = new ArmorSet(firstId, name, pieces, color);
             armorSets.add(set);
             for (String piece : pieces) {
                 armorSetByPiece.put(piece, set);
@@ -69,7 +71,7 @@ public class CollectionLogManager {
         discovered += discoverItem(player, player.getInventory().getItemInOffHand());
         if (discovered > 0) {
             ActionBarUtil.sendActionBar(player, "§dCollection §8» §f+" + discovered
-                    + " entrée" + (discovered == 1 ? "" : "s") + " §7découverte" + (discovered == 1 ? "" : "s"));
+                    + " entr" + (discovered == 1 ? "y" : "ies") + " §7discovered");
             player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.4f, 1.7f);
         }
     }
@@ -173,7 +175,7 @@ public class CollectionLogManager {
             }
             builder.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
         }
-        return "Mine " + zone + " - " + builder;
+        return "Mine " + zone + ", " + builder;
     }
 
     public Material getMineIcon(int zone) {
@@ -197,6 +199,14 @@ public class CollectionLogManager {
         ActionBarUtil.sendActionBar(player, "§dCollection §8» §f" + label
                 + " §7(§e" + progress.totalDiscovered() + "§7/§e" + progress.totalEntries() + "§7)");
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.25f, 2.0f);
+    }
+
+    private String armorColor(ItemStack item) {
+        if (item == null || !(item.getItemMeta() instanceof LeatherArmorMeta meta)) {
+            return "default";
+        }
+        org.bukkit.Color color = meta.getColor();
+        return color.getRed() + "," + color.getGreen() + "," + color.getBlue();
     }
 
     public record Progress(
@@ -226,11 +236,13 @@ public class CollectionLogManager {
         private final String key;
         private final String name;
         private final List<String> pieces;
+        private final String color;
 
-        public ArmorSet(String key, String name, List<String> pieces) {
+        public ArmorSet(String key, String name, List<String> pieces, String color) {
             this.key = key;
             this.name = name;
             this.pieces = new ArrayList<>(pieces);
+            this.color = color;
         }
 
         public String key() {
@@ -243,6 +255,10 @@ public class CollectionLogManager {
 
         public List<String> pieces() {
             return new ArrayList<>(pieces);
+        }
+
+        public String color() {
+            return color;
         }
 
         public int owned(PlayerData data) {

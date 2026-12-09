@@ -1405,7 +1405,7 @@ eternal_warden_leggings:
   material: LEATHER_LEGGINGS
   customModelData: 2087
   name: "§b§lE§1§lt§b§le§1§lr§b§ln§1§la§b§ll §1§lW§b§la§1§lr§b§ld§1§le§b§ln §f§lLeggings"
-  color: "0,255,255"
+  color: "0,0,255"
   lore:
     - "§8Armor"
     - ""
