@@ -52,6 +52,7 @@ public final class MiningTycoon extends JavaPlugin {
     private FastTPManager fastTPManager;
     private BedrockSupport bedrockSupport;
     private NativeMenuGUI nativeMenuGUI;
+    private ValidationService validationService;
 
     // GUI
     private PrestigePortalGUI prestigePortalGUI;
@@ -99,6 +100,7 @@ public final class MiningTycoon extends JavaPlugin {
         prestigePortalGUI = new PrestigePortalGUI(this);
         nativeMenuGUI = new NativeMenuGUI(this);
         bedrockSupport = new BedrockSupport(this);
+        validationService = new ValidationService(this);
 
         // Register listeners
         registerListeners();
@@ -111,6 +113,9 @@ public final class MiningTycoon extends JavaPlugin {
 
         // Load all saved player data for leaderboards
         dataStorage.loadAllSavedPlayerData();
+        // Worlds (Multiverse) may load after plugin enable; validate once they
+        // are available so portal/world checks do not report false warnings.
+        Bukkit.getScheduler().runTaskLater(this, validationService::validateAndLog, 100L);
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
             new MiningTycoonPlaceholders(this).register();
             getLogger().info("PlaceholderAPI expansion registered!");
@@ -318,5 +323,9 @@ public final class MiningTycoon extends JavaPlugin {
 
     public NativeMenuGUI getNativeMenuGUI() {
         return nativeMenuGUI;
+    }
+
+    public ValidationService getValidationService() {
+        return validationService;
     }
 }

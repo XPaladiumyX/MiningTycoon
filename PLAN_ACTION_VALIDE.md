@@ -2,7 +2,7 @@
 
 **Date :** 9 décembre 2026  
 **Statut :** validé par XPaladiumyX  
-**Version live :** 2.1.4  
+**Version live :** 2.1.5  
 **Branche release :** `release-prep`  
 **Branche 2.2 :** `feature/retention-2.2`
 
@@ -186,6 +186,7 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 - 2.1.2 live : rebirth one-time + migration `completedRebirths`.
 - 2.1.3 live : courbe XP polynomiale + compression des bonus EXP d’items.
 - 2.1.4 live : blocs de remplissage sans bonus + fatigue de zone + anti-farm pierre/VeinMiner.
+- 2.1.5 live : `/miningtycoon validate`, validation au démarrage, data-version explicite et backups pré-migration.
 - `feature/retention-2.2` : admin player management (pas encore live).
 
 ---
@@ -194,8 +195,8 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 
 - [x] P0-1 rebirth one-time déployé et testé
 - [x] P0-2 première passe déployée (2.1.3), à valider en jeu
-- [ ] P0-3 validateur opérationnel
-- [ ] P0-4 data-version en place
+- [x] P0-3 validateur opérationnel (`/mt validate` + démarrage)
+- [x] P0-4 data-version et migration explicite en place
 - [ ] P1-1 collection log
 - [ ] P1-2 mine mastery
 - [ ] P1-3 contrats quotidiens

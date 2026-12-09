@@ -1,6 +1,6 @@
 # MiningTycoon Plugin Documentation
 
-**Version:** 2.1.4  
+**Version:** 2.1.5  
 **Author:** XPaladiumyX  
 **Website:** skyxnetwork.net  
 **API version:** 1.21  
@@ -74,7 +74,7 @@ skyxnetwork.miningTycoon/
 - Writes go to a temporary file and are moved atomically over the target.
 - The periodic autosave takes a snapshot on the server thread and writes on a single background IO thread.
 - Corrupt files are moved to `{uuid}.yml.corrupt-{timestamp}` instead of being overwritten silently.
-- `database.type: yaml` is the supported backend in 2.1.4. The `database.mysql` block is reserved and currently unused.
+- `database.type: yaml` is the supported backend in 2.1.5. The `database.mysql` block is reserved and currently unused.
 
 ---
 
@@ -182,6 +182,7 @@ Enchant-like upgrades are stored in lore for backward compatibility: Tempo, Vein
 | `/miningtycoon version` | `miningtycoon.admin` |
 | `/miningtycoon form` | `miningtycoon.admin` (opens the Bedrock form for the sender) |
 | `/miningtycoon bedrock` | `miningtycoon.admin` (Floodgate detection status) |
+| `/miningtycoon validate` | `miningtycoon.admin` (items, shops, mines, portals, data versions) |
 | `/miningtycoon top <level/prestige/afk/rebirth/money/balance/zentium/zentium_balance>` | `miningtycoon.admin` |
 | `/miningtycoon enchant <add/remove> ...` | `miningtycoon.admin` |
 
@@ -255,7 +256,7 @@ zones:
 
 ```yaml
 database:
-  type: "yaml"   # only YAML is implemented in 2.1.4
+  type: "yaml"   # only YAML is implemented in 2.1.5
 ```
 
 Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on first start. They can be edited and are reloaded on restart (not by `/miningtycoon reload`).
@@ -274,7 +275,7 @@ Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on 
   - settings (drop messages/level-up sound)
   - leaderboard
   - help
-- Shop, pets and armor buttons open the existing DeluxeMenus chest GUIs; Geyser translates those container UIs. A fully native shop form is not included in 2.1.4.
+- Shop, pets and armor buttons open the existing DeluxeMenus chest GUIs; Geyser translates those container UIs. A fully native shop form is not included in 2.1.5.
 - Java players keep DeluxeMenus when installed; if DeluxeMenus is absent, `/menu` uses the built-in native chest menu.
 - Forms use English or French text based on `settings.language`; clients can still use the chest GUI fallback.
 - See `BEDROCK_REPORT.md` for the compatibility matrix and manual test checklist.
@@ -372,6 +373,6 @@ Useful placeholders:
 mvn clean package
 ```
 
-The shaded JAR is `target/MiningTycoon-2.1.4.jar`. Floodgate/Cumulus are `provided` and must not be shaded; Floodgate supplies the Cumulus classes at runtime.
+The shaded JAR is `target/MiningTycoon-2.1.5.jar`. Floodgate/Cumulus are `provided` and must not be shaded; Floodgate supplies the Cumulus classes at runtime.
 
-Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-2.1.4-deploy-20261209/`.
+Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-2.1.5-deploy-20261209/`.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.5 - Validation and explicit data migrations
+
+- Added `/miningtycoon validate`: checks item YAML, duplicate custom-model-data, DeluxeMenus giveitem/givearmor/givepet IDs, mines, FastTP, portals, settings and player-data versions.
+- Validation also runs at startup and logs errors/warnings.
+- Added explicit `PlayerData.CURRENT_DATA_VERSION` (3) and migration logging.
+- Old player files are copied to `.yml.pre-vX.bak` before migration.
+- Added data-version warnings for files that have not been saved yet.
+
 ## 2.1.4 - Stop the stone/VeinMiner XP exploit
 
 - Default filler blocks (stone, deepslate, netherrack) now give only their base reward; pickaxe/armor/pet bonuses and VeinMiner no longer apply to them.

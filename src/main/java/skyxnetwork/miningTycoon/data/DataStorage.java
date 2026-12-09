@@ -123,14 +123,17 @@ public class DataStorage {
         double newRequirement = LevelCurve.experienceNeeded(plugin, data.getLevel());
         data.setExperienceNeeded(newRequirement);
 
-        if (dataVersion < 3) {
+        if (dataVersion < PlayerData.CURRENT_DATA_VERSION) {
             // Pre-2.1.3 data used the old exponential curve. Its stored EXP
             // can be billions of times above the new requirement, so do not
             // let returning players jump straight to the level cap.
+            backupBeforeMigration(file, uuid, dataVersion);
             if (data.getExperience() > newRequirement * 1.5) {
                 data.setExperience(0);
             }
-            data.setDataVersion(3);
+            data.setDataVersion(PlayerData.CURRENT_DATA_VERSION);
+            plugin.getLogger().info("Migrated player data " + uuid + " from version "
+                    + dataVersion + " to " + PlayerData.CURRENT_DATA_VERSION);
         }
         data.setRebirthPoints(config.getInt("rebirthPoints", 0));
 
@@ -178,6 +181,18 @@ public class DataStorage {
             }
         }
         plugin.getLogger().info("Preloaded " + count + " offline player data files for leaderboards");
+    }
+
+    private void backupBeforeMigration(File file, UUID uuid, int oldVersion) {
+        File backup = new File(dataFolder, uuid + ".yml.pre-v" + oldVersion + ".bak");
+        if (backup.exists()) {
+            return;
+        }
+        try {
+            Files.copy(file.toPath(), backup.toPath(), StandardCopyOption.COPY_ATTRIBUTES);
+        } catch (IOException exception) {
+            plugin.getLogger().warning("Could not back up player data before migration for " + uuid);
+        }
     }
 
     private void quarantine(File file, UUID uuid) {

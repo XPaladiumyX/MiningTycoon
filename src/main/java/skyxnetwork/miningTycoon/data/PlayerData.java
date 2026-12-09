@@ -11,8 +11,10 @@ import java.util.UUID;
 
 public class PlayerData {
 
+    public static final int CURRENT_DATA_VERSION = 3;
+
     private final UUID uuid;
-    private int dataVersion = 3;
+    private int dataVersion = CURRENT_DATA_VERSION;
     private int level;
     private double experience;
     private double experienceNeeded;

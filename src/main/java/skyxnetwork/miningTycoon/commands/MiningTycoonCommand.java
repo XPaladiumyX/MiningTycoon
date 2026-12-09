@@ -9,6 +9,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.managers.ItemManager;
+import skyxnetwork.miningTycoon.managers.ValidationService;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -44,6 +45,7 @@ public class MiningTycoonCommand implements CommandExecutor {
             case "enchant":
             case "form":
             case "bedrock":
+            case "validate":
             case "help":
                 if (!sender.hasPermission("miningtycoon.admin")) {
                     sender.sendMessage("§cYou don't have permission to use this command!");
@@ -133,6 +135,36 @@ public class MiningTycoonCommand implements CommandExecutor {
                             + plugin.getBedrockSupport().isBedrock(player));
                 }
                 break;
+
+            case "validate": {
+                ValidationService.Report report = plugin.getValidationService().validate();
+                sender.sendMessage("§8§m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+                sender.sendMessage("§6§lMiningTycoon Validation");
+                if (report.isValid() && report.warnings().isEmpty()) {
+                    sender.sendMessage("§a✔ No errors or warnings.");
+                } else {
+                    sender.sendMessage("§cErrors: §f" + report.errors().size()
+                            + " §8| §eWarnings: §f" + report.warnings().size());
+                    int shown = 0;
+                    for (String error : report.errors()) {
+                        if (shown++ >= 20) {
+                            sender.sendMessage("§8... " + (report.errors().size() - 20) + " more error(s) in console");
+                            break;
+                        }
+                        sender.sendMessage("§c✖ " + error);
+                    }
+                    shown = 0;
+                    for (String warning : report.warnings()) {
+                        if (shown++ >= 20) {
+                            sender.sendMessage("§8... " + (report.warnings().size() - 20) + " more warning(s) in console");
+                            break;
+                        }
+                        sender.sendMessage("§e⚠ " + warning);
+                    }
+                }
+                sender.sendMessage("§8§m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+                break;
+            }
 
             case "enchant":
                 return handleEnchant(sender, args);
@@ -273,6 +305,7 @@ public class MiningTycoonCommand implements CommandExecutor {
         sender.sendMessage("§e/miningtycoon version §7- Show version info");
         sender.sendMessage("§e/miningtycoon form §7- Open the native Bedrock form");
         sender.sendMessage("§e/miningtycoon bedrock §7- Show Bedrock detection status");
+        sender.sendMessage("§e/miningtycoon validate §7- Check items, shops, mines and portals");
         sender.sendMessage("§e/miningtycoon enchant §7<add|remove> <enchant> <level> <player>");
         sender.sendMessage("§e/miningtycoon top §7<level|prestige|afk|rebirth> §7- View top 10");
         sender.sendMessage("§e/miningtycoon placeholders §7- List all placeholders");

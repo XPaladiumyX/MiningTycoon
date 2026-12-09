@@ -1,6 +1,6 @@
 # MiningTycoon
 
-MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armor, pets, 40 mines, five rebirth portals, AFK rewards, community generators and global boosts. Version 2.1.4 adds a faster polynomial level curve and compressed EXP bonuses; native Bedrock forms arrived in 2.1.1.
+MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armor, pets, 40 mines, five rebirth portals, AFK rewards, community generators and global boosts. Version 2.1.5 adds a faster polynomial level curve and compressed EXP bonuses; native Bedrock forms arrived in 2.1.1.
 
 ## Requirements
 
@@ -24,7 +24,7 @@ MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armo
 
 ## Installation
 
-1. Build with `mvn clean package` or use `target/MiningTycoon-2.1.4.jar`.
+1. Build with `mvn clean package` or use `target/MiningTycoon-2.1.5.jar`.
 2. Put the JAR in `plugins/`.
 3. Start the server once to generate `plugins/MiningTycoon/config.yml`, `items/` and `lang/`.
 4. Set `settings.world-name`, spawn, economy and prestige portals.
@@ -52,7 +52,7 @@ Floodgate detection is optional. When present, Bedrock players get native Cumulu
 
 ## Data
 
-Player data is stored in `plugins/MiningTycoon/playerdata/`. Writes are atomic and autosaved. The `database.mysql` config block is reserved; 2.1.4 is YAML-only.
+Player data is stored in `plugins/MiningTycoon/playerdata/`. Writes are atomic and autosaved. The `database.mysql` config block is reserved; 2.1.5 is YAML-only.
 
 ## Build
 
