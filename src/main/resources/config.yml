@@ -13,7 +13,21 @@
 settings:
   world-name: "mining_tycoon"
   max-level: 2100
+  # Legacy exponential multiplier, kept for compatibility. The level curve
+  # below is now authoritative.
   level-up-multiplier: 1.06
+  # Polynomial level requirement: base + coefficient * level^exponent.
+  # Level 500 is a short/medium goal; level 2100 is a long-term goal.
+  level-curve:
+    base: 100.0
+    coefficient: 60.0
+    exponent: 2.0
+  # Existing flat item EXP bonuses are compressed so a single endgame item
+  # cannot skip the whole curve. Set enabled: false to use raw values.
+  item-exp-compression:
+    enabled: true
+    exponent: 0.45
+    multiplier: 60.0
   # Periodic player-data flush. 0 disables the task (quit/shutdown saves always run).
   auto-save-minutes: 5
   # When false, creative-mode players do not earn EXP/coins from mine blocks.

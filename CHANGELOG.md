@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.3 - Level curve and item EXP rebalance
+
+- Replaced the exponential 1.057 level curve with a configurable polynomial curve (`settings.level-curve`).
+- Level 500 is now a short/medium goal instead of a 165+ day grind; level 2100 remains a long-term goal.
+- Existing players keep their current level; their next requirement is recalculated and oversized legacy EXP is reset once.
+- Added a one-time `data-version` migration so returning players cannot jump to the level cap.
+- Compressed flat item EXP bonuses (`settings.item-exp-compression`) so one endgame item cannot trivialize the whole curve.
+- Item lore and DeluxeMenus shop lore now show the effective EXP value.
+- Money bonuses and shop prices are unchanged in this pass.
+
 ## 2.1.2 - Rebirth completion
 
 - Each rebirth portal can only be completed once per player (`prestige.one-time-portals: true`).

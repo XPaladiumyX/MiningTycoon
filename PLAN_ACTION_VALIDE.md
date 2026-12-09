@@ -2,7 +2,7 @@
 
 **Date :** 9 décembre 2026  
 **Statut :** validé par XPaladiumyX  
-**Version live :** 2.1.2  
+**Version live :** 2.1.3  
 **Branche release :** `release-prep`  
 **Branche 2.2 :** `feature/retention-2.2`
 
@@ -184,6 +184,7 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 - `/prestige confirm`.
 - Permissions admin allowlist.
 - 2.1.2 live : rebirth one-time + migration `completedRebirths`.
+- 2.1.3 live : courbe XP polynomiale + compression des bonus EXP d’items.
 - `feature/retention-2.2` : admin player management (pas encore live).
 
 ---
@@ -191,7 +192,7 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 ## 8. Checklist de validation
 
 - [x] P0-1 rebirth one-time déployé et testé
-- [ ] P0-2 courbe simulée et validée
+- [x] P0-2 première passe déployée (2.1.3), à valider en jeu
 - [ ] P0-3 validateur opérationnel
 - [ ] P0-4 data-version en place
 - [ ] P1-1 collection log
@@ -219,4 +220,4 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 ---
 
 **Validé par :** XPaladiumyX  
-**Prochaine action immédiate :** lancer la simulation P0-2 (courbe XP + bonus d’items).
+**Prochaine action immédiate :** valider en jeu le ressenti de la courbe 2.1.3, puis ajuster coefficient/compression si besoin.

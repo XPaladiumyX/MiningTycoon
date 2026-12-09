@@ -9,6 +9,7 @@ import org.bukkit.entity.Player;
 import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.data.PlayerData;
 import skyxnetwork.miningTycoon.utils.ConfigUtil;
+import skyxnetwork.miningTycoon.utils.LevelCurve;
 
 public class LevelAdminCommand implements CommandExecutor {
 
@@ -62,13 +63,7 @@ public class LevelAdminCommand implements CommandExecutor {
             data.setLevel(newLevel);
             data.setExperience(0);
 
-            // Recalculate exp needed using the configured multiplier.
-            double expNeeded = 100;
-            double multiplier = ConfigUtil.getLevelUpMultiplier(plugin);
-            for (int i = 1; i < newLevel; i++) {
-                expNeeded *= multiplier;
-            }
-            data.setExperienceNeeded(expNeeded);
+            data.setExperienceNeeded(LevelCurve.experienceNeeded(plugin, newLevel));
             
             plugin.getDataStorage().savePlayerData(target.getUniqueId(), data);
 
@@ -82,7 +77,7 @@ public class LevelAdminCommand implements CommandExecutor {
             PlayerData data = plugin.getPlayerDataManager().getPlayerData(target.getUniqueId());
             data.setLevel(1);
             data.setExperience(0);
-            data.setExperienceNeeded(100);
+            data.setExperienceNeeded(LevelCurve.experienceNeeded(plugin, 1));
             plugin.getDataStorage().savePlayerData(target.getUniqueId(), data);
 
             sender.sendMessage("§aThe level of §e" + target.getName() + " §ahas been reset.");
