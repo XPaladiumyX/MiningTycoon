@@ -126,9 +126,9 @@ public class BedrockFormService {
                 .title(tr(player, "menu.mines"))
                 .content(tr(player, "fasttp.content"));
         add(form, actions, tr(player, "menu.fasttp"), ICON_FASTTP, () -> openFastTravel(player, 0));
-        add(form, actions, tr(player, "menu.shop"), ICON_SHOP, () -> runMenuCommand(player, "mtshop"));
-        add(form, actions, tr(player, "menu.pets"), ICON_PETS, () -> runMenuCommand(player, "mtpets"));
-        add(form, actions, tr(player, "menu.armor"), ICON_ARMOR, () -> runMenuCommand(player, "mtarmor"));
+        add(form, actions, tr(player, "menu.shop"), ICON_SHOP, () -> runMenuCommand(player, "shop"));
+        add(form, actions, tr(player, "menu.pets"), ICON_PETS, () -> runMenuCommand(player, "pets"));
+        add(form, actions, tr(player, "menu.armor"), ICON_ARMOR, () -> runMenuCommand(player, "armor"));
         add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openMainMenu(player));
 
         handler(form, actions);
@@ -401,17 +401,19 @@ public class BedrockFormService {
     }
 
     private void runMenuCommand(Player player, String menu) {
-        // The unique mt* commands are registered by DeluxeMenus. A short delay
-        // lets the Bedrock client finish closing the form before the chest GUI
-        // is opened; there is deliberately no chat-command fallback here.
+        // Open the DeluxeMenus menu through its own /dm command instead of a
+        // player command. This avoids command conflicts (SkyXPets owns /pets)
+        // and dynamic-command registration issues. Ten ticks give Geyser time
+        // to finish closing the form before the chest GUI is sent.
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (!player.isOnline()) {
                 return;
             }
-            if (!player.performCommand(menu)) {
-                plugin.getLogger().warning("Bedrock menu command was not handled: " + menu);
+            String command = "dm open " + menu + " " + player.getName();
+            if (!Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command)) {
+                plugin.getLogger().warning("Could not dispatch Bedrock menu command: " + command);
             }
-        }, 5L);
+        }, 10L);
     }
 
     private String portalSummary() {
