@@ -13,10 +13,12 @@ import java.nio.charset.StandardCharsets;
  * Small message catalogue for the Bedrock forms and new commands.
  *
  * <p>English is the fallback. French is selected when the server language is
- * {@code fr} or the player's client locale starts with {@code fr}. Server owners
- * can override either file in {@code plugins/MiningTycoon/lang/}.</p>
+ * {@code fr} or {@code auto} with a French client. Server owners can override
+ * either file in {@code plugins/MiningTycoon/lang/}.</p>
  */
 public class Lang {
+
+    private static final int PACKAGED_LANG_VERSION = 2;
 
     private final MiningTycoon plugin;
     private final YamlConfiguration english;
@@ -24,6 +26,7 @@ public class Lang {
 
     public Lang(MiningTycoon plugin) {
         this.plugin = plugin;
+        saveDefaults();
         this.english = load("en");
         this.french = load("fr");
     }
@@ -54,6 +57,33 @@ public class Lang {
         return player != null && player.getLocale().toLowerCase().startsWith("fr");
     }
 
+    /**
+     * Copies packaged language files on first start. When the packaged
+     * {@code lang-version} is newer, the file is replaced so a plugin update
+     * can ship new colours/keys; administrators should re-apply overrides
+     * after a language-version bump.
+     */
+    public void saveDefaults() {
+        for (String code : new String[]{"en", "fr"}) {
+            File target = new File(plugin.getDataFolder(), "lang/" + code + ".yml");
+            int installedVersion = target.exists()
+                    ? YamlConfiguration.loadConfiguration(target).getInt("lang-version", 1)
+                    : 0;
+            if (installedVersion >= PACKAGED_LANG_VERSION) {
+                continue;
+            }
+            File parent = target.getParentFile();
+            if (parent != null) {
+                parent.mkdirs();
+            }
+            plugin.saveResource("lang/" + code + ".yml", true);
+            if (installedVersion > 0) {
+                plugin.getLogger().info("Updated packaged lang/" + code + ".yml to version "
+                        + PACKAGED_LANG_VERSION + " (previous overrides were replaced).");
+            }
+        }
+    }
+
     private YamlConfiguration load(String code) {
         File override = new File(plugin.getDataFolder(), "lang/" + code + ".yml");
         if (override.exists()) {
@@ -69,19 +99,6 @@ public class Lang {
         } catch (Exception exception) {
             plugin.getLogger().warning("Could not load lang/" + code + ".yml: " + exception.getMessage());
             return new YamlConfiguration();
-        }
-    }
-
-    public void saveDefaults() {
-        for (String code : new String[]{"en", "fr"}) {
-            File target = new File(plugin.getDataFolder(), "lang/" + code + ".yml");
-            if (!target.exists()) {
-                File parent = target.getParentFile();
-                if (parent != null) {
-                    parent.mkdirs();
-                }
-                plugin.saveResource("lang/" + code + ".yml", false);
-            }
         }
     }
 }

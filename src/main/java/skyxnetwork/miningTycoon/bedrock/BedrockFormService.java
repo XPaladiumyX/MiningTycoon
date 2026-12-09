@@ -2,34 +2,54 @@ package skyxnetwork.miningTycoon.bedrock;
 
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.geysermc.cumulus.form.ModalForm;
 import org.geysermc.cumulus.form.SimpleForm;
+import org.geysermc.cumulus.util.FormImage;
 import org.geysermc.floodgate.api.FloodgateApi;
 import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.data.PlayerData;
 import skyxnetwork.miningTycoon.managers.FastTPManager;
 import skyxnetwork.miningTycoon.managers.PrestigePortalManager;
-import skyxnetwork.miningTycoon.utils.ColorUtil;
 import skyxnetwork.miningTycoon.utils.Lang;
 import skyxnetwork.miningTycoon.utils.NumberFormatter;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Native Bedrock forms backed by Floodgate + the Cumulus version shipped with
  * Floodgate 2.2.5.
  *
- * <p>The class directly references Floodgate/Cumulus classes and is only
- * instantiated when Floodgate is present. The API-calling methods are guarded
- * with {@code Throwable} so a broken/older Floodgate cannot take the server
- * down.</p>
+ * <p>Forms are grouped by category and use vanilla Bedrock item/block textures
+ * as button icons. Colour codes are supported by Bedrock form text; the lang
+ * files contain the actual palette.</p>
  */
 public class BedrockFormService {
 
     private static final int MAX_ZONES = 40;
+
+    private static final String ICON_STATS = "textures/items/experience_bottle";
+    private static final String ICON_PRESTIGE = "textures/items/nether_star";
+    private static final String ICON_LEADERBOARD = "textures/items/gold_ingot";
+    private static final String ICON_FASTTP = "textures/items/ender_eye";
+    private static final String ICON_SHOP = "textures/items/emerald";
+    private static final String ICON_PETS = "textures/items/bone";
+    private static final String ICON_ARMOR = "textures/items/iron_chestplate";
+    private static final String ICON_SETTINGS = "textures/items/comparator";
+    private static final String ICON_HELP = "textures/items/book_writable";
+    private static final String ICON_LOBBY = "textures/items/compass";
+    private static final String ICON_VISIBILITY = "textures/items/ender_pearl";
+    private static final String ICON_CLOSE = "textures/items/barrier";
+    private static final String ICON_BACK = "textures/items/arrow";
+    private static final String ICON_TOGGLE_ON = "textures/items/lime_dye";
+    private static final String ICON_TOGGLE_OFF = "textures/items/red_dye";
+    private static final String ICON_PROGRESSION = "textures/items/experience_bottle";
+    private static final String ICON_MINES = "textures/items/diamond_pickaxe";
+    private static final String ICON_SERVICES = "textures/items/comparator";
 
     private final MiningTycoon plugin;
     private final Lang lang;
@@ -47,6 +67,10 @@ public class BedrockFormService {
         }
     }
 
+    // ---------------------------------------------------------------------
+    // Main menu and categories
+    // ---------------------------------------------------------------------
+
     public void openMainMenu(Player player) {
         PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
         List<Runnable> actions = new ArrayList<>();
@@ -61,22 +85,75 @@ public class BedrockFormService {
         SimpleForm.Builder form = SimpleForm.builder()
                 .title(tr(player, "menu.title"))
                 .content(content);
-        add(form, actions, tr(player, "menu.stats"), () -> openStats(player));
-        add(form, actions, tr(player, "menu.fasttp"), () -> openFastTravel(player, 0));
-        add(form, actions, tr(player, "menu.shop"), () -> runCommand(player, "shop"));
-        add(form, actions, tr(player, "menu.pets"), () -> runCommand(player, "pets"));
-        add(form, actions, tr(player, "menu.armor"), () -> runCommand(player, "armor"));
-        add(form, actions, tr(player, "menu.prestige"), () -> openPrestige(player));
-        add(form, actions, tr(player, "menu.leaderboard"), () -> openLeaderboard(player));
-        add(form, actions, tr(player, "menu.settings"), () -> openSettings(player));
-        add(form, actions, tr(player, "menu.help"), () -> openHelp(player));
-        add(form, actions, tr(player, "menu.lobby"), () -> runCommand(player, "lobby"));
-        add(form, actions, tr(player, "menu.visibility"), () -> runCommand(player, "playerhide"));
-        add(form, actions, tr(player, "menu.close"), null);
+        add(form, actions, tr(player, "menu.progression"), ICON_PROGRESSION,
+                () -> openProgressionMenu(player));
+        add(form, actions, tr(player, "menu.mines"), ICON_MINES,
+                () -> openMinesMenu(player));
+        add(form, actions, tr(player, "menu.services"), ICON_SERVICES,
+                () -> openServicesMenu(player));
+        add(form, actions, tr(player, "menu.close"), ICON_CLOSE, null);
 
         handler(form, actions);
         send(player, form.build());
     }
+
+    private void openProgressionMenu(Player player) {
+        PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
+        List<Runnable> actions = new ArrayList<>();
+
+        String content = tr(player, "menu.content",
+                String.valueOf(data.getLevel()),
+                NumberFormatter.format(data.getExperience()),
+                NumberFormatter.format(data.getExperienceNeeded()),
+                String.valueOf(data.getPrestige()),
+                String.valueOf(data.getRebirthPoints()));
+
+        SimpleForm.Builder form = SimpleForm.builder()
+                .title(tr(player, "menu.progression"))
+                .content(content);
+        add(form, actions, tr(player, "menu.stats"), ICON_STATS, () -> openStats(player));
+        add(form, actions, tr(player, "menu.prestige"), ICON_PRESTIGE, () -> openPrestige(player));
+        add(form, actions, tr(player, "menu.leaderboard"), ICON_LEADERBOARD, () -> openLeaderboard(player));
+        add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openMainMenu(player));
+
+        handler(form, actions);
+        send(player, form.build());
+    }
+
+    private void openMinesMenu(Player player) {
+        List<Runnable> actions = new ArrayList<>();
+        SimpleForm.Builder form = SimpleForm.builder()
+                .title(tr(player, "menu.mines"))
+                .content(tr(player, "fasttp.content"));
+        add(form, actions, tr(player, "menu.fasttp"), ICON_FASTTP, () -> openFastTravel(player, 0));
+        add(form, actions, tr(player, "menu.shop"), ICON_SHOP, () -> runCommand(player, "shop"));
+        add(form, actions, tr(player, "menu.pets"), ICON_PETS, () -> runCommand(player, "pets"));
+        add(form, actions, tr(player, "menu.armor"), ICON_ARMOR, () -> runCommand(player, "armor"));
+        add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openMainMenu(player));
+
+        handler(form, actions);
+        send(player, form.build());
+    }
+
+    private void openServicesMenu(Player player) {
+        List<Runnable> actions = new ArrayList<>();
+        SimpleForm.Builder form = SimpleForm.builder()
+                .title(tr(player, "menu.services"))
+                .content(tr(player, "help.content"));
+        add(form, actions, tr(player, "menu.settings"), ICON_SETTINGS, () -> openSettings(player));
+        add(form, actions, tr(player, "menu.help"), ICON_HELP, () -> openHelp(player));
+        add(form, actions, tr(player, "menu.lobby"), ICON_LOBBY, () -> runCommand(player, "lobby"));
+        add(form, actions, tr(player, "menu.visibility"), ICON_VISIBILITY,
+                () -> runCommand(player, "playerhide"));
+        add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openMainMenu(player));
+
+        handler(form, actions);
+        send(player, form.build());
+    }
+
+    // ---------------------------------------------------------------------
+    // Progression
+    // ---------------------------------------------------------------------
 
     public void openStats(Player player) {
         PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
@@ -101,52 +178,8 @@ public class BedrockFormService {
         SimpleForm.Builder form = SimpleForm.builder()
                 .title(tr(player, "stats.title"))
                 .content(content);
-        add(form, actions, tr(player, "menu.fasttp"), () -> openFastTravel(player, 0));
-        add(form, actions, tr(player, "menu.prestige"), () -> openPrestige(player));
-        add(form, actions, tr(player, "menu.back"), () -> openMainMenu(player));
-
-        handler(form, actions);
-        send(player, form.build());
-    }
-
-    public void openFastTravel(Player player, int requestedPage) {
-        PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
-        int perPage = Math.max(4, Math.min(12, plugin.getConfig().getInt("bedrock.zones-per-page", 8)));
-        int totalPages = Math.max(1, (int) Math.ceil(MAX_ZONES / (double) perPage));
-        int page = Math.max(0, Math.min(totalPages - 1, requestedPage));
-        List<Runnable> actions = new ArrayList<>();
-
-        SimpleForm.Builder form = SimpleForm.builder()
-                .title(tr(player, "fasttp.title", String.valueOf(page + 1), String.valueOf(totalPages)))
-                .content(tr(player, "fasttp.content"));
-
-        int start = page * perPage + 1;
-        int end = Math.min(MAX_ZONES, start + perPage - 1);
-        for (int zone = start; zone <= end; zone++) {
-            final int zoneNumber = zone;
-            int requirement = plugin.getZoneManager().getZoneRequirement(zone);
-            boolean locked = requirement > 0 && data.getLevel() < requirement;
-            String zoneName = zoneName(zone);
-
-            String label = locked
-                    ? tr(player, "fasttp.locked", String.valueOf(requirement))
-                    : tr(player, "fasttp.zone", zoneName, String.valueOf(requirement));
-            form.button(label);
-            actions.add(locked ? null : () -> {
-                player.closeInventory();
-                player.performCommand("fasttp zone " + zoneNumber);
-            });
-        }
-
-        if (page > 0) {
-            final int previous = page - 1;
-            add(form, actions, tr(player, "fasttp.previous"), () -> openFastTravel(player, previous));
-        }
-        if (page < totalPages - 1) {
-            final int following = page + 1;
-            add(form, actions, tr(player, "fasttp.next"), () -> openFastTravel(player, following));
-        }
-        add(form, actions, tr(player, "menu.back"), () -> openMainMenu(player));
+        add(form, actions, tr(player, "menu.prestige"), ICON_PRESTIGE, () -> openPrestige(player));
+        add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openProgressionMenu(player));
 
         handler(form, actions);
         send(player, form.build());
@@ -179,9 +212,10 @@ public class BedrockFormService {
 
         if (portal != null && plugin.getPrestigePortalManager().canPrestige(player, portal)) {
             final String portalType = portal.getType();
-            add(form, actions, tr(player, "prestige.confirm"), () -> openPrestigeConfirm(player, portalType));
+            add(form, actions, tr(player, "prestige.confirm"), ICON_PRESTIGE,
+                    () -> openPrestigeConfirm(player, portalType));
         }
-        add(form, actions, tr(player, "menu.back"), () -> openMainMenu(player));
+        add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openProgressionMenu(player));
 
         handler(form, actions);
         send(player, form.build());
@@ -205,34 +239,6 @@ public class BedrockFormService {
         send(player, form);
     }
 
-    public void openSettings(Player player) {
-        PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
-        List<Runnable> actions = new ArrayList<>();
-        String content = tr(player, "settings.content",
-                tr(player, data.isDropMessagesEnabled() ? "settings.enabled" : "settings.disabled"),
-                tr(player, data.isLevelUpSoundEnabled() ? "settings.enabled" : "settings.disabled"));
-
-        SimpleForm.Builder form = SimpleForm.builder()
-                .title(tr(player, "settings.title"))
-                .content(content);
-        add(form, actions, tr(player, "settings.toggle_drops") + " (" + tr(player,
-                        data.isDropMessagesEnabled() ? "settings.enabled" : "settings.disabled") + ")",
-                () -> {
-                    data.setDropMessagesEnabled(!data.isDropMessagesEnabled());
-                    openSettings(player);
-                });
-        add(form, actions, tr(player, "settings.toggle_sound") + " (" + tr(player,
-                        data.isLevelUpSoundEnabled() ? "settings.enabled" : "settings.disabled") + ")",
-                () -> {
-                    data.setLevelUpSoundEnabled(!data.isLevelUpSoundEnabled());
-                    openSettings(player);
-                });
-        add(form, actions, tr(player, "menu.back"), () -> openMainMenu(player));
-
-        handler(form, actions);
-        send(player, form.build());
-    }
-
     public void openLeaderboard(Player player) {
         List<PlayerData> top = new ArrayList<>(plugin.getPlayerDataManager().getAllPlayerData().values());
         top.sort(Comparator.comparingInt(PlayerData::getLevel).reversed());
@@ -248,19 +254,102 @@ public class BedrockFormService {
             if (name == null) {
                 name = plugin.getAfkManager().getPlayerName(data.getUuid());
             }
-            lines.append(position).append(". ").append(name)
-                    .append(" - Lv ").append(data.getLevel()).append('\n');
+            lines.append("§e").append(position).append(". §f").append(name)
+                    .append(" §8- §bLv ").append(data.getLevel()).append('\n');
             position++;
         }
         if (lines.length() == 0) {
-            lines.append("-");
+            lines.append("§7-");
         }
 
         List<Runnable> actions = new ArrayList<>();
         SimpleForm.Builder form = SimpleForm.builder()
                 .title(tr(player, "leaderboard.title"))
                 .content(tr(player, "leaderboard.content", lines.toString()));
-        add(form, actions, tr(player, "menu.back"), () -> openMainMenu(player));
+        add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openProgressionMenu(player));
+        handler(form, actions);
+        send(player, form.build());
+    }
+
+    // ---------------------------------------------------------------------
+    // Mines / fast travel
+    // ---------------------------------------------------------------------
+
+    public void openFastTravel(Player player, int requestedPage) {
+        PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
+        int perPage = Math.max(4, Math.min(12, plugin.getConfig().getInt("bedrock.zones-per-page", 8)));
+        int totalPages = Math.max(1, (int) Math.ceil(MAX_ZONES / (double) perPage));
+        int page = Math.max(0, Math.min(totalPages - 1, requestedPage));
+        List<Runnable> actions = new ArrayList<>();
+
+        SimpleForm.Builder form = SimpleForm.builder()
+                .title(tr(player, "fasttp.title", String.valueOf(page + 1), String.valueOf(totalPages)))
+                .content(tr(player, "fasttp.content"));
+
+        int start = page * perPage + 1;
+        int end = Math.min(MAX_ZONES, start + perPage - 1);
+        for (int zone = start; zone <= end; zone++) {
+            final int zoneNumber = zone;
+            int requirement = plugin.getZoneManager().getZoneRequirement(zone);
+            boolean locked = requirement > 0 && data.getLevel() < requirement;
+            String zoneName = zoneName(zone);
+            String icon = blockIcon(zone);
+
+            String label = locked
+                    ? tr(player, "fasttp.locked_zone", zoneName, String.valueOf(requirement))
+                    : tr(player, "fasttp.zone", zoneName, String.valueOf(requirement));
+            add(form, actions, label, icon, locked ? null : () -> {
+                player.closeInventory();
+                player.performCommand("fasttp zone " + zoneNumber);
+            });
+        }
+
+        if (page > 0) {
+            final int previous = page - 1;
+            add(form, actions, tr(player, "fasttp.previous"), ICON_BACK,
+                    () -> openFastTravel(player, previous));
+        }
+        if (page < totalPages - 1) {
+            final int following = page + 1;
+            add(form, actions, tr(player, "fasttp.next"), ICON_BACK,
+                    () -> openFastTravel(player, following));
+        }
+        add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openMinesMenu(player));
+
+        handler(form, actions);
+        send(player, form.build());
+    }
+
+    // ---------------------------------------------------------------------
+    // Settings / help
+    // ---------------------------------------------------------------------
+
+    public void openSettings(Player player) {
+        PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
+        List<Runnable> actions = new ArrayList<>();
+        String content = tr(player, "settings.content",
+                tr(player, data.isDropMessagesEnabled() ? "settings.enabled" : "settings.disabled"),
+                tr(player, data.isLevelUpSoundEnabled() ? "settings.enabled" : "settings.disabled"));
+
+        SimpleForm.Builder form = SimpleForm.builder()
+                .title(tr(player, "settings.title"))
+                .content(content);
+        add(form, actions, tr(player, "settings.toggle_drops") + " §8["
+                        + tr(player, data.isDropMessagesEnabled() ? "settings.enabled" : "settings.disabled") + "§8]",
+                data.isDropMessagesEnabled() ? ICON_TOGGLE_ON : ICON_TOGGLE_OFF,
+                () -> {
+                    data.setDropMessagesEnabled(!data.isDropMessagesEnabled());
+                    openSettings(player);
+                });
+        add(form, actions, tr(player, "settings.toggle_sound") + " §8["
+                        + tr(player, data.isLevelUpSoundEnabled() ? "settings.enabled" : "settings.disabled") + "§8]",
+                data.isLevelUpSoundEnabled() ? ICON_TOGGLE_ON : ICON_TOGGLE_OFF,
+                () -> {
+                    data.setLevelUpSoundEnabled(!data.isLevelUpSoundEnabled());
+                    openSettings(player);
+                });
+        add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openServicesMenu(player));
+
         handler(form, actions);
         send(player, form.build());
     }
@@ -270,13 +359,21 @@ public class BedrockFormService {
         SimpleForm.Builder form = SimpleForm.builder()
                 .title(tr(player, "help.title"))
                 .content(tr(player, "help.content"));
-        add(form, actions, tr(player, "menu.back"), () -> openMainMenu(player));
+        add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openServicesMenu(player));
         handler(form, actions);
         send(player, form.build());
     }
 
-    private void add(SimpleForm.Builder form, List<Runnable> actions, String label, Runnable action) {
-        form.button(label);
+    // ---------------------------------------------------------------------
+    // Helpers
+    // ---------------------------------------------------------------------
+
+    private void add(SimpleForm.Builder form, List<Runnable> actions, String label, String icon, Runnable action) {
+        if (icon != null) {
+            form.button(label, FormImage.Type.PATH, icon);
+        } else {
+            form.button(label);
+        }
         actions.add(action);
     }
 
@@ -303,15 +400,15 @@ public class BedrockFormService {
         int count = 0;
         for (PrestigePortalManager.PrestigePortal portal : plugin.getPrestigePortalManager().getPortals().values()) {
             if (count > 0) {
-                builder.append(", ");
+                builder.append("§7, ");
             }
-            builder.append("Lv ").append(portal.getLevelRequirement());
+            builder.append("§eLv ").append(portal.getLevelRequirement());
             count++;
             if (count >= 5) {
                 break;
             }
         }
-        return builder.length() == 0 ? "-" : builder.toString();
+        return builder.length() == 0 ? "§7-" : builder.toString();
     }
 
     private String zoneName(int zone) {
@@ -319,7 +416,7 @@ public class BedrockFormService {
         if (entry == null || entry.block == null) {
             return "Zone " + zone;
         }
-        String[] parts = entry.block.name().toLowerCase().split("_");
+        String[] parts = entry.block.name().toLowerCase(Locale.ROOT).split("_");
         StringBuilder builder = new StringBuilder();
         for (String part : parts) {
             if (builder.length() > 0) {
@@ -330,8 +427,17 @@ public class BedrockFormService {
         return builder.toString();
     }
 
+    private String blockIcon(int zone) {
+        FastTPManager.ZoneEntry entry = plugin.getFastTPManager().getZoneEntry(zone);
+        if (entry == null || entry.block == null || entry.block == Material.AIR) {
+            return "textures/items/paper";
+        }
+        String folder = entry.block.isBlock() ? "blocks" : "items";
+        return "textures/" + folder + "/" + entry.block.name().toLowerCase(Locale.ROOT);
+    }
+
     private String tr(Player player, String key, Object... arguments) {
-        return ColorUtil.stripColor(lang.get(player, key, arguments));
+        return lang.get(player, key, arguments);
     }
 
     private void send(Player player, org.geysermc.cumulus.form.Form form) {

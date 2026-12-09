@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.1 - Bedrock form polish
+
+- Rebuilt the Bedrock main menu as colour-coded categories: Progression, Mines & Shop, Services.
+- Added vanilla Bedrock item/block icons to every form button (stats, fast travel, shop, pets, armor, prestige, settings, help, lobby, visibility, close, back).
+- Added per-mine block icons in the fast-travel form.
+- Added `§` colour codes to the English/French form catalogues.
+- Added `lang-version` upgrades so packaged forms replace old uncoloured language files on update.
+- No gameplay or data changes; 2.1.0 saves remain compatible.
+
 ## 2.1.0 - Release candidate
 
 ### Bedrock / Floodgate

@@ -20,7 +20,7 @@ The backend does not run Geyser-Spigot; Bedrock connections are accepted by the 
 | Join / data loading | ✅ | ✅ expected | Floodgate UUIDs are valid Java UUIDs; `PlayerData` is keyed by UUID. |
 | Mining blocks / rewards | ✅ | ✅ expected | Server-side reward calculation is client-independent. |
 | Custom pickaxes/armor/pets | ✅ | ✅ | Items are normal Java items; PDC identity is client-independent. Resource-pack custom models are Geyser-dependent; the plugin does not require a pack for function. |
-| Main menu | DeluxeMenus chest GUI | ✅ native form | `/menu` detects Floodgate players; form buttons cover stats, fast travel, shop, pets, armor, prestige, leaderboards, settings, help, lobby, visibility. |
+| Main menu | DeluxeMenus chest GUI | ✅ native form | `/menu` detects Floodgate players; colour-coded categories cover progression, mines/shop and services, with icons on every button. |
 | Fast travel | 54-slot chest GUI | ✅ native form | Paginated, locked mines show the level requirement; direct `/fasttp zone` still works. |
 | Prestige | chest GUI + `/prestige confirm` | ✅ native form + modal | Portal position is still required; the modal calls the same server-side execution path. |
 | Stats / level | chat + action bar | ✅ native form | Action-bar legacy codes fixed for all clients. |
@@ -45,6 +45,9 @@ Legend: ✅ implemented/tested at the code/startup level; ⚠️ works but is no
 
 2. **Native Cumulus forms**
    - `BedrockFormService` builds `SimpleForm` and `ModalForm` screens.
+   - The main menu is split into three colour-coded categories (Progression, Mines & Shop, Services).
+   - Buttons use vanilla Bedrock texture paths as icons (`textures/items/...`, `textures/blocks/...`).
+   - Form text uses `§` colour codes from `lang/en.yml` and `lang/fr.yml`.
    - Forms use the Cumulus API shipped inside Floodgate 2.2.5 (Cumulus 1.1.2). The plugin compiles against that version as `provided` and does **not** shade it.
    - A form response is handled on the server thread and scheduled one tick later before opening the next form.
 
