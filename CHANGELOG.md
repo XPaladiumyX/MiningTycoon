@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.0-SNAPSHOT (unreleased)
+
+- Added a functional admin player-management screen (levels, prestige, staff mode, teleport) instead of a dead “Click to manage player” entry.
+- Added per-player rebirth completion tracking (`completedRebirths`) with migration from the legacy prestige counter.
+- Added `prestige.one-time-portals` (default true): a portal can only be completed once per player.
+- `/prestige` now marks completed rebirths.
+- Selected for 2.2: retention bundle (contracts, onboarding, config validator) plus Bedrock onboarding/quick actions. Not implemented yet.
+
 ## 2.1.0 - Release candidate
 
 ### Bedrock / Floodgate

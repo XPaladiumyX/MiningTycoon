@@ -144,6 +144,14 @@ public class PrestigePortalManager {
 
         lastPrestigeAttempt.put(uuid, now);
 
+        PlayerData portalData = plugin.getPlayerDataManager().getPlayerData(player);
+        if (plugin.getConfig().getBoolean("prestige.one-time-portals", true)
+                && portalData.isRebirthCompleted(portal.getRebirthNumber())) {
+            player.sendMessage("§c⛔ You have already completed this rebirth portal.");
+            player.sendActionBar(net.kyori.adventure.text.Component.empty());
+            return;
+        }
+
         // Check if player can prestige
         if (!canPrestige(player, portal)) {
             // Player doesn't meet requirements - push them back
@@ -182,6 +190,13 @@ public class PrestigePortalManager {
 
         if (!canPrestige(player, portal)) {
             player.sendMessage("§c⛔ You no longer meet the level requirement!");
+            return;
+        }
+
+        PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
+        if (plugin.getConfig().getBoolean("prestige.one-time-portals", true)
+                && data.isRebirthCompleted(portal.getRebirthNumber())) {
+            player.sendMessage("§c⛔ You have already completed this rebirth portal.");
             return;
         }
 

@@ -2,6 +2,9 @@ package skyxnetwork.miningTycoon.data;
 
 import org.bukkit.Location;
 
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 public class PlayerData {
@@ -12,6 +15,7 @@ public class PlayerData {
     private double experienceNeeded;
     private int prestige;
     private int rebirthPoints;
+    private final Set<Integer> completedRebirths = new HashSet<>();
     private double expMultiplierBonus; // Cumulative from rebirths (e.g., 0.36 = 36%)
     private boolean dropMessagesEnabled;
     private boolean levelUpSoundEnabled;
@@ -94,6 +98,29 @@ public class PlayerData {
 
     public void addRebirthPoints(int amount) {
         this.rebirthPoints += amount;
+    }
+
+    public Set<Integer> getCompletedRebirths() {
+        return new HashSet<>(completedRebirths);
+    }
+
+    public boolean isRebirthCompleted(int rebirthNumber) {
+        return completedRebirths.contains(rebirthNumber);
+    }
+
+    public void markRebirthCompleted(int rebirthNumber) {
+        if (rebirthNumber >= 1 && rebirthNumber <= 5) {
+            completedRebirths.add(rebirthNumber);
+        }
+    }
+
+    public void setCompletedRebirths(Collection<Integer> rebirths) {
+        completedRebirths.clear();
+        for (Integer rebirth : rebirths) {
+            if (rebirth != null && rebirth >= 1 && rebirth <= 5) {
+                completedRebirths.add(rebirth);
+            }
+        }
     }
 
     public boolean isDropMessagesEnabled() {

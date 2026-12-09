@@ -2,6 +2,7 @@ package skyxnetwork.miningTycoon.gui;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -10,6 +11,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
+import org.bukkit.persistence.PersistentDataType;
 import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.data.PlayerData;
 import skyxnetwork.miningTycoon.utils.ItemBuilder;
@@ -20,6 +22,7 @@ import java.util.List;
 public class AdminGUINew implements Listener {
 
     private static MiningTycoon plugin;
+    private static final NamespacedKey ADMIN_TARGET_KEY = new NamespacedKey("miningtycoon", "admin_target");
 
     public AdminGUINew(MiningTycoon plugin) {
         AdminGUINew.plugin = plugin;
@@ -351,7 +354,7 @@ public class AdminGUINew implements Listener {
 
             PlayerData data = plugin.getPlayerDataManager().getPlayerData(onlinePlayer);
 
-            inv.setItem(slot, new ItemBuilder(Material.PLAYER_HEAD)
+            ItemStack head = new ItemBuilder(Material.PLAYER_HEAD)
                     .setName("&e" + onlinePlayer.getName())
                     .setLore(
                             "&7Level: &6" + data.getLevel(),
@@ -360,11 +363,138 @@ public class AdminGUINew implements Listener {
                             "",
                             "&eClick to manage player"
                     )
-                    .build());
+                    .build();
+            org.bukkit.inventory.meta.ItemMeta meta = head.getItemMeta();
+            if (meta != null) {
+                meta.getPersistentDataContainer().set(ADMIN_TARGET_KEY, PersistentDataType.STRING,
+                        onlinePlayer.getUniqueId().toString());
+                head.setItemMeta(meta);
+            }
+            inv.setItem(slot, head);
             slot++;
         }
 
         admin.openInventory(inv);
+    }
+
+    // Manage a single online player
+    public static void openPlayerManage(Player admin, Player target) {
+        PlayerData data = plugin.getPlayerDataManager().getPlayerData(target);
+        Inventory inv = Bukkit.createInventory(null, 36, "§8§lManage " + target.getName());
+
+        inv.setItem(0, new ItemBuilder(Material.ARROW)
+                .setName("&7← Back")
+                .build());
+
+        inv.setItem(10, new ItemBuilder(Material.EXPERIENCE_BOTTLE)
+                .setName("&a&lLevel +10")
+                .setLore("&7Current: &6" + data.getLevel(),
+                        "&7Max: &6" + plugin.getConfig().getInt("settings.max-level", 2100))
+                .build());
+        inv.setItem(11, new ItemBuilder(Material.LIME_DYE)
+                .setName("&a&lLevel +1")
+                .setLore("&7Current: &6" + data.getLevel())
+                .build());
+        inv.setItem(12, new ItemBuilder(Material.RED_DYE)
+                .setName("&c&lLevel -10")
+                .setLore("&7Current: &6" + data.getLevel())
+                .build());
+        inv.setItem(13, new ItemBuilder(Material.BARRIER)
+                .setName("&c&lReset Level")
+                .setLore("&7Set level to 1", "&7and EXP to 0")
+                .build());
+        inv.setItem(14, new ItemBuilder(Material.NETHER_STAR)
+                .setName("&d&lPrestige +1")
+                .setLore("&7Current: &d" + data.getPrestige())
+                .build());
+        inv.setItem(15, new ItemBuilder(Material.TNT)
+                .setName("&c&lReset Prestige")
+                .setLore("&7Set prestige to 0")
+                .build());
+        inv.setItem(16, new ItemBuilder(Material.NAME_TAG)
+                .setName("&e&lToggle Staff Mode")
+                .setLore("&7Current: &f" + data.getPlayerMode(),
+                        "&7Staff mode = no mining rewards")
+                .build());
+        inv.setItem(24, new ItemBuilder(Material.ENDER_PEARL)
+                .setName("&b&lTeleport to Player")
+                .setLore("&7Only works while the target is online")
+                .build());
+        inv.setItem(26, new ItemBuilder(Material.CHEST)
+                .setName("&6&lOnline Players")
+                .setLore("&7Back to the player list")
+                .build());
+
+        admin.openInventory(inv);
+    }
+
+    private static void handlePlayerManageClick(Player admin, String title, int slot) {
+        String targetName = title.substring("§8§lManage ".length());
+        Player target = Bukkit.getPlayerExact(targetName);
+        if (target == null) {
+            admin.sendMessage("§cThat player is no longer online.");
+            openOnlinePlayers(admin);
+            return;
+        }
+
+        PlayerData data = plugin.getPlayerDataManager().getPlayerData(target);
+        int maxLevel = plugin.getConfig().getInt("settings.max-level", 2100);
+
+        switch (slot) {
+            case 0, 26 -> openOnlinePlayers(admin);
+            case 10 -> setLevel(admin, target, data, Math.min(maxLevel, data.getLevel() + 10));
+            case 11 -> setLevel(admin, target, data, Math.min(maxLevel, data.getLevel() + 1));
+            case 12 -> setLevel(admin, target, data, Math.max(1, data.getLevel() - 10));
+            case 13 -> setLevel(admin, target, data, 1);
+            case 14 -> {
+                data.addPrestige(1);
+                plugin.getDataStorage().savePlayerData(target.getUniqueId(), data);
+                admin.sendMessage("§aPrestige of " + target.getName() + " is now " + data.getPrestige() + ".");
+                openPlayerManage(admin, target);
+            }
+            case 15 -> {
+                data.setPrestige(0);
+                plugin.getDataStorage().savePlayerData(target.getUniqueId(), data);
+                admin.sendMessage("§aPrestige of " + target.getName() + " reset to 0.");
+                openPlayerManage(admin, target);
+            }
+            case 16 -> {
+                boolean staff = !data.getPlayerMode().equals("staff");
+                data.setPlayerMode(staff ? "staff" : "player");
+                plugin.getDataStorage().savePlayerData(target.getUniqueId(), data);
+                admin.sendMessage("§a" + target.getName() + " is now in "
+                        + (staff ? "staff" : "player") + " mode.");
+                openPlayerManage(admin, target);
+            }
+            case 24 -> {
+                admin.teleport(target);
+                admin.sendMessage("§aTeleported to " + target.getName() + ".");
+                openPlayerManage(admin, target);
+            }
+            default -> {
+                // Decorative slot.
+            }
+        }
+    }
+
+    private static void setLevel(Player admin, Player target, PlayerData data, int level) {
+        int maxLevel = plugin.getConfig().getInt("settings.max-level", 2100);
+        int clamped = Math.max(1, Math.min(maxLevel, level));
+        data.setLevel(clamped);
+        data.setExperience(0);
+        data.setExperienceNeeded(expNeededForLevel(clamped));
+        plugin.getDataStorage().savePlayerData(target.getUniqueId(), data);
+        admin.sendMessage("§aLevel of " + target.getName() + " set to " + clamped + ".");
+        openPlayerManage(admin, target);
+    }
+
+    private static double expNeededForLevel(int level) {
+        double needed = 100.0;
+        double multiplier = plugin.getConfig().getDouble("settings.level-up-multiplier", 1.06);
+        for (int i = 1; i < level; i++) {
+            needed *= multiplier;
+        }
+        return needed;
     }
 
     // Server Settings
@@ -493,7 +623,26 @@ public class AdminGUINew implements Listener {
         }
         // Online Players
         else if (title.equals("§8§lOnline Players")) {
-            if (slot == 0) openPlayerManagement(player);
+            if (slot == 0) {
+                openPlayerManagement(player);
+                return;
+            }
+            ItemStack clicked = player.getOpenInventory().getTopInventory().getItem(slot);
+            if (clicked == null || clicked.getItemMeta() == null) return;
+            String uuid = clicked.getItemMeta().getPersistentDataContainer()
+                    .get(ADMIN_TARGET_KEY, PersistentDataType.STRING);
+            if (uuid == null) return;
+            Player target = Bukkit.getPlayer(java.util.UUID.fromString(uuid));
+            if (target == null) {
+                player.sendMessage("§cThat player is no longer online.");
+                openOnlinePlayers(player);
+                return;
+            }
+            openPlayerManage(player, target);
+        }
+        // Managed player
+        else if (title.startsWith("§8§lManage ")) {
+            handlePlayerManageClick(player, title, slot);
         }
         // Server Settings
         else if (title.equals("§8§lServer Settings")) {

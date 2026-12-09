@@ -1,6 +1,14 @@
 # MiningTycoon — Bonus Feature Proposals (2.2+)
 
-**Status:** proposals only. Nothing in this file is implemented. Pick priorities with the question forms at the end of the release message.
+**Status:** proposals only. Nothing in this file is implemented in 2.1.0.
+
+## Selection (2026-12-09)
+
+- **2.2 priority:** retention bundle + J2 (Bedrock onboarding) + J3 (Bedrock quick actions).
+- **Deferred to 2.3:** J1 (native shop/pets/armor forms) and K1 (in-game item editor).
+- **Monetization:** none.
+- **2.1.0:** controlled release; manual Java/Bedrock checklist still required.
+- **Verified:** mining already auto-converts blocks to coins (no ore items to sell), so B1 is largely inherent. Rebirth completion tracking and the admin player-management screen were missing; they were added on `feature/retention-2.2` (not deployed to 2.1.0).
 
 Legend: **S** = 1–3 days, **M** = 4–8 days, **L** = 2+ weeks (one developer, including tests).
 
