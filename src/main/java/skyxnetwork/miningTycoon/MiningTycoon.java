@@ -13,6 +13,7 @@ import skyxnetwork.miningTycoon.gui.LeaderboardGUI;
 import skyxnetwork.miningTycoon.gui.MineMasteryGUI;
 import skyxnetwork.miningTycoon.gui.NativeMenuGUI;
 import skyxnetwork.miningTycoon.gui.PetLevelGUI;
+import skyxnetwork.miningTycoon.gui.PickaxeSpecializationGUI;
 import skyxnetwork.miningTycoon.gui.PrestigePortalGUI;
 import skyxnetwork.miningTycoon.listeners.AFKActivityListener;
 import skyxnetwork.miningTycoon.listeners.BlockBreakListener;
@@ -33,6 +34,7 @@ import skyxnetwork.miningTycoon.tasks.AFKCheckTask;
 import skyxnetwork.miningTycoon.tasks.ArmorSetBonusTask;
 import skyxnetwork.miningTycoon.tasks.AutoSaveTask;
 import skyxnetwork.miningTycoon.tasks.LevelCheckTask;
+import skyxnetwork.miningTycoon.tasks.PickaxeSpecializationTask;
 import skyxnetwork.miningTycoon.tasks.RegionTimeTask;
 import skyxnetwork.miningTycoon.config.CommunityGeneratorConfig;
 import skyxnetwork.miningTycoon.utils.ConfigUtil;
@@ -71,6 +73,8 @@ public final class MiningTycoon extends JavaPlugin {
     private PetLevelManager petLevelManager;
     private PetLevelGUI petLevelGUI;
     private ArmorSetBonusManager armorSetBonusManager;
+    private PickaxeSpecializationManager pickaxeSpecializationManager;
+    private PickaxeSpecializationGUI pickaxeSpecializationGUI;
 
     // GUI
     private PrestigePortalGUI prestigePortalGUI;
@@ -115,6 +119,7 @@ public final class MiningTycoon extends JavaPlugin {
         communityGeneratorConfig = new CommunityGeneratorConfig(this);
         collectionLogManager = new CollectionLogManager(this);
         armorSetBonusManager = new ArmorSetBonusManager(this);
+        pickaxeSpecializationManager = new PickaxeSpecializationManager(this);
         leaderboardService = new LeaderboardService(this);
         mineMasteryManager = new MineMasteryManager(this);
         dailyContractManager = new DailyContractManager(this);
@@ -127,6 +132,7 @@ public final class MiningTycoon extends JavaPlugin {
         mineMasteryGUI = new MineMasteryGUI(this);
         dailyContractGUI = new DailyContractGUI(this);
         petLevelGUI = new PetLevelGUI(this);
+        pickaxeSpecializationGUI = new PickaxeSpecializationGUI(this);
         nativeMenuGUI = new NativeMenuGUI(this);
         bedrockSupport = new BedrockSupport(this);
         validationService = new ValidationService(this);
@@ -203,6 +209,7 @@ public final class MiningTycoon extends JavaPlugin {
         pm.registerEvents(mineMasteryGUI, this);
         pm.registerEvents(dailyContractGUI, this);
         pm.registerEvents(petLevelGUI, this);
+        pm.registerEvents(pickaxeSpecializationGUI, this);
         pm.registerEvents(nativeMenuGUI, this);
         pm.registerEvents(new BlockPlaceListener(this), this);
         pm.registerEvents(new AdminGUINew(this), this);
@@ -259,6 +266,7 @@ public final class MiningTycoon extends JavaPlugin {
         getCommand("mastery").setExecutor(new MasteryCommand(this));
         getCommand("contracts").setExecutor(new DailyContractCommand(this));
         getCommand("petlevels").setExecutor(new PetLevelCommand(this));
+        getCommand("specialize").setExecutor(new PickaxeSpecializationCommand(this));
 
         // Permission management
         permissionCommand = new PermissionCommand(this);
@@ -278,6 +286,7 @@ public final class MiningTycoon extends JavaPlugin {
         new AFKRewardTask(this).runTaskTimer(this, 1L, 1L);
         new AFKCheckTask(this).runTaskTimer(this, 20L, 20L);
         new ArmorSetBonusTask(this).runTaskTimer(this, 40L, 20L);
+        new PickaxeSpecializationTask(this).runTaskTimer(this, 40L, 20L);
 
         long autoSaveMinutes = getConfig().getLong("settings.auto-save-minutes", 5L);
         if (autoSaveMinutes > 0) {
@@ -412,5 +421,13 @@ public final class MiningTycoon extends JavaPlugin {
 
     public ArmorSetBonusManager getArmorSetBonusManager() {
         return armorSetBonusManager;
+    }
+
+    public PickaxeSpecializationManager getPickaxeSpecializationManager() {
+        return pickaxeSpecializationManager;
+    }
+
+    public PickaxeSpecializationGUI getPickaxeSpecializationGUI() {
+        return pickaxeSpecializationGUI;
     }
 }

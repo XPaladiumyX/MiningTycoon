@@ -77,6 +77,8 @@ public class AFKRewardTask extends BukkitRunnable {
                             plugin.getArmorSetBonusManager().getBonuses(player);
                     exp *= setBonuses.expMultiplier();
                     money *= setBonuses.moneyMultiplier();
+                    exp *= plugin.getPickaxeSpecializationManager().getExpMultiplier(tool);
+                    money *= plugin.getPickaxeSpecializationManager().getCoinMultiplier(tool);
 
                     data.addExperience(exp);
                     data.addAfkTime(1);

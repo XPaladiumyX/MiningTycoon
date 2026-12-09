@@ -79,6 +79,10 @@ public class NativeMenuGUI implements Listener {
                 .setName("&b&lHelp")
                 .setLore("&7Command list", "&eClick to view")
                 .build());
+        inventory.setItem(31, new ItemBuilder(Material.DIAMOND_PICKAXE)
+                .setName("&d&lPickaxe Specialization")
+                .setLore("&7Choose Fortune or Velocity", "&eClick to open")
+                .build());
         inventory.setItem(32, new ItemBuilder(Material.COMPASS)
                 .setName("&e&lLobby")
                 .setLore("&7Return to the lobby", "&eClick to travel")
@@ -125,6 +129,7 @@ public class NativeMenuGUI implements Listener {
             case 28 -> closeAndRun(player, "leaderboard");
             case 29 -> closeAndRun(player, "petlevels");
             case 30 -> closeAndRun(player, "index");
+            case 31 -> closeAndRun(player, "specialize");
             case 32 -> closeAndRun(player, "lobby");
             case 34 -> closeAndRun(player, "playerhide");
             case 49 -> player.closeInventory();

@@ -130,6 +130,20 @@ public class BedrockSupport {
         }
     }
 
+    public boolean openPickaxeSpecialization(Player player) {
+        if (!isBedrock(player)) {
+            return false;
+        }
+        try {
+            forms.openPickaxeSpecialization(player);
+            return true;
+        } catch (Throwable throwable) {
+            plugin.getLogger().warning("Could not open the Bedrock specialization form for "
+                    + player.getName() + ": " + throwable.getClass().getSimpleName());
+            return false;
+        }
+    }
+
     public boolean openContracts(Player player) {
         if (!isBedrock(player)) {
             return false;

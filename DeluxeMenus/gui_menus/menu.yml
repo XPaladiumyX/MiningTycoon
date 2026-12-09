@@ -164,6 +164,18 @@ items:
     - "&e&lCLICK TO OPEN IT"
     left_click_commands:
       - '[player] petlevels'
+  'specialize':
+    material: DIAMOND_PICKAXE
+    slot: 27
+    item_flags: [HIDE_ATTRIBUTES]
+    display_name: "&dPickaxe Specialization"
+    lore:
+    - "&7Choose Fortune or Velocity"
+    - "&7Build your pickaxe around your playstyle"
+    - ""
+    - "&e&lCLICK TO OPEN IT"
+    left_click_commands:
+      - '[player] specialize'
   'lobby':
     material: compass
     slot: 45

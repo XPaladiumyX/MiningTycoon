@@ -13,6 +13,7 @@ import skyxnetwork.miningTycoon.data.PlayerData;
 import skyxnetwork.miningTycoon.managers.CollectionLogManager;
 import skyxnetwork.miningTycoon.managers.DailyContractManager;
 import skyxnetwork.miningTycoon.managers.LeaderboardService;
+import skyxnetwork.miningTycoon.managers.PickaxeSpecializationManager;
 import skyxnetwork.miningTycoon.managers.FastTPManager;
 import skyxnetwork.miningTycoon.managers.PrestigePortalManager;
 import skyxnetwork.miningTycoon.utils.Lang;
@@ -95,6 +96,8 @@ public class BedrockFormService {
                 () -> openContracts(player));
         add(form, actions, "§d§lPet Levels", ICON_PETS,
                 () -> openPetLevels(player, 0));
+        add(form, actions, "§d§lPickaxe Specialization", ICON_MASTERY,
+                () -> openPickaxeSpecialization(player));
         add(form, actions, tr(player, "menu.mines"), ICON_MINES,
                 () -> openMinesMenu(player));
         add(form, actions, tr(player, "menu.services"), ICON_SERVICES,
@@ -123,6 +126,8 @@ public class BedrockFormService {
         add(form, actions, tr(player, "menu.prestige"), ICON_PRESTIGE, () -> openPrestige(player));
         add(form, actions, "§b§lDaily Contracts", ICON_CONTRACTS, () -> openContracts(player));
         add(form, actions, "§d§lPet Levels", ICON_PETS, () -> openPetLevels(player, 0));
+        add(form, actions, "§d§lPickaxe Specialization", ICON_MASTERY,
+                () -> openPickaxeSpecialization(player));
         add(form, actions, tr(player, "menu.leaderboard"), ICON_LEADERBOARD, () -> openLeaderboard(player));
         add(form, actions, "§b§lMine Mastery", ICON_MASTERY, () -> openMastery(player, 0));
         add(form, actions, tr(player, "collection.title"), ICON_HELP, () -> openCollection(player));
@@ -193,6 +198,62 @@ public class BedrockFormService {
         add(form, actions, tr(player, "menu.prestige"), ICON_PRESTIGE, () -> openPrestige(player));
         add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openProgressionMenu(player));
 
+        handler(form, actions);
+        send(player, form.build());
+    }
+
+    public void openPickaxeSpecialization(Player player) {
+        ItemStack tool = player.getInventory().getItemInMainHand();
+        String pickaxeId = plugin.getItemManager().getPickaxeId(tool);
+        if (pickaxeId == null) {
+            player.sendMessage("§cHold a MiningTycoon pickaxe in your main hand.");
+            return;
+        }
+        PickaxeSpecializationManager manager = plugin.getPickaxeSpecializationManager();
+        PickaxeSpecializationManager.Type current = manager.getType(tool);
+        String toolName = plugin.getCollectionLogManager().prettyItemName(tool);
+        List<Runnable> actions = new ArrayList<>();
+        SimpleForm.Builder form = SimpleForm.builder()
+                .title("§d§lPickaxe Specialization")
+                .content("§7Held: §f" + toolName
+                        + "\n§7Current: " + (current == PickaxeSpecializationManager.Type.NONE
+                        ? "§8None" : "§d" + current.label())
+                        + "\n\n§7Choose a branch. You can switch at any time."
+                        + "\n§7The choice is stored on the pickaxe.");
+
+        String fortunePrefix = current == PickaxeSpecializationManager.Type.FORTUNE ? "§a✓ " : "§6";
+        add(form, actions, fortunePrefix + "§lFortune §8| §7+"
+                        + NumberFormatter.format(manager.getFortuneExpPercent()) + "% EXP, +"
+                        + NumberFormatter.format(manager.getFortuneCoinPercent()) + "% coins",
+                "textures/items/gold_ingot", () -> {
+                    ItemStack held = player.getInventory().getItemInMainHand();
+                    if (plugin.getItemManager().getPickaxeId(held) == null) {
+                        player.sendMessage("§cHold a MiningTycoon pickaxe in your main hand.");
+                        return;
+                    }
+                    manager.setType(held, PickaxeSpecializationManager.Type.FORTUNE);
+                    player.getInventory().setItemInMainHand(held);
+                    player.sendMessage("§d§lSPECIALIZATION §8» §fYour pickaxe is now §dFortune§f.");
+                    openPickaxeSpecialization(player);
+                });
+
+        String velocityPrefix = current == PickaxeSpecializationManager.Type.VELOCITY ? "§a✓ " : "§b";
+        add(form, actions, velocityPrefix + "§lVelocity §8| §7Haste "
+                        + manager.getVelocityHasteName() + ", +"
+                        + NumberFormatter.format(manager.getVelocityVeinChance()) + "% VeinMiner",
+                "textures/items/feather", () -> {
+                    ItemStack held = player.getInventory().getItemInMainHand();
+                    if (plugin.getItemManager().getPickaxeId(held) == null) {
+                        player.sendMessage("§cHold a MiningTycoon pickaxe in your main hand.");
+                        return;
+                    }
+                    manager.setType(held, PickaxeSpecializationManager.Type.VELOCITY);
+                    player.getInventory().setItemInMainHand(held);
+                    player.sendMessage("§d§lSPECIALIZATION §8» §fYour pickaxe is now §dVelocity§f.");
+                    openPickaxeSpecialization(player);
+                });
+
+        add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openProgressionMenu(player));
         handler(form, actions);
         send(player, form.build());
     }

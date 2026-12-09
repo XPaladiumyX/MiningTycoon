@@ -376,6 +376,16 @@ mines:
       exp: 16200
       money: 13300
 
+# Pickaxe specializations. Fortune focuses on rewards and lucky drops,
+# Velocity focuses on mining speed and VeinMiner.
+pickaxe-specialization:
+  enabled: true
+  fortune-exp-multiplier: 1.10
+  fortune-coin-multiplier: 1.30
+  fortune-lucky-chance: 10.0
+  velocity-haste-level: 1
+  velocity-vein-chance: 15.0
+
 # Armor set bonuses for wearing 2 or 3 matching pieces. Sets cycle through
 # Fortune (EXP), Greed (coins), Haste and Lucky roles.
 armor-sets:

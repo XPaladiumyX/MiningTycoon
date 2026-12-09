@@ -203,7 +203,15 @@ public class ItemManager {
     // Getters
     public ItemStack getPickaxe(String id) {
         ItemStack item = pickaxes.get(id);
-        return item != null ? item.clone() : null;
+        if (item == null) {
+            return null;
+        }
+        ItemStack clone = item.clone();
+        PickaxeSpecializationManager specializationManager = plugin.getPickaxeSpecializationManager();
+        if (specializationManager != null) {
+            specializationManager.applyLore(clone);
+        }
+        return clone;
     }
 
     public ItemStack getArmor(String id) {
@@ -744,6 +752,10 @@ public class ItemManager {
         String pickaxeId = getPickaxeId(item);
         if (pickaxeId != null) {
             rewriteExpLore(item, getPickaxeExpBonus(pickaxeId));
+            PickaxeSpecializationManager specializationManager = plugin.getPickaxeSpecializationManager();
+            if (specializationManager != null) {
+                specializationManager.applyLore(item);
+            }
             return;
         }
         String armorId = getArmorId(item);

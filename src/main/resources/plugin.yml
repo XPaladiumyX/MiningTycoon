@@ -1,5 +1,5 @@
 name: MiningTycoon
-version: '2.7.0'
+version: '2.8.0'
 main: skyxnetwork.miningTycoon.MiningTycoon
 api-version: '1.21'
 prefix: MiningTycoon
@@ -84,6 +84,12 @@ commands:
     aliases: [ petlvl, petprogress ]
     permission: miningtycoon.petlevels
 
+  specialize:
+    description: Choose a pickaxe specialization
+    usage: /specialize
+    aliases: [ spec, pickaxespec ]
+    permission: miningtycoon.specialize
+
   leveladmin:
     description: Manage player levels
     usage: /leveladmin <set/reset> <player> [level]
@@ -166,6 +172,10 @@ permissions:
 
   miningtycoon.petlevels:
     description: Access to pet levels and evolution
+    default: true
+
+  miningtycoon.specialize:
+    description: Access to pickaxe specializations
     default: true
 
   miningtycoon.admin:

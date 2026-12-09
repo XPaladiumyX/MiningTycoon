@@ -41,6 +41,7 @@ public class IndexCommand implements CommandExecutor {
         player.sendMessage("§e/booststatus §7- Show if a Global Boost is active");
         player.sendMessage("§e/contracts §7Daily contracts and bonus");
         player.sendMessage("§e/petlevels §7Pet levels and evolution");
+        player.sendMessage("§e/specialize §7Pickaxe specializations");
         player.sendMessage("§8§m-----------------------------");
 
         return true;

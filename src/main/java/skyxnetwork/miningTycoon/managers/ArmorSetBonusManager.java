@@ -37,6 +37,7 @@ public class ArmorSetBonusManager {
     }
 
     private static final String LORE_MARKER = "§d§lSET BONUS";
+    private static final String LORE_FOOTER = "§8§m             ";
 
     private final MiningTycoon plugin;
     private boolean enabled = true;
@@ -209,13 +210,24 @@ public class ArmorSetBonusManager {
             }
         }
         if (marker >= 0) {
+            int end = -1;
+            for (int i = marker + 1; i < lore.size(); i++) {
+                if (LORE_FOOTER.equals(lore.get(i))) {
+                    end = i;
+                    break;
+                }
+            }
+            if (end < 0) {
+                end = lore.size() - 1;
+            }
             int start = marker > 0 && (lore.get(marker - 1) == null || lore.get(marker - 1).isBlank())
                     ? marker - 1 : marker;
-            lore.subList(start, lore.size()).clear();
+            lore.subList(start, end + 1).clear();
         }
         lore.add("");
         lore.add(LORE_MARKER);
         lore.addAll(descriptionLines(index));
+        lore.add(LORE_FOOTER);
         meta.setLore(lore);
         item.setItemMeta(meta);
     }

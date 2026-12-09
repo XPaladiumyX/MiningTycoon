@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.8.0 - Pickaxe specializations (P1-6)
+
+- Added Fortune and Velocity pickaxe specializations.
+- Fortune grants +10% EXP, +30% coins and +10% Lucky Drop chance.
+- Velocity keeps Haste I active while held and adds +15% VeinMiner chance.
+- Velocity grants VeinMiner I when the pickaxe has no VeinMiner enchant.
+- Specialization is stored on the pickaxe, so trade and auction storage keep it.
+- Added `/specialize` (`/spec`, `/pickaxespec`) with a Java GUI and Bedrock form.
+- Added menu buttons and pickaxe lore for the active specialization.
+- Specializations can be switched freely.
+
 ## 2.7.0 - Armor set bonuses (P1-5)
 
 - Added 2-piece and 3-piece bonuses for every configured armor set.

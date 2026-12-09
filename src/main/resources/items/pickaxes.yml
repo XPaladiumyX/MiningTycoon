@@ -796,3 +796,232 @@ ultimate_pickaxe:
   haste: "3,30"
   tempo: 5
   godPick: 1
+
+# === INFINITY TIER ===
+god_forge:
+  material: NETHERITE_PICKAXE
+  customModelData: 1262
+  name: "§c§lGod Forge"
+  lore:
+    - "§8Pickaxe"
+    - ""
+    - "§d§lBonus:"
+    - "§8« §3+2,500,000✦ §8| §6+2,000,000⛁ §8»"
+    - ""
+    - "§9Tempo V"
+    - "§7Reduces §6Community Generator §7cooldown by §a100%"
+    - ""
+    - "§1Efficiency V"
+    - "§7Increases §6Mining Speed §7by §a200%"
+    - ""
+    - "§bHaste III (60s)"
+    - "§a50% §7Chance to apply §eHaste 3 (60s) §7while mining"
+    - ""
+    - "§eLucky Miner V"
+    - "§a80% §7Chance to earn double XP & money while mining"
+    - ""
+    - "§cGodPick"
+    - "§a100% §7Chance to earn §cTriple §7XP & money while mining"
+    - ""
+    - "§dVeinMiner IV"
+    - "§a75% §7Chance to mine a §63x3 §7area"
+    - ""
+    - "§4§lINFINITY"
+  expBonus: 2500000
+  moneyBonus: 2000000
+  efficiency: 5
+  luckyMiner: 5
+  haste: "3,60"
+  tempo: 5
+  godPick: 1
+  veinMiner: 4
+
+astral_edge:
+  material: NETHERITE_PICKAXE
+  customModelData: 1263
+  name: "§d§lAstral Edge"
+  lore:
+    - "§8Pickaxe"
+    - ""
+    - "§d§lBonus:"
+    - "§8« §3+5,000,000✦ §8| §6+4,200,000⛁ §8»"
+    - ""
+    - "§9Tempo V"
+    - "§7Reduces §6Community Generator §7cooldown by §a100%"
+    - ""
+    - "§1Efficiency V"
+    - "§7Increases §6Mining Speed §7by §a200%"
+    - ""
+    - "§bHaste III (60s)"
+    - "§a50% §7Chance to apply §eHaste 3 (60s) §7while mining"
+    - ""
+    - "§eLucky Miner V"
+    - "§a80% §7Chance to earn double XP & money while mining"
+    - ""
+    - "§cGodPick"
+    - "§a100% §7Chance to earn §cTriple §7XP & money while mining"
+    - ""
+    - "§dVeinMiner IV"
+    - "§a75% §7Chance to mine a §63x3 §7area"
+    - ""
+    - "§4§lINFINITY"
+  expBonus: 5000000
+  moneyBonus: 4200000
+  efficiency: 5
+  luckyMiner: 5
+  haste: "3,60"
+  tempo: 5
+  godPick: 1
+  veinMiner: 4
+
+quantum_core:
+  material: NETHERITE_PICKAXE
+  customModelData: 1264
+  name: "§b§lQuantum Core"
+  lore:
+    - "§8Pickaxe"
+    - ""
+    - "§d§lBonus:"
+    - "§8« §3+10,000,000✦ §8| §6+8,500,000⛁ §8»"
+    - ""
+    - "§9Tempo V"
+    - "§7Reduces §6Community Generator §7cooldown by §a100%"
+    - ""
+    - "§1Efficiency V"
+    - "§7Increases §6Mining Speed §7by §a200%"
+    - ""
+    - "§bHaste III (60s)"
+    - "§a50% §7Chance to apply §eHaste 3 (60s) §7while mining"
+    - ""
+    - "§eLucky Miner V"
+    - "§a80% §7Chance to earn double XP & money while mining"
+    - ""
+    - "§cGodPick"
+    - "§a100% §7Chance to earn §cTriple §7XP & money while mining"
+    - ""
+    - "§dVeinMiner IV"
+    - "§a75% §7Chance to mine a §63x3 §7area"
+    - ""
+    - "§4§lINFINITY"
+  expBonus: 10000000
+  moneyBonus: 8500000
+  efficiency: 5
+  luckyMiner: 5
+  haste: "3,60"
+  tempo: 5
+  godPick: 1
+  veinMiner: 4
+
+galactic_reaper:
+  material: NETHERITE_PICKAXE
+  customModelData: 1265
+  name: "§6§lGalactic Reaper"
+  lore:
+    - "§8Pickaxe"
+    - ""
+    - "§d§lBonus:"
+    - "§8« §3+22,000,000✦ §8| §6+18,500,000⛁ §8»"
+    - ""
+    - "§9Tempo V"
+    - "§7Reduces §6Community Generator §7cooldown by §a100%"
+    - ""
+    - "§1Efficiency V"
+    - "§7Increases §6Mining Speed §7by §a200%"
+    - ""
+    - "§bHaste III (60s)"
+    - "§a50% §7Chance to apply §eHaste 3 (60s) §7while mining"
+    - ""
+    - "§eLucky Miner V"
+    - "§a80% §7Chance to earn double XP & money while mining"
+    - ""
+    - "§cGodPick"
+    - "§a100% §7Chance to earn §cTriple §7XP & money while mining"
+    - ""
+    - "§dVeinMiner IV"
+    - "§a75% §7Chance to mine a §63x3 §7area"
+    - ""
+    - "§4§lINFINITY"
+  expBonus: 22000000
+  moneyBonus: 18500000
+  efficiency: 5
+  luckyMiner: 5
+  haste: "3,60"
+  tempo: 5
+  godPick: 1
+  veinMiner: 4
+
+void_annihilator:
+  material: NETHERITE_PICKAXE
+  customModelData: 1266
+  name: "§5§lVoid Annihilator"
+  lore:
+    - "§8Pickaxe"
+    - ""
+    - "§d§lBonus:"
+    - "§8« §3+50,000,000✦ §8| §6+42,000,000⛁ §8»"
+    - ""
+    - "§9Tempo V"
+    - "§7Reduces §6Community Generator §7cooldown by §a100%"
+    - ""
+    - "§1Efficiency V"
+    - "§7Increases §6Mining Speed §7by §a200%"
+    - ""
+    - "§bHaste III (60s)"
+    - "§a50% §7Chance to apply §eHaste 3 (60s) §7while mining"
+    - ""
+    - "§eLucky Miner V"
+    - "§a80% §7Chance to earn double XP & money while mining"
+    - ""
+    - "§cGodPick"
+    - "§a100% §7Chance to earn §cTriple §7XP & money while mining"
+    - ""
+    - "§dVeinMiner V"
+    - "§a100% §7Chance to mine a §63x3 §7area"
+    - ""
+    - "§4§lINFINITY"
+  expBonus: 50000000
+  moneyBonus: 42000000
+  efficiency: 5
+  luckyMiner: 5
+  haste: "3,60"
+  tempo: 5
+  godPick: 1
+  veinMiner: 5
+
+omniscient:
+  material: NETHERITE_PICKAXE
+  customModelData: 1267
+  name: "§f§l§kO§r §c§lOmniscient §f§l§kO"
+  lore:
+    - "§8Pickaxe"
+    - ""
+    - "§d§lBonus:"
+    - "§8« §3+120,000,000✦ §8| §6+100,000,000⛁ §8»"
+    - ""
+    - "§9Tempo V"
+    - "§7Reduces §6Community Generator §7cooldown by §a100%"
+    - ""
+    - "§1Efficiency V"
+    - "§7Increases §6Mining Speed §7by §a200%"
+    - ""
+    - "§bHaste III (60s)"
+    - "§a50% §7Chance to apply §eHaste 3 (60s) §7while mining"
+    - ""
+    - "§eLucky Miner V"
+    - "§a80% §7Chance to earn double XP & money while mining"
+    - ""
+    - "§cGodPick"
+    - "§a100% §7Chance to earn §cTriple §7XP & money while mining"
+    - ""
+    - "§dVeinMiner V"
+    - "§a100% §7Chance to mine a §63x3 §7area"
+    - ""
+    - "§4§kO§r §4§lINFINITY §4§kO"
+  expBonus: 120000000
+  moneyBonus: 100000000
+  efficiency: 5
+  luckyMiner: 5
+  haste: "3,60"
+  tempo: 5
+  godPick: 1
+  veinMiner: 5

@@ -1,6 +1,6 @@
 # MiningTycoon Plugin Documentation
 
-**Version:** 2.7.0  
+**Version:** 2.8.0  
 **Author:** XPaladiumyX  
 **Website:** skyxnetwork.net  
 **API version:** 1.21  
@@ -74,7 +74,7 @@ skyxnetwork.miningTycoon/
 - Writes go to a temporary file and are moved atomically over the target.
 - The periodic autosave takes a snapshot on the server thread and writes on a single background IO thread.
 - Corrupt files are moved to `{uuid}.yml.corrupt-{timestamp}` instead of being overwritten silently.
-- `database.type: yaml` is the supported backend in 2.7.0. The `database.mysql` block is reserved and currently unused.
+- `database.type: yaml` is the supported backend in 2.8.0. The `database.mysql` block is reserved and currently unused.
 
 ---
 
@@ -159,6 +159,18 @@ Wearing two or three pieces of the same armor set unlocks a set bonus:
 - Armor lore and the Collection Log show the 2-piece and 3-piece bonuses and the equipped piece count.
 - Because bonuses are based on equipped pieces, traded armor keeps its value.
 - Percentages are configurable under `armor-sets` in `config.yml`.
+
+### 3.0.6 Pickaxe Specializations
+
+Hold a MiningTycoon pickaxe and run `/specialize` (or `/spec`, `/pickaxespec`) to choose a branch:
+
+- **Fortune**: +10% EXP, +30% coins and +10% Lucky Drop chance.
+- **Velocity**: Haste I while the pickaxe is held and +15% VeinMiner chance.
+- Velocity grants VeinMiner I if the pickaxe does not already have VeinMiner.
+- Specialization is stored on the pickaxe item, so trade and auction storage keep it.
+- Specializations can be switched freely and are only active while the pickaxe is held.
+- Java gets a chest GUI; Bedrock gets a native form.
+- Values are configurable under `pickaxe-specialization` in `config.yml`.
 
 ### 3.1 Levels and rewards
 
@@ -249,6 +261,7 @@ Enchant-like upgrades are stored in lore for backward compatibility: Tempo, Vein
 | `/contracts` (`/daily`, `/dc`) | Three daily contracts, claimable rewards and a completion bonus. Java GUI and Bedrock form. |
 | `/petlevels` (`/petlvl`, `/petprogress`) | Pet levels, evolution stages and effective bonuses. Java GUI and Bedrock form. |
 | Armor sets | Two or three matching pieces grant EXP, coin, Haste or Lucky bonuses. Shown in armor lore and the Collection Log. |
+| `/specialize` (`/spec`, `/pickaxespec`) | Choose Fortune or Velocity for the held pickaxe. Java GUI and Bedrock form. |
 
 ### Admin commands
 
@@ -342,7 +355,7 @@ zones:
 
 ```yaml
 database:
-  type: "yaml"   # only YAML is implemented in 2.7.0
+  type: "yaml"   # only YAML is implemented in 2.8.0
 ```
 
 Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on first start. They can be edited and are reloaded on restart (not by `/miningtycoon reload`).
@@ -361,7 +374,7 @@ Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on 
   - settings (drop messages/level-up sound)
   - leaderboard
   - help
-- Shop, pets and armor buttons open the existing DeluxeMenus chest GUIs; Geyser translates those container UIs. A fully native shop form is not included in 2.7.0.
+- Shop, pets and armor buttons open the existing DeluxeMenus chest GUIs; Geyser translates those container UIs. A fully native shop form is not included in 2.8.0.
 - Java players keep DeluxeMenus when installed; if DeluxeMenus is absent, `/menu` uses the built-in native chest menu.
 - Forms use English or French text based on `settings.language`; clients can still use the chest GUI fallback.
 - See `BEDROCK_REPORT.md` for the compatibility matrix and manual test checklist.
@@ -459,6 +472,6 @@ Useful placeholders:
 mvn clean package
 ```
 
-The shaded JAR is `target/MiningTycoon-2.7.0.jar`. Floodgate/Cumulus are `provided` and must not be shaded; Floodgate supplies the Cumulus classes at runtime.
+The shaded JAR is `target/MiningTycoon-2.8.0.jar`. Floodgate/Cumulus are `provided` and must not be shaded; Floodgate supplies the Cumulus classes at runtime.
 
-Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-2.7.0-deploy-20261209/`.
+Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-2.8.0-deploy-20261209/`.
