@@ -6,45 +6,93 @@ import skyxnetwork.miningTycoon.MiningTycoon;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
+/**
+ * YAML player-data storage with atomic writes and a single background writer.
+ *
+ * <p>Player objects are only read on the server thread. A snapshot is taken before
+ * handing work to the IO thread, so a slow disk never blocks the tick loop and a
+ * crash during a write cannot leave a half-written player file.</p>
+ */
 public class DataStorage {
 
     private final MiningTycoon plugin;
     private final File dataFolder;
+    private final ExecutorService ioExecutor;
 
     public DataStorage(MiningTycoon plugin) {
         this.plugin = plugin;
         this.dataFolder = new File(plugin.getDataFolder(), "playerdata");
-        if (!dataFolder.exists()) {
-            dataFolder.mkdirs();
+        if (!dataFolder.exists() && !dataFolder.mkdirs()) {
+            plugin.getLogger().warning("Could not create playerdata directory: " + dataFolder);
         }
+        this.ioExecutor = Executors.newSingleThreadExecutor(runnable -> {
+            Thread thread = new Thread(runnable, "MiningTycoon-Data-IO");
+            thread.setDaemon(true);
+            return thread;
+        });
     }
 
+    /**
+     * Synchronously saves a player. Used on quit and shutdown where the write must
+     * be visible before the process exits.
+     */
     public void savePlayerData(UUID uuid, PlayerData data) {
-        File file = new File(dataFolder, uuid.toString() + ".yml");
-        FileConfiguration config = YamlConfiguration.loadConfiguration(file);
+        write(uuid, snapshot(data));
+    }
 
-        config.set("level", data.getLevel());
-        config.set("experience", data.getExperience());
-        config.set("experienceNeeded", data.getExperienceNeeded());
-        config.set("prestige", data.getPrestige());
-        config.set("rebirthPoints", data.getRebirthPoints());
-        config.set("expMultiplierBonus", data.getExpMultiplierBonus());
-        config.set("dropMessagesEnabled", data.isDropMessagesEnabled());
-        config.set("levelUpSoundEnabled", data.isLevelUpSoundEnabled());
-        config.set("playerMode", data.getPlayerMode());
-        config.set("afkTime", data.getAfkTime());
-        config.set("totalMoneyEarned", data.getTotalMoneyEarned());
-        config.set("lastKnownBalance", data.getLastKnownBalance());
-        config.set("totalZentiumEarned", data.getTotalZentiumEarned());
-        config.set("lastKnownZentium", data.getLastKnownZentium());
+    /**
+     * Saves every loaded player on the calling thread. Used on shutdown/reload.
+     */
+    public void saveAllData() {
+        for (PlayerData data : new ArrayList<>(plugin.getPlayerDataManager().getAllPlayerData().values())) {
+            write(data.getUuid(), snapshot(data));
+        }
+        plugin.getLogger().info("Saved all player data");
+    }
 
+    /**
+     * Saves every loaded player on the background IO thread.
+     */
+    public void saveAllDataAsync() {
+        List<PendingWrite> writes = new ArrayList<>();
+        for (PlayerData data : new ArrayList<>(plugin.getPlayerDataManager().getAllPlayerData().values())) {
+            writes.add(new PendingWrite(data.getUuid(), snapshot(data)));
+        }
+        if (writes.isEmpty()) {
+            return;
+        }
+        ioExecutor.execute(() -> {
+            for (PendingWrite write : writes) {
+                write(write.uuid(), write.snapshot());
+            }
+        });
+    }
+
+    /**
+     * Stops the IO thread after queued writes finish. Call before the final
+     * synchronous save during shutdown.
+     */
+    public void shutdown() {
+        ioExecutor.shutdown();
         try {
-            config.save(file);
-        } catch (IOException e) {
-            plugin.getLogger().severe("Could not save player data for " + uuid);
-            e.printStackTrace();
+            if (!ioExecutor.awaitTermination(5, TimeUnit.SECONDS)) {
+                plugin.getLogger().warning("Player-data IO thread did not finish within 5 seconds.");
+                ioExecutor.shutdownNow();
+            }
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            ioExecutor.shutdownNow();
         }
     }
 
@@ -54,7 +102,13 @@ public class DataStorage {
             return new PlayerData(uuid);
         }
 
-        FileConfiguration config = YamlConfiguration.loadConfiguration(file);
+        FileConfiguration config;
+        try {
+            config = YamlConfiguration.loadConfiguration(file);
+        } catch (RuntimeException exception) {
+            quarantine(file, uuid);
+            return new PlayerData(uuid);
+        }
         PlayerData data = new PlayerData(uuid);
 
         data.setLevel(config.getInt("level", 1));
@@ -75,15 +129,8 @@ public class DataStorage {
         return data;
     }
 
-    public void saveAllData() {
-        for (PlayerData data : plugin.getPlayerDataManager().getAllPlayerData().values()) {
-            savePlayerData(data.getUuid(), data);
-        }
-        plugin.getLogger().info("Saved all player data");
-    }
-
     public void loadAllData() {
-        // Data is loaded on player join
+        // Data is loaded on player join.
         plugin.getLogger().info("Player data will be loaded on join");
     }
 
@@ -102,9 +149,97 @@ public class DataStorage {
                     count++;
                 }
             } catch (IllegalArgumentException e) {
-                // Invalid UUID file name
+                // Invalid UUID file name.
             }
         }
         plugin.getLogger().info("Preloaded " + count + " offline player data files for leaderboards");
+    }
+
+    private void quarantine(File file, UUID uuid) {
+        File broken = new File(dataFolder, uuid + ".yml.corrupt-" + System.currentTimeMillis());
+        try {
+            Files.move(file.toPath(), broken.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            plugin.getLogger().severe("Corrupt player data quarantined: " + broken.getName());
+        } catch (IOException exception) {
+            plugin.getLogger().severe("Could not quarantine corrupt player data for " + uuid);
+        }
+    }
+
+    private PlayerSnapshot snapshot(PlayerData data) {
+        return new PlayerSnapshot(
+                data.getLevel(),
+                data.getExperience(),
+                data.getExperienceNeeded(),
+                data.getPrestige(),
+                data.getRebirthPoints(),
+                data.getExpMultiplierBonus(),
+                data.isDropMessagesEnabled(),
+                data.isLevelUpSoundEnabled(),
+                data.getPlayerMode(),
+                data.getAfkTime(),
+                data.getTotalMoneyEarned(),
+                data.getLastKnownBalance(),
+                data.getTotalZentiumEarned(),
+                data.getLastKnownZentium()
+        );
+    }
+
+    private void write(UUID uuid, PlayerSnapshot snapshot) {
+        File file = new File(dataFolder, uuid.toString() + ".yml");
+        File temporary = new File(dataFolder, uuid.toString() + ".yml.tmp");
+
+        // Load first so unknown/custom keys written by older versions are preserved.
+        FileConfiguration config = YamlConfiguration.loadConfiguration(file);
+        config.set("level", snapshot.level());
+        config.set("experience", snapshot.experience());
+        config.set("experienceNeeded", snapshot.experienceNeeded());
+        config.set("prestige", snapshot.prestige());
+        config.set("rebirthPoints", snapshot.rebirthPoints());
+        config.set("expMultiplierBonus", snapshot.expMultiplierBonus());
+        config.set("dropMessagesEnabled", snapshot.dropMessagesEnabled());
+        config.set("levelUpSoundEnabled", snapshot.levelUpSoundEnabled());
+        config.set("playerMode", snapshot.playerMode());
+        config.set("afkTime", snapshot.afkTime());
+        config.set("totalMoneyEarned", snapshot.totalMoneyEarned());
+        config.set("lastKnownBalance", snapshot.lastKnownBalance());
+        config.set("totalZentiumEarned", snapshot.totalZentiumEarned());
+        config.set("lastKnownZentium", snapshot.lastKnownZentium());
+
+        try {
+            config.save(temporary);
+            moveAtomically(temporary.toPath(), file.toPath());
+        } catch (IOException exception) {
+            plugin.getLogger().severe("Could not save player data for " + uuid + ": " + exception.getMessage());
+            temporary.delete();
+        }
+    }
+
+    private void moveAtomically(Path source, Path target) throws IOException {
+        try {
+            Files.move(source, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException unsupported) {
+            Files.move(source, target, StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+
+    private record PendingWrite(UUID uuid, PlayerSnapshot snapshot) {
+    }
+
+    private record PlayerSnapshot(
+            int level,
+            double experience,
+            double experienceNeeded,
+            int prestige,
+            int rebirthPoints,
+            double expMultiplierBonus,
+            boolean dropMessagesEnabled,
+            boolean levelUpSoundEnabled,
+            String playerMode,
+            long afkTime,
+            double totalMoneyEarned,
+            double lastKnownBalance,
+            double totalZentiumEarned,
+            double lastKnownZentium
+    ) {
     }
 }

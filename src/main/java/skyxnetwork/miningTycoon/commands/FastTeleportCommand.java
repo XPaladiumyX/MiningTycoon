@@ -40,6 +40,11 @@ public class FastTeleportCommand implements CommandExecutor {
         Player player = (Player) sender;
 
         if (args.length == 0) {
+            if (plugin.getBedrockSupport() != null
+                    && plugin.getBedrockSupport().isBedrock(player)
+                    && plugin.getBedrockSupport().openFastTravel(player, 0)) {
+                return true;
+            }
             openFastTPGUI(player, 0);
             return true;
         }

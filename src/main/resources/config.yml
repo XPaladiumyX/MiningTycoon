@@ -14,10 +14,25 @@ settings:
   world-name: "mining_tycoon"
   max-level: 2100
   level-up-multiplier: 1.06
+  # Periodic player-data flush. 0 disables the task (quit/shutdown saves always run).
+  auto-save-minutes: 5
+  # When false, creative-mode players do not earn EXP/coins from mine blocks.
+  rewards-in-creative: false
+  # Default language for plugin messages and Bedrock forms: en or fr.
+  language: "en"
   spawn-location:
     x: -36.5
     y: 124
     z: 16.5
+
+# Bedrock cross-play settings.
+bedrock:
+  # Native Floodgate/Cumulus forms for Bedrock players.
+  enabled: true
+  # Bedrock players get forms instead of chest GUIs where the plugin owns the UI.
+  use-forms: true
+  # Zones displayed per page in the Bedrock fast-travel form.
+  zones-per-page: 8
 
 economy:
   use-commands: true

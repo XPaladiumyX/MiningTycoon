@@ -33,7 +33,7 @@ public class PlayerMoveListener implements Listener {
 
     public PlayerMoveListener(MiningTycoon plugin) {
         this.plugin = plugin;
-        this.worldGuardManager = new WorldGuardManager(plugin);
+        this.worldGuardManager = plugin.getWorldGuardManager();
         this.areaGateManager = plugin.getAreaGateManager();
     }
 
@@ -42,6 +42,11 @@ public class PlayerMoveListener implements Listener {
         if (event.getFrom().getBlockX() == event.getTo().getBlockX() &&
                 event.getFrom().getBlockY() == event.getTo().getBlockY() &&
                 event.getFrom().getBlockZ() == event.getTo().getBlockZ()) {
+            return;
+        }
+
+        String worldName = plugin.getConfig().getString("settings.world-name", "mining_tycoon");
+        if (event.getTo().getWorld() == null || !event.getTo().getWorld().getName().equals(worldName)) {
             return;
         }
 
@@ -100,8 +105,9 @@ public class PlayerMoveListener implements Listener {
             }
 
             long now = System.currentTimeMillis();
+            long pushCooldown = plugin.getConfig().getLong("zones.push-delay", PUSH_COOLDOWN);
 
-            if (!lastPushTime.containsKey(uuid) || now - lastPushTime.get(uuid) > PUSH_COOLDOWN) {
+            if (!lastPushTime.containsKey(uuid) || now - lastPushTime.get(uuid) > pushCooldown) {
                 lastPushTime.put(uuid, now);
 
                 Location safe = data.getLastSafeLocation();
@@ -119,9 +125,13 @@ public class PlayerMoveListener implements Listener {
                 int count = pushCount.getOrDefault(uuid, 0) + 1;
                 pushCount.put(uuid, count);
 
-                if (count >= MAX_PUSHES) {
+                int maxPushes = plugin.getConfig().getInt("zones.max-pushes", MAX_PUSHES);
+                if (count >= maxPushes) {
                     player.sendMessage("§cYou were teleported to spawn after too many attempts in a restricted area!");
-                    player.teleport(getSpawnLocation());
+                    Location spawn = getSpawnLocation();
+                    if (spawn != null) {
+                        player.teleport(spawn);
+                    }
                     pushCount.remove(uuid);
                     lastWarning.remove(uuid);
                 }
@@ -209,10 +219,13 @@ public class PlayerMoveListener implements Listener {
                 gatePushCount.put(uuid, count);
 
                 if (count >= maxPushes) {
-                    String teleportMsg = plugin.getConfig().getString("messages.area-gate.teleport-warning", 
+                    String teleportMsg = plugin.getConfig().getString("messages.area-gate.teleport-warning",
                             "§cYou were teleported to spawn after too many attempts in a restricted area!");
                     player.sendMessage(teleportMsg);
-                    player.teleport(getSpawnLocation());
+                    Location spawn = getSpawnLocation();
+                    if (spawn != null) {
+                        player.teleport(spawn);
+                    }
                     gatePushCount.remove(uuid);
                 }
             }
@@ -247,10 +260,13 @@ public class PlayerMoveListener implements Listener {
         String world = plugin.getConfig().getString("settings.world-name", "mining_tycoon");
         
         org.bukkit.World bukkitWorld = Bukkit.getWorld(world);
-        if (bukkitWorld == null) {
-            bukkitWorld = Bukkit.getWorld("mining_tycoon");
+        if (bukkitWorld == null && !Bukkit.getWorlds().isEmpty()) {
+            bukkitWorld = Bukkit.getWorlds().get(0);
         }
-        
+        if (bukkitWorld == null) {
+            return null;
+        }
+
         return new Location(bukkitWorld, x, y, z);
     }
 

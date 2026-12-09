@@ -24,8 +24,12 @@ public class AFKRewardTask extends BukkitRunnable {
 
     @Override
     public void run() {
+        if (!plugin.getConfig().getBoolean("afk.enabled", true)) {
+            return;
+        }
+        String worldName = plugin.getConfig().getString("settings.world-name", "mining_tycoon");
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (!player.getWorld().getName().equals("mining_tycoon")) continue;
+            if (!player.getWorld().getName().equals(worldName)) continue;
 
             Location loc = player.getLocation();
             int x = loc.getBlockX();
@@ -48,8 +52,8 @@ public class AFKRewardTask extends BukkitRunnable {
                     newLoc.setPitch(savedPitch.getOrDefault(player.getUniqueId(), loc.getPitch()));
                     player.teleport(newLoc);
 
-                    double exp = 1;
-                    double money = 1;
+                    double exp = plugin.getConfig().getDouble("afk.rewards.exp-per-tick", 1);
+                    double money = plugin.getConfig().getDouble("afk.rewards.money-per-tick", 1);
 
                     ItemStack tool = player.getInventory().getItemInMainHand();
                     String toolId = plugin.getItemManager().getPickaxeId(tool);

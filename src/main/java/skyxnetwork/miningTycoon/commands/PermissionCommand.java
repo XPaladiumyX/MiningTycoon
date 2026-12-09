@@ -65,7 +65,14 @@ public class PermissionCommand implements CommandExecutor {
             }else{
                 String type = args[0];
                 Player target = Bukkit.getServer().getPlayerExact(args[1]);
-                String permission = args[2];
+                String permission = args[2].toLowerCase();
+
+                // This command only manages MiningTycoon's own permissions. It
+                // must never become a generic "*" grant for delegated staff.
+                if (!permission.startsWith("miningtycoon.") && !permission.equals("antiblock.bypass")) {
+                    player.sendMessage(ChatColor.RED + "Only miningtycoon.* and antiblock.bypass can be managed here.");
+                    return true;
+                }
 
                 if (target != null && (type.equalsIgnoreCase("add") || type.equalsIgnoreCase("remove")|| type.equalsIgnoreCase("check"))){
                     PermissionAttachment attachment = getAttachment(target);

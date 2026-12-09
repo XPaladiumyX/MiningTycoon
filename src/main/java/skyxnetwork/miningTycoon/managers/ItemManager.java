@@ -1,15 +1,21 @@
 package skyxnetwork.miningTycoon.managers;
 
+import com.destroystokyo.paper.profile.PlayerProfile;
+import com.destroystokyo.paper.profile.ProfileProperty;
 import org.bukkit.Color;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
+import org.bukkit.inventory.meta.SkullMeta;
+import org.bukkit.persistence.PersistentDataType;
 import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.utils.ColorUtil;
 import skyxnetwork.miningTycoon.utils.ItemBuilder;
@@ -29,9 +35,14 @@ public class ItemManager {
     private FileConfiguration pickaxesConfig;
     private FileConfiguration armorConfig;
     private FileConfiguration petsConfig;
+    private final NamespacedKey itemIdKey;
+    private final NamespacedKey itemTypeKey;
+    private final Map<String, String> petTextures = new HashMap<>();
 
     public ItemManager(MiningTycoon plugin) {
         this.plugin = plugin;
+        this.itemIdKey = new NamespacedKey(plugin, "item_id");
+        this.itemTypeKey = new NamespacedKey(plugin, "item_type");
         loadAllItems();
     }
 
@@ -39,6 +50,7 @@ public class ItemManager {
         pickaxes.clear();
         armors.clear();
         pets.clear();
+        petTextures.clear();
 
         loadPickaxes();
         loadArmor();
@@ -84,6 +96,7 @@ public class ItemManager {
                 meta.addItemFlags(ItemFlag.HIDE_ENCHANTS, ItemFlag.HIDE_UNBREAKABLE);
 
                 item.setItemMeta(meta);
+                applyIdentity(item, "pickaxe", key);
                 pickaxes.put(key, item);
 
             } catch (Exception e) {
@@ -134,6 +147,7 @@ public class ItemManager {
                 meta.addItemFlags(ItemFlag.HIDE_ENCHANTS, ItemFlag.HIDE_UNBREAKABLE, ItemFlag.HIDE_DYE);
 
                 item.setItemMeta(meta);
+                applyIdentity(item, "armor", key);
                 armors.put(key, item);
 
             } catch (Exception e) {
@@ -168,7 +182,12 @@ public class ItemManager {
                 }
 
                 ItemStack item = builder.build();
+                applyIdentity(item, "pet", key);
                 pets.put(key, item);
+                String skullTexture = getSkullTexture(item);
+                if (skullTexture != null) {
+                    petTextures.put(key, skullTexture);
+                }
 
             } catch (Exception e) {
                 plugin.getLogger().severe("Failed to load pet: " + key);
@@ -555,45 +574,182 @@ public class ItemManager {
         return petsConfig.getDouble(id + ".moneyBonus", 0);
     }
 
-    // Find item ID from ItemStack
+    // Find item ID from ItemStack. Persistent data is authoritative; the legacy
+    // material + custom-model-data lookup only exists for items created before 2.1.0.
     public String getPickaxeId(ItemStack item) {
-        if (item == null || !item.hasItemMeta() || !item.getItemMeta().hasCustomModelData()) {
-            return null;
+        String stored = getStoredId(item, "pickaxe");
+        if (stored != null && pickaxes.containsKey(stored)) {
+            return stored;
         }
-
-        int cmd = item.getItemMeta().getCustomModelData();
-        for (String id : pickaxes.keySet()) {
-            if (pickaxesConfig.getInt(id + ".customModelData") == cmd) {
-                return id;
-            }
-        }
-        return null;
+        return findLegacyPickaxeId(item);
     }
 
     public String getArmorId(ItemStack item) {
-        if (item == null || !item.hasItemMeta() || !item.getItemMeta().hasCustomModelData()) {
-            return null;
+        String stored = getStoredId(item, "armor");
+        if (stored != null && armors.containsKey(stored)) {
+            return stored;
+        }
+        return findLegacyArmorId(item);
+    }
+
+    public String getPetId(ItemStack item) {
+        String stored = getStoredId(item, "pet");
+        if (stored != null && pets.containsKey(stored)) {
+            return stored;
+        }
+        return findLegacyPetId(item);
+    }
+
+    /**
+     * Adds the persistent identity to existing custom items in a player's
+     * inventory. Called on join so pre-2.1.0 items become rename/duplication
+     * resistant without changing their appearance or NBT custom-model-data.
+     */
+    public void stampInventory(Player player) {
+        for (ItemStack item : player.getInventory().getContents()) {
+            stampItem(item);
+        }
+        for (ItemStack item : player.getInventory().getArmorContents()) {
+            stampItem(item);
+        }
+        stampItem(player.getInventory().getItemInOffHand());
+    }
+
+    public void stampItem(ItemStack item) {
+        if (item == null || item.getType().isAir() || !item.hasItemMeta()) {
+            return;
+        }
+        ItemMeta meta = item.getItemMeta();
+        if (meta.getPersistentDataContainer().has(itemIdKey, PersistentDataType.STRING)
+                && meta.getPersistentDataContainer().has(itemTypeKey, PersistentDataType.STRING)) {
+            return;
         }
 
+        String type = null;
+        String id = null;
+        if (item.getType().name().endsWith("_PICKAXE")) {
+            id = findLegacyPickaxeId(item);
+            type = "pickaxe";
+        } else if (isArmorMaterial(item.getType())) {
+            id = findLegacyArmorId(item);
+            type = "armor";
+        } else if (item.getType() == Material.PLAYER_HEAD) {
+            id = findLegacyPetId(item);
+            type = "pet";
+        }
+
+        if (id != null) {
+            applyIdentity(item, type, id);
+        }
+    }
+
+    private String findLegacyPickaxeId(ItemStack item) {
+        if (item == null || !item.getType().name().endsWith("_PICKAXE")
+                || !item.hasItemMeta() || !item.getItemMeta().hasCustomModelData()) {
+            return null;
+        }
         int cmd = item.getItemMeta().getCustomModelData();
-        for (String id : armors.keySet()) {
-            if (armorConfig.getInt(id + ".customModelData") == cmd) {
+        for (String id : pickaxes.keySet()) {
+            if (materialMatches(pickaxesConfig, id, item.getType())
+                    && pickaxesConfig.getInt(id + ".customModelData") == cmd) {
                 return id;
             }
         }
         return null;
     }
 
-    public String getPetId(ItemStack item) {
+    private String findLegacyArmorId(ItemStack item) {
+        if (item == null || !isArmorMaterial(item.getType())
+                || !item.hasItemMeta() || !item.getItemMeta().hasCustomModelData()) {
+            return null;
+        }
+        int cmd = item.getItemMeta().getCustomModelData();
+        for (String id : armors.keySet()) {
+            if (materialMatches(armorConfig, id, item.getType())
+                    && armorConfig.getInt(id + ".customModelData") == cmd) {
+                return id;
+            }
+        }
+        return null;
+    }
+
+    private String findLegacyPetId(ItemStack item) {
         if (item == null || item.getType() != Material.PLAYER_HEAD || !item.hasItemMeta()) {
             return null;
         }
 
-        String name = item.getItemMeta().getDisplayName();
+        ItemMeta meta = item.getItemMeta();
+        String name = meta.getDisplayName();
+        String texture = getSkullTexture(item);
+
         for (String id : pets.keySet()) {
             String configName = ColorUtil.translate(petsConfig.getString(id + ".name", ""));
-            if (configName.equals(name)) {
+            if (!configName.equals(name)) {
+                continue;
+            }
+            String expectedTexture = petTextures.get(id);
+            if (expectedTexture == null || expectedTexture.equals(texture)) {
                 return id;
+            }
+        }
+        return null;
+    }
+
+    private boolean materialMatches(FileConfiguration config, String id, Material material) {
+        String configured = config.getString(id + ".material");
+        if (configured == null) {
+            return false;
+        }
+        return configured.equalsIgnoreCase(material.name());
+    }
+
+    private boolean isArmorMaterial(Material material) {
+        String name = material.name();
+        return name.endsWith("_HELMET") || name.endsWith("_CHESTPLATE")
+                || name.endsWith("_LEGGINGS") || name.endsWith("_BOOTS")
+                || material == Material.TURTLE_HELMET;
+    }
+
+    private String getStoredId(ItemStack item, String expectedType) {
+        if (item == null || !item.hasItemMeta()) {
+            return null;
+        }
+        ItemMeta meta = item.getItemMeta();
+        String type = meta.getPersistentDataContainer().get(itemTypeKey, PersistentDataType.STRING);
+        if (type == null || !type.equals(expectedType)) {
+            return null;
+        }
+        return meta.getPersistentDataContainer().get(itemIdKey, PersistentDataType.STRING);
+    }
+
+    private void applyIdentity(ItemStack item, String type, String id) {
+        if (item == null || type == null || id == null) {
+            return;
+        }
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return;
+        }
+        meta.getPersistentDataContainer().set(itemTypeKey, PersistentDataType.STRING, type);
+        meta.getPersistentDataContainer().set(itemIdKey, PersistentDataType.STRING, id);
+        item.setItemMeta(meta);
+    }
+
+    private String getSkullTexture(ItemStack item) {
+        if (item == null || item.getType() != Material.PLAYER_HEAD || !item.hasItemMeta()) {
+            return null;
+        }
+        ItemMeta meta = item.getItemMeta();
+        if (!(meta instanceof SkullMeta skullMeta)) {
+            return null;
+        }
+        PlayerProfile profile = skullMeta.getPlayerProfile();
+        if (profile == null) {
+            return null;
+        }
+        for (ProfileProperty property : profile.getProperties()) {
+            if (property.getName().equals("textures")) {
+                return property.getValue();
             }
         }
         return null;

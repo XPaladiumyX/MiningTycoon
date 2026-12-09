@@ -25,9 +25,15 @@ public class BlockPlaceListener implements Listener {
 
     @EventHandler
     public void onBlockBreak(BlockBreakEvent event) {
+        if (event.isCancelled()) {
+            return;
+        }
         Player player = event.getPlayer();
-        Material blockType = event.getBlock().getType();
+        if (!isMiningWorld(player)) {
+            return;
+        }
 
+        Material blockType = event.getBlock().getType();
         if (!plugin.getMineManager().isValidMineBlock(blockType)) {
             if (!player.hasPermission("antiblock.bypass") &&
                     !(player.isOp() && player.getGameMode() == GameMode.CREATIVE)) {
@@ -40,12 +46,20 @@ public class BlockPlaceListener implements Listener {
     @EventHandler
     public void onBlockPlace(BlockPlaceEvent event) {
         Player player = event.getPlayer();
+        if (!isMiningWorld(player)) {
+            return;
+        }
 
-        // Only allow block placement if player has permission or is OP in creative
+        // Only allow block placement if player has permission or is OP in creative.
         if (!player.hasPermission("antiblock.bypass") &&
                 !(player.isOp() && player.getGameMode() == GameMode.CREATIVE)) {
             event.setCancelled(true);
             player.sendMessage("§cYou do not have permission to place blocks!");
         }
+    }
+
+    private boolean isMiningWorld(Player player) {
+        String worldName = plugin.getConfig().getString("settings.world-name", "mining_tycoon");
+        return player.getWorld().getName().equals(worldName);
     }
 }

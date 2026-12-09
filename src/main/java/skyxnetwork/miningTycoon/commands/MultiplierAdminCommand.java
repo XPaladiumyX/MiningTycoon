@@ -66,6 +66,7 @@ public class MultiplierAdminCommand implements CommandExecutor {
                 }
 
                 data.setExpMultiplierBonus(multiplier / 100.0);
+                plugin.getDataStorage().savePlayerData(target.getUniqueId(), data);
                 sender.sendMessage("§aThe EXP multiplier of §e" + target.getName() + " §ahas been set to §e+" + multiplier + "%§a.");
 
                 if (target.isOnline()) {
@@ -75,6 +76,7 @@ public class MultiplierAdminCommand implements CommandExecutor {
 
             case "reset" -> {
                 data.setExpMultiplierBonus(0.0);
+                plugin.getDataStorage().savePlayerData(target.getUniqueId(), data);
                 sender.sendMessage("§aThe EXP multiplier of §e" + target.getName() + " §ahas been reset.");
 
                 if (target.isOnline()) {

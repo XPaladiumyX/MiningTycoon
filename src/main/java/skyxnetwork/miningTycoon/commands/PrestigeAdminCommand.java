@@ -53,6 +53,7 @@ public class PrestigeAdminCommand implements CommandExecutor {
 
             PlayerData data = plugin.getPlayerDataManager().getPlayerData(target.getUniqueId());
             data.setPrestige(value);
+            plugin.getDataStorage().savePlayerData(target.getUniqueId(), data);
 
             sender.sendMessage("§a✔ §aThe prestige of §b§l" + target.getName() + " §ahas been set to §d§l" + value + "§a.");
 
@@ -63,6 +64,7 @@ public class PrestigeAdminCommand implements CommandExecutor {
         } else if (subcommand.equals("reset")) {
             PlayerData data = plugin.getPlayerDataManager().getPlayerData(target.getUniqueId());
             data.setPrestige(0);
+            plugin.getDataStorage().savePlayerData(target.getUniqueId(), data);
 
             sender.sendMessage("§a✔ §aThe prestige of §b§l" + target.getName() + " §ahas been reset to §d§l0§a.");
 

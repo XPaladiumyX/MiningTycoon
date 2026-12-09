@@ -3,9 +3,11 @@ package skyxnetwork.miningTycoon;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
+import skyxnetwork.miningTycoon.bedrock.BedrockSupport;
 import skyxnetwork.miningTycoon.commands.*;
 import skyxnetwork.miningTycoon.data.DataStorage;
 import skyxnetwork.miningTycoon.gui.AdminGUINew;
+import skyxnetwork.miningTycoon.gui.NativeMenuGUI;
 import skyxnetwork.miningTycoon.gui.PrestigePortalGUI;
 import skyxnetwork.miningTycoon.listeners.AFKActivityListener;
 import skyxnetwork.miningTycoon.listeners.BlockBreakListener;
@@ -22,6 +24,7 @@ import skyxnetwork.miningTycoon.managers.*;
 import skyxnetwork.miningTycoon.placeholders.MiningTycoonPlaceholders;
 import skyxnetwork.miningTycoon.tasks.AFKRewardTask;
 import skyxnetwork.miningTycoon.tasks.AFKCheckTask;
+import skyxnetwork.miningTycoon.tasks.AutoSaveTask;
 import skyxnetwork.miningTycoon.tasks.LevelCheckTask;
 import skyxnetwork.miningTycoon.tasks.RegionTimeTask;
 import skyxnetwork.miningTycoon.config.CommunityGeneratorConfig;
@@ -47,6 +50,8 @@ public final class MiningTycoon extends JavaPlugin {
     private AreaGateManager areaGateManager;
     private CommunityGeneratorConfig communityGeneratorConfig;
     private FastTPManager fastTPManager;
+    private BedrockSupport bedrockSupport;
+    private NativeMenuGUI nativeMenuGUI;
 
     // GUI
     private PrestigePortalGUI prestigePortalGUI;
@@ -90,8 +95,10 @@ public final class MiningTycoon extends JavaPlugin {
         fastTPManager = new FastTPManager(this);
         communityGeneratorConfig = new CommunityGeneratorConfig(this);
 
-        // Initialize GUI
+        // Initialize GUI and optional Bedrock form bridge.
         prestigePortalGUI = new PrestigePortalGUI(this);
+        nativeMenuGUI = new NativeMenuGUI(this);
+        bedrockSupport = new BedrockSupport(this);
 
         // Register listeners
         registerListeners();
@@ -120,12 +127,16 @@ public final class MiningTycoon extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        // Save all data
+        // Wait for queued autosaves, then write a final synchronous snapshot.
         if (dataStorage != null) {
+            dataStorage.shutdown();
             dataStorage.saveAllData();
         }
+        if (afkManager != null) {
+            afkManager.saveAfkData();
+        }
 
-        // ✅ Fix /lobby : désenregistrement propre du canal au shutdown
+        // Unregister the plugin messaging channel cleanly.
         getServer().getMessenger().unregisterOutgoingPluginChannel(this, "BungeeCord");
 
         // Stop all tasks
@@ -152,6 +163,7 @@ public final class MiningTycoon extends JavaPlugin {
         pm.registerEvents(new AFKActivityListener(this), this);
         pm.registerEvents(new PrestigePortalListener(this), this);
         pm.registerEvents(prestigePortalGUI, this);
+        pm.registerEvents(nativeMenuGUI, this);
         pm.registerEvents(new BlockPlaceListener(this), this);
         pm.registerEvents(new AdminGUINew(this), this);
         pm.registerEvents(new PortalListener(this), this); // END PORTAL LISTENER DONT REMOVE
@@ -220,6 +232,13 @@ public final class MiningTycoon extends JavaPlugin {
         new RegionTimeTask(this).runTaskTimer(this, 100L, 100L);
         new AFKRewardTask(this).runTaskTimer(this, 1L, 1L);
         new AFKCheckTask(this).runTaskTimer(this, 20L, 20L);
+
+        long autoSaveMinutes = getConfig().getLong("settings.auto-save-minutes", 5L);
+        if (autoSaveMinutes > 0) {
+            long ticks = autoSaveMinutes * 60L * 20L;
+            new AutoSaveTask(this).runTaskTimer(this, ticks, ticks);
+            getLogger().info("Player-data autosave enabled every " + autoSaveMinutes + " minute(s)");
+        }
 
         getLogger().info("Started all scheduled tasks");
     }
@@ -291,5 +310,13 @@ public final class MiningTycoon extends JavaPlugin {
 
     public FastTPManager getFastTPManager() {
         return fastTPManager;
+    }
+
+    public BedrockSupport getBedrockSupport() {
+        return bedrockSupport;
+    }
+
+    public NativeMenuGUI getNativeMenuGUI() {
+        return nativeMenuGUI;
     }
 }

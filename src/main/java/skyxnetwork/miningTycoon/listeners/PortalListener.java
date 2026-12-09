@@ -20,14 +20,24 @@ public class PortalListener implements Listener {
     @EventHandler
     public void onPortal(PlayerPortalEvent event) {
         Player player = event.getPlayer();
+        String worldName = plugin.getConfig().getString("settings.world-name", "mining_tycoon");
+        if (!player.getWorld().getName().equals(worldName)) {
+            return;
+        }
 
         // Cancel the portal event
         event.setCancelled(true);
 
-        // Teleport to spawn location
+        // Teleport to the configured spawn location.
+        org.bukkit.World world = Bukkit.getWorld(worldName);
+        if (world == null) {
+            return;
+        }
         Location spawn = new Location(
-                Bukkit.getWorld("mining_tycoon"),
-                -36.5, 124, 16.5
+                world,
+                plugin.getConfig().getDouble("settings.spawn-location.x", -36.5),
+                plugin.getConfig().getDouble("settings.spawn-location.y", 124),
+                plugin.getConfig().getDouble("settings.spawn-location.z", 16.5)
         );
 
         player.teleport(spawn);

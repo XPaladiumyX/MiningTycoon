@@ -12,11 +12,11 @@ public class ConfigUtil {
     }
 
     public static int getMaxLevel(MiningTycoon plugin) {
-        return plugin.getConfig().getInt("settings.max-level", 500);
+        return plugin.getConfig().getInt("settings.max-level", 2100);
     }
 
     public static double getLevelUpMultiplier(MiningTycoon plugin) {
-        return plugin.getConfig().getDouble("settings.level-up-multiplier", 1.1);
+        return plugin.getConfig().getDouble("settings.level-up-multiplier", 1.06);
     }
 
     public static String getWorldName(MiningTycoon plugin) {

@@ -125,7 +125,7 @@ public class InventoryClickListener implements Listener {
             menuCooldown.put(uuid, now);
 
             event.setCancelled(true);
-            player.chat("/menu");
+            player.performCommand("menu");
             return;
         }
 

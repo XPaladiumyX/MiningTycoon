@@ -32,10 +32,12 @@ public class ModeCommand implements CommandExecutor {
 
         if (data.getPlayerMode().equals("staff")) {
             data.setPlayerMode("player");
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§aMode: §lPlayer §7(Break = Rewards)"));
+            skyxnetwork.miningTycoon.utils.ActionBarUtil.sendActionBar(player,
+                    "§aMode: §lPlayer §7(Break = Rewards)");
         } else {
             data.setPlayerMode("staff");
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§cMode: §lStaff §7(Break = No Rewards)"));
+            skyxnetwork.miningTycoon.utils.ActionBarUtil.sendActionBar(player,
+                    "§cMode: §lStaff §7(Break = No Rewards)");
         }
 
         return true;

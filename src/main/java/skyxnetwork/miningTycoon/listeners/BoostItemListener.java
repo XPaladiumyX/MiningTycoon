@@ -6,6 +6,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.managers.BoostManager;
@@ -20,10 +21,14 @@ public class BoostItemListener implements Listener {
 
     @EventHandler
     public void onBoostItemClick(PlayerInteractEvent event) {
-        Player player = event.getPlayer();
-        ItemStack item = event.getItem();
+        if (event.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
 
-        if (item == null) return;
+        Player player = event.getPlayer();
+        ItemStack item = player.getInventory().getItemInMainHand();
+
+        if (item == null || item.getType().isAir()) return;
 
         BoostManager.BoostItemType type = BoostManager.getBoostItemType(item);
         if (type == null) return;
@@ -41,7 +46,13 @@ public class BoostItemListener implements Listener {
             return;
         }
 
-        item.setAmount(item.getAmount() - 1);
+        // Consume exactly one item from the actual inventory stack.
+        if (item.getAmount() <= 1) {
+            player.getInventory().setItemInMainHand(null);
+        } else {
+            item.setAmount(item.getAmount() - 1);
+        }
+
         plugin.getBoostManager().startGlobalBoost(type.getId(), player);
         player.sendMessage(ChatColor.GREEN + "✓ You activated a Global " + type.getName() + ChatColor.GREEN + "!");
     }

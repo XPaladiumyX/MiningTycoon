@@ -1,5 +1,6 @@
 package skyxnetwork.miningTycoon.commands;
 
+import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -18,20 +19,24 @@ public class MenuCommand implements CommandExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!(sender instanceof Player)) {
+        if (!(sender instanceof Player player)) {
             sender.sendMessage("§cOnly players can use this command!");
             return true;
         }
 
-        Player player = (Player) sender;
-        plugin.getLogger().info("[MenuDebug] MenuCommand executed for " + player.getName());
+        // Bedrock players get a native form; Java players keep DeluxeMenus.
+        if (plugin.getBedrockSupport() != null && plugin.getBedrockSupport().isBedrock(player)) {
+            if (plugin.getBedrockSupport().openMainMenu(player)) {
+                return true;
+            }
+        }
 
-        player.performCommand("dm open " + MENU_NAME);
+        if (Bukkit.getPluginManager().getPlugin("DeluxeMenus") != null) {
+            player.performCommand("dm open " + MENU_NAME);
+            return true;
+        }
 
+        plugin.getNativeMenuGUI().open(player);
         return true;
-    }
-
-    public static void openDeluxeMenusMenu(Player player) {
-        player.performCommand("dm open " + MENU_NAME);
     }
 }

@@ -88,11 +88,8 @@ public class PrestigePortalListener implements Listener {
         if (lastOpen != null && (now - lastOpen) < GUI_COOLDOWN) {
             // Too soon to reopen GUI, just send action bar
             long secondsRemaining = (GUI_COOLDOWN - (now - lastOpen)) / 1000;
-            player.sendActionBar(
-                    net.kyori.adventure.text.Component.text(
-                            "§7Wait §e" + secondsRemaining + "s §7before reopening portal GUI"
-                    )
-            );
+            skyxnetwork.miningTycoon.utils.ActionBarUtil.sendActionBar(player,
+                    "§7Wait §e" + secondsRemaining + "s §7before reopening portal GUI");
             return;
         }
 
@@ -106,11 +103,8 @@ public class PrestigePortalListener implements Listener {
      */
     private void sendPortalReminder(Player player, PrestigePortalManager.PrestigePortal portal) {
         if (plugin.getPrestigePortalManager().canPrestige(player, portal)) {
-            player.sendActionBar(
-                    net.kyori.adventure.text.Component.text(
-                            "§d⚡ §eMove to reopen prestige GUI §d⚡"
-                    )
-            );
+            skyxnetwork.miningTycoon.utils.ActionBarUtil.sendActionBar(player,
+                    "§d⚡ §eMove to reopen prestige GUI §d⚡");
         }
     }
 
@@ -127,9 +121,7 @@ public class PrestigePortalListener implements Listener {
             player.sendMessage("§7Prestige cancelled - you left the portal");
         }
 
-        player.sendActionBar(
-                net.kyori.adventure.text.Component.text("§7Left prestige portal")
-        );
+        skyxnetwork.miningTycoon.utils.ActionBarUtil.sendActionBar(player, "§7Left prestige portal");
     }
 
     /**

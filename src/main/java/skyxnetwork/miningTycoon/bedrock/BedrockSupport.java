@@ -1,0 +1,94 @@
+package skyxnetwork.miningTycoon.bedrock;
+
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import skyxnetwork.miningTycoon.MiningTycoon;
+import skyxnetwork.miningTycoon.utils.Lang;
+
+/**
+ * Optional bridge to Floodgate. The class itself intentionally has no direct
+ * Floodgate imports so it can load on servers where Floodgate is absent.
+ */
+public class BedrockSupport {
+
+    private final MiningTycoon plugin;
+    private final Lang lang;
+    private final BedrockFormService forms;
+
+    public BedrockSupport(MiningTycoon plugin) {
+        this.plugin = plugin;
+        this.lang = new Lang(plugin);
+        this.lang.saveDefaults();
+
+        BedrockFormService created = null;
+        if (Bukkit.getPluginManager().getPlugin("floodgate") != null) {
+            try {
+                created = new BedrockFormService(plugin);
+                plugin.getLogger().info("Floodgate Bedrock forms enabled.");
+            } catch (Throwable throwable) {
+                plugin.getLogger().warning("Floodgate is installed but its form API is unavailable: "
+                        + throwable.getClass().getSimpleName() + ". Bedrock players will use chest GUIs.");
+            }
+        } else {
+            plugin.getLogger().info("Floodgate not found; Bedrock forms are disabled.");
+        }
+        this.forms = created;
+    }
+
+    public boolean isBedrock(Player player) {
+        if (forms == null) {
+            return false;
+        }
+        try {
+            return forms.isBedrock(player);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    public boolean openMainMenu(Player player) {
+        if (!isBedrock(player)) {
+            return false;
+        }
+        try {
+            forms.openMainMenu(player);
+            return true;
+        } catch (Throwable throwable) {
+            plugin.getLogger().warning("Could not open the Bedrock main form for " + player.getName()
+                    + ": " + throwable.getClass().getSimpleName());
+            return false;
+        }
+    }
+
+    public boolean openFastTravel(Player player, int page) {
+        if (!isBedrock(player)) {
+            return false;
+        }
+        try {
+            forms.openFastTravel(player, page);
+            return true;
+        } catch (Throwable throwable) {
+            plugin.getLogger().warning("Could not open the Bedrock fast-travel form for " + player.getName()
+                    + ": " + throwable.getClass().getSimpleName());
+            return false;
+        }
+    }
+
+    public boolean openPrestige(Player player) {
+        if (!isBedrock(player)) {
+            return false;
+        }
+        try {
+            forms.openPrestige(player);
+            return true;
+        } catch (Throwable throwable) {
+            plugin.getLogger().warning("Could not open the Bedrock prestige form for " + player.getName()
+                    + ": " + throwable.getClass().getSimpleName());
+            return false;
+        }
+    }
+
+    public Lang lang() {
+        return lang;
+    }
+}

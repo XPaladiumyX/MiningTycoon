@@ -78,6 +78,11 @@ public class PrestigeManager {
             return;
         }
 
+        if (data.getLevel() < config.getLevelRequirement()) {
+            player.sendMessage("§c⛔ You need to be level §6" + config.getLevelRequirement() + " §cto prestige.");
+            return;
+        }
+
         if (config.isResetLevel()) {
             // Reset player money to 0 on rebirth
             if (plugin.getEconomyManager().isEnabled()) {

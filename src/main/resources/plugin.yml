@@ -1,12 +1,12 @@
 name: MiningTycoon
-version: '2.0.5'
+version: '2.1.0'
 main: skyxnetwork.miningTycoon.MiningTycoon
 api-version: '1.21'
 prefix: MiningTycoon
 authors: [ XPaladiumyX ]
 description: Complete mining progression plugin with levels, prestige, pets, and custom equipment
 website: skyxnetwork.net
-softdepend: [ PlaceholderAPI, Vault, WorldGuard, HeadDatabase ]
+softdepend: [ PlaceholderAPI, Vault, WorldGuard, HeadDatabase, DeluxeMenus, floodgate, Geyser-Spigot ]
 
 commands:
   level:

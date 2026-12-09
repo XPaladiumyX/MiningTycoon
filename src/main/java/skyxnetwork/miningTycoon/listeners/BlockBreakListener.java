@@ -46,8 +46,20 @@ public class BlockBreakListener implements Listener {
             return;
         }
 
+        // Never touch blocks outside the configured mining world.
+        if (!isMiningWorld(player)) {
+            return;
+        }
+
         MineManager.BlockRewardConfig reward = plugin.getMineManager().getBlockReward(blockType);
         if (reward == null) {
+            return;
+        }
+
+        // Creative players must not be able to farm rewards while building.
+        if (player.getGameMode() != org.bukkit.GameMode.SURVIVAL
+                && !plugin.getConfig().getBoolean("settings.rewards-in-creative", false)) {
+            event.setCancelled(true);
             return;
         }
 
@@ -208,6 +220,10 @@ public class BlockBreakListener implements Listener {
 
             @Override
             public void run() {
+                if (!player.isOnline()) {
+                    cancel();
+                    return;
+                }
                 if (index >= blockList.size()) {
                     for (Block block : blockList) {
                         BlockData bd = originalBlockData.get(block.getLocation());
@@ -363,6 +379,11 @@ public class BlockBreakListener implements Listener {
         }
 
         return plugin.getItemManager().getPickaxeVeinMinerLevelFromItem(tool);
+    }
+
+    private boolean isMiningWorld(Player player) {
+        String worldName = plugin.getConfig().getString("settings.world-name", "mining_tycoon");
+        return player.getWorld().getName().equals(worldName);
     }
 
     private boolean hasGodPickFromConfig(ItemStack tool) {

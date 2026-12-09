@@ -8,6 +8,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.data.PlayerData;
+import skyxnetwork.miningTycoon.utils.ConfigUtil;
 
 public class LevelAdminCommand implements CommandExecutor {
 
@@ -51,13 +52,19 @@ public class LevelAdminCommand implements CommandExecutor {
                 return true;
             }
 
+            int maxLevel = ConfigUtil.getMaxLevel(plugin);
+            if (newLevel > maxLevel) {
+                sender.sendMessage("§cError: Level cannot exceed the configured maximum (" + maxLevel + ").");
+                return true;
+            }
+
             PlayerData data = plugin.getPlayerDataManager().getPlayerData(target.getUniqueId());
             data.setLevel(newLevel);
             data.setExperience(0);
 
-            // Recalculate exp needed using configurable multiplier
+            // Recalculate exp needed using the configured multiplier.
             double expNeeded = 100;
-            double multiplier = plugin.getConfig().getDouble("settings.level-up-multiplier", 1.08);
+            double multiplier = ConfigUtil.getLevelUpMultiplier(plugin);
             for (int i = 1; i < newLevel; i++) {
                 expNeeded *= multiplier;
             }
@@ -76,6 +83,7 @@ public class LevelAdminCommand implements CommandExecutor {
             data.setLevel(1);
             data.setExperience(0);
             data.setExperienceNeeded(100);
+            plugin.getDataStorage().savePlayerData(target.getUniqueId(), data);
 
             sender.sendMessage("§aThe level of §e" + target.getName() + " §ahas been reset.");
 

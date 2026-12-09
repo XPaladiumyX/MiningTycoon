@@ -1,0 +1,62 @@
+# Messages français de MiningTycoon (formulaires Bedrock et nouvelles commandes).
+# Les propriétaires de serveur peuvent remplacer ce fichier dans plugins/MiningTycoon/lang/fr.yml.
+menu:
+  title: "MiningTycoon"
+  content: "Niveau %s | EXP %s/%s\nPrestige %s | Points de renaissance %s\n\nChoisis une action."
+  stats: "Statistiques"
+  fasttp: "Téléportation rapide"
+  shop: "Boutique"
+  pets: "Familiers"
+  armor: "Armures"
+  prestige: "Prestige"
+  settings: "Paramètres"
+  leaderboard: "Classements"
+  help: "Aide"
+  lobby: "Lobby"
+  visibility: "Visibilité des joueurs"
+  close: "Fermer"
+  back: "Retour"
+
+stats:
+  title: "Tes statistiques"
+  content: "Joueur : %s\nNiveau : %s/%s\nEXP : %s/%s (%s%%)\nPrestige : %s\nPoints de renaissance : %s\nMultiplicateur EXP : %s\nTemps AFK : %s\nArgent gagné : %s\nSolde : %s"
+
+fasttp:
+  title: "Téléportation rapide - page %s/%s"
+  content: "Choisis une mine. Les mines verrouillées affichent le niveau requis."
+  locked: "Verrouillée - niveau %s"
+  zone: "%s (niveau %s)"
+  previous: "Page précédente"
+  next: "Page suivante"
+
+prestige:
+  title: "Prestige"
+  content: "Niveau %s | Prestige %s | Points de renaissance %s\n\n%s"
+  portal_ready: "Tu es dans un portail de niveau %s. Confirme pour être réinitialisé et recevoir les récompenses."
+  portal_locked: "Ce portail demande le niveau %s. Avance dans un portail d'abord."
+  not_in_portal: "Place-toi dans un portail de renaissance pour confirmer. Portails : %s"
+  confirm: "Confirmer le prestige"
+  cancel: "Annuler"
+  confirm_title: "Confirmer le prestige"
+  confirm_content: "Ton niveau repasse à 1 et ton solde à 0. Tu gardes tes objets et statistiques. Continuer ?"
+  yes: "Oui, prestige"
+  no: "Non, retour"
+
+settings:
+  title: "Paramètres"
+  content: "Messages de drop : %s\nSon de montée de niveau : %s"
+  toggle_drops: "Basculer les messages de drop"
+  toggle_sound: "Basculer le son de montée de niveau"
+  enabled: "OUI"
+  disabled: "NON"
+
+leaderboard:
+  title: "Classements"
+  content: "Meilleurs niveaux :\n%s"
+
+help:
+  title: "Aide MiningTycoon"
+  content: "/menu - ouvrir le menu\n/fasttp - voyager vers une mine\n/level - statistiques\n/prestige - infos prestige\n/prestige confirm - confirmer dans un portail\n/afk - zone AFK\n/lobby - retour au lobby"
+
+common:
+  closed: "Fermé."

@@ -32,22 +32,25 @@ public class PlayerJoinListener implements Listener {
         PlayerData data = plugin.getDataStorage().loadPlayerData(player.getUniqueId());
         plugin.getPlayerDataManager().getAllPlayerData().put(player.getUniqueId(), data);
 
+        // Upgrade pre-2.1.0 custom items with a persistent identity.
+        plugin.getItemManager().stampInventory(player);
+
         plugin.getAfkManager().onPlayerJoin(player.getUniqueId());
 
         plugin.getBoostManager().addPlayerToBossBar(player);
 
         boolean menuGiven = giveMenuItemIfMissing(player);
         if (!menuGiven) {
-            startMenuItemCheckTask(player);
+            startMenuItemCheckTask(player, 0);
         }
 
         boolean pickaxeGiven = giveStarterPickaxeIfMissing(player);
         if (!pickaxeGiven) {
-            startStarterPickaxeCheckTask(player);
+            startStarterPickaxeCheckTask(player, 0);
         }
 
         org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            player.sendMessage("§dSky X §9Network §8●⏺  §e90%% §fof the system was coded with love by §biiXPaladiumyXii §f. Thank you for supporting him by subscribing or donating to SkyXNetwork!");
+            player.sendMessage("§dSky X §9Network §8● §e90% §fof the system was coded with love by §biiXPaladiumyXii §f. Thank you for supporting him by subscribing or donating to SkyXNetwork!");
         }, 60L);
     }
 
@@ -90,15 +93,17 @@ public class PlayerJoinListener implements Listener {
                 || material == Material.NETHERITE_PICKAXE;
     }
 
-    private void startStarterPickaxeCheckTask(Player player) {
+    private void startStarterPickaxeCheckTask(Player player, int attempt) {
+        if (attempt >= 3) {
+            return;
+        }
         org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (!player.isOnline()) return;
-
             if (hasPickaxeInInventory(player)) return;
 
             boolean given = giveStarterPickaxeIfMissing(player);
             if (!given) {
-                startStarterPickaxeCheckTask(player);
+                startStarterPickaxeCheckTask(player, attempt + 1);
             }
         }, CHECK_INTERVAL_TICKS);
     }
@@ -127,15 +132,17 @@ public class PlayerJoinListener implements Listener {
         return false;
     }
 
-    private void startMenuItemCheckTask(Player player) {
+    private void startMenuItemCheckTask(Player player, int attempt) {
+        if (attempt >= 3) {
+            return;
+        }
         org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (!player.isOnline()) return;
-            
             if (hasMenuItemInInventory(player)) return;
-            
+
             boolean given = giveMenuItemIfMissing(player);
             if (!given) {
-                startMenuItemCheckTask(player);
+                startMenuItemCheckTask(player, attempt + 1);
             }
         }, CHECK_INTERVAL_TICKS);
     }
@@ -149,13 +156,17 @@ public class PlayerJoinListener implements Listener {
         if (plugin.getEconomyManager().isEnabled()) {
             data.setLastKnownBalance(plugin.getEconomyManager().getBalance(player));
         }
-        // Save zentium balance via PlaceholderAPI
-        try {
-            String zentiumRaw = me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(player, "%excellenteconomy_balance_raw_zentium%");
-            if (zentiumRaw != null && !zentiumRaw.isEmpty() && !zentiumRaw.contains("%")) {
-                data.setLastKnownZentium(Double.parseDouble(zentiumRaw.replaceAll("[^0-9.]", "")));
+        // Save zentium balance via PlaceholderAPI when the expansion is present.
+        if (plugin.getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
+            try {
+                String zentiumRaw = me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(
+                        player, "%excellenteconomy_balance_raw_zentium%");
+                if (zentiumRaw != null && !zentiumRaw.isEmpty() && !zentiumRaw.contains("%")) {
+                    data.setLastKnownZentium(Double.parseDouble(zentiumRaw.replaceAll("[^0-9.]", "")));
+                }
+            } catch (Exception ignored) {
             }
-        } catch (Exception ignored) {}
+        }
 
         plugin.getAfkManager().onPlayerQuit(player.getUniqueId());
         plugin.getDataStorage().savePlayerData(player.getUniqueId(), data);

@@ -1,0 +1,62 @@
+# MiningTycoon English messages (Bedrock forms and new commands).
+# Server owners can override this file at plugins/MiningTycoon/lang/en.yml.
+menu:
+  title: "MiningTycoon"
+  content: "Level %s | EXP %s/%s\nPrestige %s | Rebirth points %s\n\nChoose an action."
+  stats: "Stats"
+  fasttp: "Fast travel"
+  shop: "Shop"
+  pets: "Pets"
+  armor: "Armor"
+  prestige: "Prestige"
+  settings: "Settings"
+  leaderboard: "Leaderboards"
+  help: "Help"
+  lobby: "Lobby"
+  visibility: "Player visibility"
+  close: "Close"
+  back: "Back"
+
+stats:
+  title: "Your stats"
+  content: "Player: %s\nLevel: %s/%s\nEXP: %s/%s (%s%%)\nPrestige: %s\nRebirth points: %s\nEXP multiplier: %s\nAFK time: %s\nMoney earned: %s\nBalance: %s"
+
+fasttp:
+  title: "Fast travel - page %s/%s"
+  content: "Choose a mine. Locked mines show the required level."
+  locked: "Locked - level %s"
+  zone: "%s (level %s)"
+  previous: "Previous page"
+  next: "Next page"
+
+prestige:
+  title: "Prestige"
+  content: "Level %s | Prestige %s | Rebirth points %s\n\n%s"
+  portal_ready: "You are in a level %s portal. Confirm to reset and receive the rewards."
+  portal_locked: "This portal needs level %s. Move to a portal first."
+  not_in_portal: "Stand inside a rebirth portal to confirm. Portals: %s"
+  confirm: "Confirm prestige"
+  cancel: "Cancel"
+  confirm_title: "Confirm prestige"
+  confirm_content: "This resets your level to 1 and your balance to 0. You keep your items and stats. Continue?"
+  yes: "Yes, prestige"
+  no: "No, go back"
+
+settings:
+  title: "Settings"
+  content: "Drop messages: %s\nLevel-up sound: %s"
+  toggle_drops: "Toggle drop messages"
+  toggle_sound: "Toggle level-up sound"
+  enabled: "ON"
+  disabled: "OFF"
+
+leaderboard:
+  title: "Leaderboards"
+  content: "Top levels:\n%s"
+
+help:
+  title: "MiningTycoon help"
+  content: "/menu - open the menu\n/fasttp - travel to a mine\n/level - stats\n/prestige - prestige info\n/prestige confirm - confirm in a portal\n/afk - AFK zone\n/lobby - return to lobby"
+
+common:
+  closed: "Closed."

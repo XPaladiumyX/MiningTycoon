@@ -42,6 +42,8 @@ public class MiningTycoonCommand implements CommandExecutor {
             case "save":
             case "version":
             case "enchant":
+            case "form":
+            case "bedrock":
             case "help":
                 if (!sender.hasPermission("miningtycoon.admin")) {
                     sender.sendMessage("§cYou don't have permission to use this command!");
@@ -78,6 +80,8 @@ public class MiningTycoonCommand implements CommandExecutor {
 
                 // Reload community generator
                 plugin.getCommunityGeneratorConfig().reload();
+                plugin.getFastTPManager().reload();
+                plugin.getAfkManager().reload();
 
                 // Save all player data
                 plugin.getDataStorage().saveAllData();
@@ -107,6 +111,29 @@ public class MiningTycoonCommand implements CommandExecutor {
                 sender.sendMessage("§7[§6MiningTycoon§7] §eAPI: §a" + plugin.getDescription().getAPIVersion());
                 break;
 
+            case "form":
+                if (!(sender instanceof Player player)) {
+                    sender.sendMessage("§cOnly players can open the Bedrock form.");
+                    break;
+                }
+                if (!plugin.getBedrockSupport().isBedrock(player)) {
+                    sender.sendMessage("§cYou are not connected through Floodgate.");
+                    break;
+                }
+                if (!plugin.getBedrockSupport().openMainMenu(player)) {
+                    sender.sendMessage("§cThe Bedrock form could not be opened. Check the console for details.");
+                }
+                break;
+
+            case "bedrock":
+                sender.sendMessage("§7[§6MiningTycoon§7] §eFloodgate: §a"
+                        + (plugin.getServer().getPluginManager().getPlugin("floodgate") != null));
+                if (sender instanceof Player player) {
+                    sender.sendMessage("§7[§6MiningTycoon§7] §eThis player is Bedrock: §a"
+                            + plugin.getBedrockSupport().isBedrock(player));
+                }
+                break;
+
             case "enchant":
                 return handleEnchant(sender, args);
 
@@ -121,7 +148,11 @@ public class MiningTycoonCommand implements CommandExecutor {
 
     private boolean handleTop(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            sender.sendMessage("§cUsage: /miningtycoon top <level|prestige|afk|rebirth>");
+            sender.sendMessage("§cUsage: /miningtycoon top <level|prestige|afk|rebirth|money|balance|zentium|zentium_balance>");
+            return true;
+        }
+        if (plugin.getServer().getPluginManager().getPlugin("PlaceholderAPI") == null) {
+            sender.sendMessage("§cPlaceholderAPI is required for leaderboard commands.");
             return true;
         }
         String type = args[1].toLowerCase();
@@ -143,6 +174,13 @@ public class MiningTycoonCommand implements CommandExecutor {
                     String ph = "%miningtycoon_prestige_top_" + i + "%";
                     String result = me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(null, ph);
                     lines.add(result);
+                }
+                break;
+            case "rebirth":
+                title = "§5§lTop 10 Rebirth Points";
+                for (int i = 1; i <= 10; i++) {
+                    lines.add(me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(null,
+                            "%miningtycoon_rebirth_top_" + i + "%"));
                 }
                 break;
             case "afk":
@@ -233,6 +271,8 @@ public class MiningTycoonCommand implements CommandExecutor {
         sender.sendMessage("§e/miningtycoon reload §7- Reload the plugin");
         sender.sendMessage("§e/miningtycoon save §7- Save all data");
         sender.sendMessage("§e/miningtycoon version §7- Show version info");
+        sender.sendMessage("§e/miningtycoon form §7- Open the native Bedrock form");
+        sender.sendMessage("§e/miningtycoon bedrock §7- Show Bedrock detection status");
         sender.sendMessage("§e/miningtycoon enchant §7<add|remove> <enchant> <level> <player>");
         sender.sendMessage("§e/miningtycoon top §7<level|prestige|afk|rebirth> §7- View top 10");
         sender.sendMessage("§e/miningtycoon placeholders §7- List all placeholders");

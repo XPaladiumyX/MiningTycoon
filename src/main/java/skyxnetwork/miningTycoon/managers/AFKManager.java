@@ -25,8 +25,7 @@ public class AFKManager {
 
     private long afkThreshold;
     private final File afkDataFile;
-    private FileConfiguration afkDataConfig;
-    private long lastSaveTime = 0;
+    private final Object saveLock = new Object();
     private static final long AUTO_SAVE_INTERVAL = 60000; // 60 seconds
 
     public AFKManager(MiningTycoon plugin) {
@@ -46,52 +45,73 @@ public class AFKManager {
     }
 
     private void loadAfkData() {
-        afkDataConfig = new org.bukkit.configuration.file.YamlConfiguration();
-        if (afkDataFile.exists()) {
-            try {
-                afkDataConfig.load(afkDataFile);
-                for (String key : afkDataConfig.getKeys(false)) {
-                    try {
-                        UUID uuid = UUID.fromString(key);
-                        long time = afkDataConfig.getLong(key + ".time", 0);
-                        String name = afkDataConfig.getString(key + ".name", "Unknown");
-                        afkTimeCache.put(uuid, time);
-                        afkPlayerNames.put(uuid, name);
-                    } catch (IllegalArgumentException e) {
-                        // Skip invalid UUIDs
-                    }
+        if (!afkDataFile.exists()) {
+            return;
+        }
+        try {
+            FileConfiguration config = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(afkDataFile);
+            for (String key : config.getKeys(false)) {
+                try {
+                    UUID uuid = UUID.fromString(key);
+                    long time = config.getLong(key + ".time", 0);
+                    String name = config.getString(key + ".name", "Unknown");
+                    afkTimeCache.put(uuid, time);
+                    afkPlayerNames.put(uuid, name);
+                } catch (IllegalArgumentException e) {
+                    // Skip invalid UUIDs.
                 }
-            } catch (Exception e) {
-                plugin.getLogger().severe("Failed to load AFK data file!");
+            }
+        } catch (Exception e) {
+            plugin.getLogger().severe("Failed to load AFK data file!");
+            e.printStackTrace();
+        }
+    }
+
+    private void startAutoSave() {
+        Bukkit.getScheduler().runTaskTimer(plugin, this::saveAfkDataAsync,
+                AUTO_SAVE_INTERVAL / 50, AUTO_SAVE_INTERVAL / 50);
+    }
+
+    /**
+     * Synchronous save used on quit/shutdown.
+     */
+    public void saveAfkData() {
+        writeAfkData(new HashMap<>(afkTimeCache), new HashMap<>(afkPlayerNames));
+    }
+
+    /**
+     * Snapshot-based save used by the periodic task. The YAML file is never
+     * touched from the server thread while players are online.
+     */
+    public void saveAfkDataAsync() {
+        Map<UUID, Long> times = new HashMap<>(afkTimeCache);
+        Map<UUID, String> names = new HashMap<>(afkPlayerNames);
+        if (times.isEmpty()) {
+            return;
+        }
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> writeAfkData(times, names));
+    }
+
+    private void writeAfkData(Map<UUID, Long> times, Map<UUID, String> names) {
+        synchronized (saveLock) {
+            FileConfiguration config = new org.bukkit.configuration.file.YamlConfiguration();
+            for (Map.Entry<UUID, Long> entry : times.entrySet()) {
+                UUID uuid = entry.getKey();
+                config.set(uuid + ".time", entry.getValue());
+                config.set(uuid + ".name", names.getOrDefault(uuid, "Unknown"));
+            }
+
+            try {
+                config.save(afkDataFile);
+            } catch (IOException e) {
+                plugin.getLogger().severe("Failed to save AFK data!");
                 e.printStackTrace();
             }
         }
     }
 
-    private void startAutoSave() {
-        Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            saveAfkData();
-        }, AUTO_SAVE_INTERVAL / 20, AUTO_SAVE_INTERVAL / 20);
-    }
-
-    public void saveAfkData() {
-        if (afkDataConfig == null) return;
-
-        for (Map.Entry<UUID, Long> entry : afkTimeCache.entrySet()) {
-            UUID uuid = entry.getKey();
-            long time = entry.getValue();
-            String name = afkPlayerNames.getOrDefault(uuid, "Unknown");
-            
-            afkDataConfig.set(uuid.toString() + ".time", time);
-            afkDataConfig.set(uuid.toString() + ".name", name);
-        }
-
-        try {
-            afkDataConfig.save(afkDataFile);
-        } catch (IOException e) {
-            plugin.getLogger().severe("Failed to save AFK data!");
-            e.printStackTrace();
-        }
+    public void reload() {
+        loadAfkThreshold();
     }
 
     public long getPlayerAfkTime(UUID uuid) {
@@ -145,7 +165,7 @@ public class AFKManager {
 
     public boolean isPlayerAfk(UUID uuid) {
         Player player = Bukkit.getPlayer(uuid);
-        if (player != null && player.getWorld().getName().equals("mining_tycoon")) {
+        if (player != null && player.getWorld().getName().equals(getWorldName())) {
             Location loc = player.getLocation();
             int x = loc.getBlockX();
             int y = loc.getBlockY();
@@ -159,7 +179,7 @@ public class AFKManager {
 
     public boolean isPlayerInAfkZone(UUID uuid) {
         Player player = Bukkit.getPlayer(uuid);
-        if (player != null && player.getWorld().getName().equals("mining_tycoon")) {
+        if (player != null && player.getWorld().getName().equals(getWorldName())) {
             Location loc = player.getLocation();
             int x = loc.getBlockX();
             int y = loc.getBlockY();
@@ -229,23 +249,17 @@ public class AFKManager {
     }
 
     public void onPlayerJoin(UUID uuid) {
-        String playerName = "Unknown";
+        String playerName = afkPlayerNames.getOrDefault(uuid, "Unknown");
         Player player = Bukkit.getPlayer(uuid);
         if (player != null) {
             playerName = player.getName();
-        } else if (afkDataConfig.contains(uuid.toString())) {
-            playerName = afkDataConfig.getString(uuid.toString() + ".name", "Unknown");
         }
         afkPlayerNames.put(uuid, playerName);
 
-        if (afkDataConfig.contains(uuid.toString() + ".time")) {
-            long storedTime = afkDataConfig.getLong(uuid.toString() + ".time", 0);
-            afkTimeCache.put(uuid, storedTime);
-        } else {
+        if (!afkTimeCache.containsKey(uuid)) {
             PlayerData data = plugin.getPlayerDataManager().getPlayerData(uuid);
             if (data != null) {
-                long savedTime = data.getAfkTime();
-                afkTimeCache.put(uuid, savedTime);
+                afkTimeCache.put(uuid, data.getAfkTime());
             }
         }
         lastActivityTime.put(uuid, System.currentTimeMillis());
@@ -259,16 +273,15 @@ public class AFKManager {
             addAfkTime(uuid, afkDuration);
         }
 
-        long savedTime = afkTimeCache.getOrDefault(uuid, 0L);
-        String playerName = afkPlayerNames.getOrDefault(uuid, "Unknown");
-        
-        afkDataConfig.set(uuid.toString() + ".time", savedTime);
-        afkDataConfig.set(uuid.toString() + ".name", playerName);
-        saveAfkData();
+        saveAfkDataAsync();
 
         lastActivityTime.remove(uuid);
         afkStartTime.remove(uuid);
         afkStatus.remove(uuid);
+    }
+
+    private String getWorldName() {
+        return plugin.getConfig().getString("settings.world-name", "mining_tycoon");
     }
 
     public List<Map.Entry<UUID, Long>> getTopAfkPlayers(int limit) {

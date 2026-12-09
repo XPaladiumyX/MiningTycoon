@@ -7,6 +7,10 @@ import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.data.PlayerData;
 import skyxnetwork.miningTycoon.utils.ConfigUtil;
 
+/**
+ * Updates the vanilla level/EXP bar and catches up level-ups for online players.
+ * Offline data is intentionally not touched here; it is saved on quit/autosave.
+ */
 public class LevelCheckTask extends BukkitRunnable {
 
     private final MiningTycoon plugin;
@@ -18,28 +22,20 @@ public class LevelCheckTask extends BukkitRunnable {
     @Override
     public void run() {
         int maxLevel = ConfigUtil.getMaxLevel(plugin);
-        
-        for (PlayerData data : plugin.getPlayerDataManager().getAllPlayerData().values()) {
-            if (data.getLevel() >= maxLevel) continue;
 
-            if (data.getExperience() >= data.getExperienceNeeded()) {
-                Player player = Bukkit.getPlayer(data.getUuid());
-                if (player != null && player.isOnline()) {
-                    plugin.getPlayerDataManager().checkLevelUp(player);
-                }
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
+            if (data.getLevel() < maxLevel && data.getExperience() >= data.getExperienceNeeded()) {
+                plugin.getPlayerDataManager().checkLevelUp(player);
             }
-
-            Player player = Bukkit.getPlayer(data.getUuid());
-            if (player != null && player.isOnline()) {
-                updateExperienceBar(player, data);
-            }
+            updateExperienceBar(player, data);
         }
     }
 
     private void updateExperienceBar(Player player, PlayerData data) {
         player.setLevel(data.getLevel());
 
-        double progress = data.getExperience() / data.getExperienceNeeded();
+        double progress = data.getExperience() / Math.max(1.0, data.getExperienceNeeded());
         progress = Math.max(0.0, Math.min(1.0, progress));
         player.setExp((float) progress);
     }

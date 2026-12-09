@@ -1,6 +1,6 @@
 package skyxnetwork.miningTycoon.utils;
 
-import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.entity.Player;
 import skyxnetwork.miningTycoon.data.PlayerData;
 
@@ -12,7 +12,7 @@ public class ActionBarUtil {
         double expRemaining = expNeeded - exp;
 
         int percent = (int) ((exp / expNeeded) * 100);
-        if (percent > 100) percent = 100;
+        percent = Math.max(0, Math.min(100, percent));
 
         String formattedExpGained = NumberFormatter.format(expGained);
         String formattedMoney = NumberFormatter.format(moneyGained);
@@ -45,10 +45,10 @@ public class ActionBarUtil {
             message += ")";
         }
 
-        player.sendActionBar(Component.text(message));
+        sendActionBar(player, message);
     }
 
     public static void sendActionBar(Player player, String message) {
-        player.sendActionBar(Component.text(message));
+        player.sendActionBar(LegacyComponentSerializer.legacySection().deserialize(message));
     }
 }

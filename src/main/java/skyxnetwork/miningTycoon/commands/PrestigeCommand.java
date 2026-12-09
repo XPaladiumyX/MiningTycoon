@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.data.PlayerData;
 import skyxnetwork.miningTycoon.managers.PrestigeManager;
+import skyxnetwork.miningTycoon.managers.PrestigePortalManager;
 
 public class PrestigeCommand implements CommandExecutor {
 
@@ -24,7 +25,35 @@ public class PrestigeCommand implements CommandExecutor {
         }
 
         Player player = (Player) sender;
+
+        if (args.length == 0 && plugin.getBedrockSupport() != null
+                && plugin.getBedrockSupport().isBedrock(player)
+                && plugin.getBedrockSupport().openPrestige(player)) {
+            return true;
+        }
+
         PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
+
+        if (args.length > 0 && args[0].equalsIgnoreCase("confirm")) {
+            PrestigePortalManager.PrestigePortal portal =
+                    plugin.getPrestigePortalManager().getPortalAtLocation(player.getLocation());
+            if (portal == null) {
+                player.sendMessage("§c⛔ You must stand inside a prestige portal to confirm.");
+                return true;
+            }
+            if (!plugin.getPrestigePortalManager().canPrestige(player, portal)) {
+                player.sendMessage("§c⛔ You need to be level §6" + portal.getLevelRequirement() + " §cto use this portal.");
+                return true;
+            }
+            plugin.getPrestigePortalManager().executePrestige(player, portal.getType());
+            return true;
+        }
+
+        if (args.length > 0 && args[0].equalsIgnoreCase("cancel")) {
+            plugin.getPrestigePortalGUI().clearPending(player.getUniqueId());
+            player.sendMessage("§7Prestige cancelled.");
+            return true;
+        }
 
         player.sendMessage("§8§m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
         player.sendMessage("§d§l⚡ PRESTIGE INFORMATION ⚡");

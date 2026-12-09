@@ -744,6 +744,8 @@ public class AdminGUINew implements Listener {
                 plugin.getPrestigeManager().reload();
                 plugin.getAreaGateManager().reload();
                 plugin.getCommunityGeneratorConfig().reload();
+                plugin.getFastTPManager().reload();
+                plugin.getAfkManager().reload();
                 plugin.getDataStorage().saveAllData();
                 player.sendMessage("§aPlugin reloaded successfully!");
                 player.closeInventory();

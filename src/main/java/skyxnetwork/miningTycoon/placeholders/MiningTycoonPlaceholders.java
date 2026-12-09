@@ -26,7 +26,7 @@ public class MiningTycoonPlaceholders extends PlaceholderExpansion {
     public String getAuthor() { return "XPaladiumyX"; }
 
     @Override @NotNull
-    public String getVersion() { return "2.0.5"; }
+    public String getVersion() { return plugin.getDescription().getVersion(); }
 
     @Override
     public boolean persist() { return true; }

@@ -112,7 +112,7 @@ public class MiningTycoonTabCompleter implements TabCompleter {
 
             case "prestige":
                 if (args.length == 1) {
-                    completions.add("confirm");
+                    completions.addAll(Arrays.asList("confirm", "cancel"));
                 }
                 break;
 
@@ -134,10 +134,11 @@ public class MiningTycoonTabCompleter implements TabCompleter {
 
             case "miningtycoon":
                 if (args.length == 1) {
-                    completions.addAll(Arrays.asList("reload", "save", "help", "version", "enchant", "top", "placeholders"));
+                    completions.addAll(Arrays.asList("reload", "save", "help", "version", "enchant", "top",
+                            "placeholders", "form", "bedrock"));
                 } else if (args.length == 2 && args[0].equalsIgnoreCase("top")) {
-                    completions.addAll(Arrays.asList("level", "prestige", "afk", "rebirth", "money", "balance", "zentium", "zentium_balance"));
-                    completions.addAll(Arrays.asList("add", "remove"));
+                    completions.addAll(Arrays.asList("level", "prestige", "afk", "rebirth", "money", "balance",
+                            "zentium", "zentium_balance"));
                 } else if (args.length == 3 && args[0].equalsIgnoreCase("enchant")) {
                     completions.addAll(Arrays.asList("tempo", "veinminer", "godpick"));
                 } else if (args.length == 4 && args[0].equalsIgnoreCase("enchant") && args[1].equalsIgnoreCase("add")) {

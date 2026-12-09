@@ -3,12 +3,14 @@ package skyxnetwork.miningTycoon.commands;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
 import skyxnetwork.miningTycoon.MiningTycoon;
 
 import java.util.Arrays;
@@ -17,9 +19,13 @@ public class GiveMenuCommand implements CommandExecutor {
 
     private final MiningTycoon plugin;
 
+    /** Legacy custom-model-data value kept for old menu items. */
     public static final int MENU_ITEM_CMD = 1234;
+    /** New value, outside the pickaxe/armor ranges. */
+    public static final int MENU_ITEM_CMD_V2 = 990001;
     public static final String MENU_ITEM_NAME = ChatColor.translateAlternateColorCodes('&', "&5&lMenu");
     public static final String MENU_ITEM_LORE = ChatColor.translateAlternateColorCodes('&', "&7Right or left click to open the menu.");
+    private static final NamespacedKey MENU_ITEM_KEY = new NamespacedKey("miningtycoon", "menu_item");
 
     public GiveMenuCommand(MiningTycoon plugin) {
         this.plugin = plugin;
@@ -64,7 +70,8 @@ public class GiveMenuCommand implements CommandExecutor {
 
         meta.setDisplayName(MENU_ITEM_NAME);
         meta.setLore(Arrays.asList(MENU_ITEM_LORE));
-        meta.setCustomModelData(MENU_ITEM_CMD);
+        meta.setCustomModelData(MENU_ITEM_CMD_V2);
+        meta.getPersistentDataContainer().set(MENU_ITEM_KEY, PersistentDataType.BYTE, (byte) 1);
 
         item.setItemMeta(meta);
         return item;
@@ -74,8 +81,12 @@ public class GiveMenuCommand implements CommandExecutor {
         if (item == null || item.getType() != Material.NETHER_STAR) return false;
         if (!item.hasItemMeta()) return false;
         ItemMeta meta = item.getItemMeta();
-        if (!meta.hasCustomModelData()) return false;
-        return meta.getCustomModelData() == MENU_ITEM_CMD;
+
+        // New persistent marker, with legacy custom-model-data fallback.
+        if (meta.getPersistentDataContainer().has(MENU_ITEM_KEY, PersistentDataType.BYTE)) {
+            return true;
+        }
+        return meta.hasCustomModelData() && meta.getCustomModelData() == MENU_ITEM_CMD;
     }
 
     public boolean hasMenuItem(Player player) {

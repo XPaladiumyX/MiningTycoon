@@ -18,8 +18,9 @@ public class RegionTimeTask extends BukkitRunnable {
 
     @Override
     public void run() {
+        String worldName = plugin.getConfig().getString("settings.world-name", "mining_tycoon");
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (player.getWorld().getName().equals("mining_tycoon")) {
+            if (player.getWorld().getName().equals(worldName)) {
                 PotionEffect effect = new PotionEffect(PotionEffectType.NIGHT_VISION, 400, 0, false, false);
 
                 if (player.getLocation().getX() <= 40){
