@@ -474,8 +474,8 @@ prestige:
     rebirth_portal_3:
       world: "mining_tycoon"
       region:
-        min: { x: 60, y: 90, z: 60 }
-        max: { x: 63, y: 93, z: 60 }
+        min: { x: 157, y: 141, z: 39 }
+        max: { x: 159, y: 146, z: 39 }
       level-requirement: 900
       type: "rebirth_3"
 
