@@ -45,6 +45,7 @@ public class IndexCommand implements CommandExecutor {
         player.sendMessage("§e/zshop §7Zentium Shop");
         player.sendMessage("§e/reforge §7Rebirth Forge");
         player.sendMessage("§e/mystats §7My Stats");
+        player.sendMessage("§e/mtwipe §7Reset player stats (admin)");
         player.sendMessage("§8§m-----------------------------");
 
         return true;

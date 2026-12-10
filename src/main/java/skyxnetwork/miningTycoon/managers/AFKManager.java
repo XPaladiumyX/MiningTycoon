@@ -133,6 +133,10 @@ public class AFKManager {
         leaderboardCache = null;
     }
 
+    public void invalidateLeaderboardCache() {
+        leaderboardCache = null;
+    }
+
     public long getPlayerAfkTime(UUID uuid) {
         return afkTimeCache.getOrDefault(uuid, 0L);
     }

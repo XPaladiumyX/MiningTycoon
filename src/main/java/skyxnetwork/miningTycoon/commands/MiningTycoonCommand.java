@@ -19,9 +19,11 @@ import java.util.stream.Collectors;
 public class MiningTycoonCommand implements CommandExecutor {
 
     private final MiningTycoon plugin;
+    private final MiningTycoonWipeCommand wipeCommand;
 
-    public MiningTycoonCommand(MiningTycoon plugin) {
+    public MiningTycoonCommand(MiningTycoon plugin, MiningTycoonWipeCommand wipeCommand) {
         this.plugin = plugin;
+        this.wipeCommand = wipeCommand;
     }
 
     @Override
@@ -43,6 +45,7 @@ public class MiningTycoonCommand implements CommandExecutor {
             case "save":
             case "version":
             case "enchant":
+            case "wipe":
             case "form":
             case "bedrock":
             case "validate":
@@ -175,6 +178,9 @@ public class MiningTycoonCommand implements CommandExecutor {
 
             case "enchant":
                 return handleEnchant(sender, args);
+
+            case "wipe":
+                return wipeCommand.execute(sender, Arrays.copyOfRange(args, 1, args.length));
 
             case "help":
             default:
@@ -314,6 +320,7 @@ public class MiningTycoonCommand implements CommandExecutor {
         sender.sendMessage("§e/miningtycoon bedrock §7- Show Bedrock detection status");
         sender.sendMessage("§e/miningtycoon validate §7- Check items, shops, mines and portals");
         sender.sendMessage("§e/miningtycoon enchant §7<add|remove> <enchant> <level> <player>");
+        sender.sendMessage("§e/miningtycoon wipe §7<player> <flags...> §7- Reset player stats");
         sender.sendMessage("§e/miningtycoon top §7<level|prestige|afk|rebirth> §7- View top 10");
         sender.sendMessage("§e/miningtycoon placeholders §7- List all placeholders");
         sender.sendMessage("§e/miningtycoon help §7- Show this help");

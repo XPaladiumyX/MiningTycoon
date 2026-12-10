@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.3.0 - Granular player stat wipes
+
+- Added `/mtwipe <player> <flags...>` and `/miningtycoon wipe <player> <flags...>`.
+- Supports targeted resets for EXP, level, money, Zentium, prestige, rebirth, Rebirth Forge, fragments, collection, mines, pickaxes, armor, pets, mastery, contracts, Zentium upgrades, AFK time and playtime.
+- `--all` resets every supported stat, `--economy` resets money and Zentium, and `--preview` shows the selection without applying it.
+- The command requires `--confirm` before changing data.
+- Offline players are supported. Vault balances are reset for online and offline players; Zentium uses `zentium set <player> 0`.
+- Player settings such as drop messages, level-up sound and staff mode are preserved.
+- Physical Rebirth Fragments are removed only while the player is online.
+
 ## 3.2.1 - AFK zone teleport timing
 
 - AFK zone detection and teleport run every tick again, so players are sent to the top immediately.

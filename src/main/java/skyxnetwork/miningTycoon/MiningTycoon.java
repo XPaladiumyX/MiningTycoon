@@ -295,8 +295,11 @@ public final class MiningTycoon extends JavaPlugin {
         getCommand("permconfig").setExecutor(permissionCommand);
         getCommand("permconfig").setTabCompleter(tabCompleter);
 
-        // Main plugin command
-        getCommand("miningtycoon").setExecutor(new MiningTycoonCommand(this));
+        // Main plugin command and the standalone wipe command.
+        MiningTycoonWipeCommand wipeCommand = new MiningTycoonWipeCommand(this);
+        getCommand("mtwipe").setExecutor(wipeCommand);
+        getCommand("mtwipe").setTabCompleter(wipeCommand);
+        getCommand("miningtycoon").setExecutor(new MiningTycoonCommand(this, wipeCommand));
         getCommand("miningtycoon").setTabCompleter(tabCompleter);
 
         getLogger().info("Registered all commands with tab completion");

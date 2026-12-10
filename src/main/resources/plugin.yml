@@ -1,5 +1,5 @@
 name: MiningTycoon
-version: '3.2.1'
+version: '3.3.0'
 main: skyxnetwork.miningTycoon.MiningTycoon
 api-version: '1.21'
 prefix: MiningTycoon
@@ -108,6 +108,10 @@ commands:
     aliases: [ mystat ]
     permission: miningtycoon.mystats
 
+  mtwipe:
+    description: Reset selected MiningTycoon stats for a player
+    usage: /mtwipe <player> <flags...>
+
   leveladmin:
     description: Manage player levels
     usage: /leveladmin <set/reset> <player> [level]
@@ -159,7 +163,7 @@ commands:
 
   miningtycoon:
     description: Main plugin command
-    usage: /miningtycoon <reload/save/help/version>
+    usage: /miningtycoon <reload/save/help/version/wipe>
     aliases: [ mt, mtycoon ]
     permission: miningtycoon.admin
 
@@ -207,6 +211,10 @@ permissions:
   miningtycoon.mystats:
     description: Access to the My Stats overview
     default: true
+
+  miningtycoon.wipe:
+    description: Reset selected MiningTycoon stats with /mtwipe
+    default: op
 
   miningtycoon.admin:
     description: Full admin access except for permission handling

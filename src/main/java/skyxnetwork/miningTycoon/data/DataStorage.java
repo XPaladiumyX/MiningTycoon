@@ -113,6 +113,10 @@ public class DataStorage {
         }
     }
 
+    public boolean hasPlayerData(UUID uuid) {
+        return new File(dataFolder, uuid.toString() + ".yml").isFile();
+    }
+
     public PlayerData loadPlayerData(UUID uuid) {
         File file = new File(dataFolder, uuid.toString() + ".yml");
         if (!file.exists()) {

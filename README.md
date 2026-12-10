@@ -1,6 +1,6 @@
 # MiningTycoon
 
-MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armor, pets, 40 mines, five rebirth portals, AFK rewards, community generators and global boosts. Version 3.2.1 adds additive pickaxe specializations, armor set bonuses, pet levels and four evolution stages, daily contracts with progression-scaled rewards, Mine Mastery across all 40 mines, paginated leaderboards with player heads and a complete My Stats overview for Java and Bedrock.
+MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armor, pets, 40 mines, five rebirth portals, AFK rewards, community generators and global boosts. Version 3.3.0 adds additive pickaxe specializations, armor set bonuses, pet levels and four evolution stages, daily contracts with progression-scaled rewards, Mine Mastery across all 40 mines, paginated leaderboards with player heads and a complete My Stats overview for Java and Bedrock.
 
 ## Requirements
 
@@ -19,6 +19,7 @@ MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armo
 - Five rebirth portals with permanent EXP multipliers and rewards.
 - AFK zone, community generators and global boost boss bar.
 - Batched AFK rewards, cached WorldGuard lookups and cached leaderboard snapshots for 100+ players.
+- Granular admin wipe command for one stat or a full player reset.
 - Mine Mastery: five tiers per mine, 200 stars and up to +20% global EXP and coin bonus.
 - Daily contracts: three objectives per day with level and wealth scaled rewards, plus a completion bonus.
 - Pet levels and evolution: equipped pets gain EXP from mining, with four stages, increasing bonuses and tradeable item-bound progression.
@@ -62,6 +63,7 @@ MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armo
 | `/zshop` (`/zentiumshop`) | Zentium Shop |
 | `/reforge` (`/rebirthforge`) | Rebirth Forge |
 | `/mystats` (`/mystat`) | Complete stats overview |
+| `/mtwipe <player> <flags...>` | Admin stat reset (requires `--confirm`) |
 
 Admin commands and permissions are documented in [MININGTYCOON_DOCUMENTATION.md](MININGTYCOON_DOCUMENTATION.md).
 
@@ -71,7 +73,7 @@ Floodgate detection is optional. When present, Bedrock players get native Cumulu
 
 ## Data
 
-Player data is stored in `plugins/MiningTycoon/playerdata/`. Writes are atomic and autosaved. The `database.mysql` config block is reserved; 3.2.1 is YAML-only.
+Player data is stored in `plugins/MiningTycoon/playerdata/`. Writes are atomic and autosaved. The `database.mysql` config block is reserved; 3.3.0 is YAML-only.
 
 ## Build
 

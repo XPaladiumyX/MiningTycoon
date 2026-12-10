@@ -134,8 +134,12 @@ public class MiningTycoonTabCompleter implements TabCompleter {
 
             case "miningtycoon":
                 if (args.length == 1) {
-                    completions.addAll(Arrays.asList("reload", "save", "help", "version", "enchant", "top",
+                    completions.addAll(Arrays.asList("reload", "save", "help", "version", "enchant", "wipe", "top",
                             "placeholders", "form", "bedrock", "validate"));
+                } else if (args.length == 2 && args[0].equalsIgnoreCase("wipe")) {
+                    return getOnlinePlayerNames();
+                } else if (args.length >= 3 && args[0].equalsIgnoreCase("wipe")) {
+                    completions.addAll(MiningTycoonWipeCommand.flags());
                 } else if (args.length == 2 && args[0].equalsIgnoreCase("top")) {
                     completions.addAll(Arrays.asList("level", "prestige", "afk", "rebirth", "money", "balance",
                             "zentium", "zentium_balance"));

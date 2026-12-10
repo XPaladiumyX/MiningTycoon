@@ -2,6 +2,7 @@ package skyxnetwork.miningTycoon.managers;
 
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import skyxnetwork.miningTycoon.MiningTycoon;
@@ -204,6 +205,27 @@ public class EconomyManager {
                 takeMoney(player, current);
             }
             return true;
+        }
+        return false;
+    }
+
+    /**
+     * Set an offline player's Vault balance. Command-based economies cannot
+     * reliably set an arbitrary balance, so they return false.
+     */
+    public boolean setMoneyOffline(OfflinePlayer player, double amount) {
+        if (economyType == EconomyType.VAULT && vaultEnabled && vaultEconomy != null) {
+            try {
+                double current = vaultEconomy.getBalance(player);
+                if (current > amount) {
+                    vaultEconomy.withdrawPlayer(player, current - amount);
+                } else if (current < amount) {
+                    vaultEconomy.depositPlayer(player, amount - current);
+                }
+                return true;
+            } catch (Exception e) {
+                plugin.getLogger().warning("Failed to set offline money: " + e.getMessage());
+            }
         }
         return false;
     }
