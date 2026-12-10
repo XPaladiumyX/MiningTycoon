@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.4.1 - Cleanup of hidden shop pages
+
+- Removed the orphan `armor5` (Transcendent/Divine) and `pets3` (Mythic/Divine) DeluxeMenus pages from the live server.
+- Removed the next-page buttons from `armor4.yml` and `pets2.yml`.
+- The Bedrock pickaxe form now reads `shop2.yml` as well, so the Infinity Tier pickaxes are available on Bedrock.
+- DeluxeMenus now loads 14 menus instead of 16.
+- Removed the 18 orphan armor pieces and 6 orphan pets that only existed for those hidden pages, returning the live content to 29 armor sets and 31 pets.
+
 ## 3.4.0 - Native Bedrock shop, pets and armor
 
 - Added native Bedrock forms for the pickaxe shop, pet shop and armor shop.

@@ -2,7 +2,7 @@
 
 **Date :** 9 décembre 2026  
 **Statut :** validé par XPaladiumyX  
-**Version live :** 3.4.0  
+**Version live :** 3.4.1  
 **Branche release :** `release-prep`  
 **Branche 2.2 :** `feature/retention-2.2`
 
@@ -10,7 +10,7 @@
 
 ## 1. Résumé exécutif
 
-Le jeu a déjà beaucoup de contenu : 5 zones, 40 mines, 35 pickaxes, 105 pièces d’armure (35 sets), 37 pets, 5 rebirths, AFK, générateurs communautaires et boosts.
+Le jeu a déjà beaucoup de contenu : 5 zones, 40 mines, 35 pickaxes, 87 pièces d’armure (29 sets), 31 pets, 5 rebirths, AFK, générateurs communautaires et boosts.
 
 Le problème n’est pas le volume, mais **l’accessibilité et la pertinence** :
 
@@ -218,6 +218,7 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 - 3.3.0 live : commande de wipe granulaire des stats joueur.
 - 3.3.1 live : correction du wipe playtime et des données PlayTimes.
 - 3.4.0 live : forms Bedrock natives shop, pets et armor.
+- 3.4.1 live : nettoyage des pages cachées armor5/pets3 et Infinity Tier dans le form Bedrock.
 - `feature/retention-2.2` : admin player management (pas encore live).
 
 ---

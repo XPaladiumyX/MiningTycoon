@@ -1,6 +1,6 @@
 # MiningTycoon Plugin Documentation
 
-**Version:** 3.4.0  
+**Version:** 3.4.1  
 **Author:** XPaladiumyX  
 **Website:** skyxnetwork.net  
 **API version:** 1.21  
@@ -75,7 +75,7 @@ skyxnetwork.miningTycoon/
 - Writes go to a temporary file and are moved atomically over the target.
 - The periodic autosave takes a snapshot on the server thread and writes on a single background IO thread.
 - Corrupt files are moved to `{uuid}.yml.corrupt-{timestamp}` instead of being overwritten silently.
-- `database.type: yaml` is the supported backend in 3.4.0. The `database.mysql` block is reserved and currently unused.
+- `database.type: yaml` is the supported backend in 3.4.1. The `database.mysql` block is reserved and currently unused.
 
 ---
 
@@ -87,8 +87,8 @@ skyxnetwork.miningTycoon/
 
 - 40 mines discovered by mining them or using fast travel.
 - 35 pickaxes discovered when owned/held.
-- 35 armor sets (105 pieces); a set is complete when all three pieces are discovered.
-- 37 pets discovered when owned/equipped.
+- 29 armor sets (87 pieces); a set is complete when all three pieces are discovered.
+- 31 pets discovered when owned/equipped.
 - Progress is stored in `collection.pickaxes`, `collection.armor`, `collection.pets` and `collection.mines`.
 - Java gets a chest GUI; Bedrock gets native forms.
 - No stat bonuses are attached yet; it is an objective/collection system.
@@ -243,7 +243,7 @@ Offline players are supported. Vault money is reset through the economy provider
 
 Bedrock players now use native forms for the three remaining DeluxeMenus shops:
 
-- Pickaxe shop: paginated list with item icon, price and purchase confirmation.
+- Pickaxe shop: paginated list with item icon, price and purchase confirmation, including the Infinity Tier page.
 - Pet shop: paginated list with item icon, price and purchase confirmation.
 - Armor shop: choose an armor set, then buy the chestplate, leggings or boots separately.
 - The previous-pickaxe requirement is enforced for pickaxe upgrades, and the old pickaxe is removed on purchase.
@@ -449,7 +449,7 @@ zones:
 
 ```yaml
 database:
-  type: "yaml"   # only YAML is implemented in 3.4.0
+  type: "yaml"   # only YAML is implemented in 3.4.1
 ```
 
 Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on first start. They can be edited and are reloaded on restart (not by `/miningtycoon reload`).
@@ -573,4 +573,4 @@ mvn clean package
 
 The shaded JAR is `target/MiningTycoon-3.1.0.jar`. Floodgate/Cumulus are `provided` and must not be shaded; Floodgate supplies the Cumulus classes at runtime.
 
-Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-3.4.0-deploy-20261210/`.
+Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-3.4.1-deploy-20261210/`.

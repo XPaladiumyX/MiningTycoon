@@ -46,7 +46,7 @@ public class BedrockShopService {
     public record ArmorSet(String key, String name, List<Entry> pieces, long totalPrice) {
     }
 
-    private static final List<String> PICKAXE_MENUS = List.of("shop.yml", "shop1.yml");
+    private static final List<String> PICKAXE_MENUS = List.of("shop.yml", "shop1.yml", "shop2.yml");
     private static final List<String> PET_MENUS = List.of("pets.yml", "pets1.yml", "pets2.yml");
     private static final List<String> ARMOR_MENUS =
             List.of("armor.yml", "armor2.yml", "armor3.yml", "armor4.yml");
