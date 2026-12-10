@@ -1,4 +1,4 @@
-# MiningTycoon 3.3.1 — Bedrock Report
+# MiningTycoon 3.4.0 — Bedrock Report
 
 ## 1. Environment
 
@@ -9,7 +9,7 @@
 | Floodgate (backend) | 2.2.5-SNAPSHOT (b125-a772911) |
 | Geyser (proxy) | 2.12.2-b1326 on the Velocity proxy |
 | Floodgate prefix | `*` |
-| MiningTycoon | 3.3.1 |
+| MiningTycoon | 3.4.0 |
 
 The backend does not run Geyser-Spigot; Bedrock connections are accepted by the proxy Geyser and forwarded to the backend, where Floodgate provides the Bedrock identity.
 
@@ -27,7 +27,7 @@ The backend does not run Geyser-Spigot; Bedrock connections are accepted by the 
 | My Stats | chest GUI | ✅ native form | Complete progression, economy, gear, forge, pet, mastery and rank overview. |
 | Settings (drop messages/sound) | commands | ✅ native form | Toggles persist in player data. |
 | Leaderboard | `/mt top` chat | ✅ native form | Uses the same cached/offline data; PAPI not required for the form. |
-| Shop / pets / armor | DeluxeMenus chest GUI | ⚠️ chest GUI through Geyser | Not yet native forms. Geyser translates container UIs; DeluxeMenus left-click actions work, but layout is denser than a form. |
+| Shop / pets / armor | DeluxeMenus chest GUI | ✅ native form | Paginated forms with icons, prices and purchase confirmation. Armor is grouped by set. |
 | Admin GUI | chest GUI | ⚠️ chest GUI through Geyser | Admin-only; no native form. |
 | Anvil/sign/book input | n/a | n/a | The plugin does not use these. |
 | Boss bar / titles / sounds | ✅ | ✅ expected | Paper/Adventure + Geyser mapping; not manually verified on a device. |
@@ -90,7 +90,7 @@ No claim is made that the forms render correctly on a specific device until the 
 - [ ] Prestige: walk into a portal; the form shows “Confirm prestige”; the modal executes and teleports to spawn.
 - [ ] Settings toggles drop messages and level-up sound; reopen confirms the state.
 - [ ] Leaderboard shows names/levels.
-- [ ] Shop/Pets/Armor buttons open the DeluxeMenus chest GUI and purchases work.
+- [ ] Shop/Pets/Armor buttons open the native forms and purchases work.
 - [ ] Mining a block updates the action bar and EXP bar.
 - [ ] `/prestige confirm` works as a text command while inside a portal.
 - [ ] Reconnect and verify data persisted (level, toggles, AFK time).
@@ -101,7 +101,7 @@ No claim is made that the forms render correctly on a specific device until the 
 - [ ] Form button labels are readable at TV distance.
 - [ ] Fast-travel pagination and locked-mine buttons do not trap the player.
 - [ ] Modal confirm/cancel is reachable and cannot soft-lock.
-- [ ] Shop/pets/armor chest GUI scrolling and left-click purchase work.
+- [ ] Shop/pets/armor form paging and purchase confirmation work.
 - [ ] No reliance on shift-click, drag, anvil or sign input.
 
 ### Windows (Bedrock)
@@ -109,7 +109,7 @@ No claim is made that the forms render correctly on a specific device until the 
 - [ ] Same form navigation with mouse/keyboard.
 - [ ] Form content wraps without clipping.
 - [ ] `/menu` from the custom menu item works (left/right click).
-- [ ] DeluxeMenus shop/pets/armor pages render and purchase correctly.
+- [ ] DeluxeMenus prices and the native form prices match.
 - [ ] `/fasttp zone <n>` and `/prestige confirm` work as text commands.
 
 ### Regression (Java)
@@ -123,7 +123,7 @@ No claim is made that the forms render correctly on a specific device until the 
 
 ## 6. Known Bedrock limitations
 
-- Shop, pets and armor are still DeluxeMenus chest GUIs, not native forms. They are playable through Geyser but are not as clean as the native forms.
+- Shop, pets and armor now use native Bedrock forms; Java keeps DeluxeMenus.
 - The admin item editor remains a Java chest GUI.
 - Form strings are English/French only.
 - Floodgate 2.2.5 does not boot on Paper 26.1.2 at the time of testing; pin Paper 1.21.11 until Floodgate publishes a compatible build.

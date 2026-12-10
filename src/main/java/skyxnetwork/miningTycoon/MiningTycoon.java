@@ -3,6 +3,7 @@ package skyxnetwork.miningTycoon;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
+import skyxnetwork.miningTycoon.bedrock.BedrockCommandListener;
 import skyxnetwork.miningTycoon.bedrock.BedrockSupport;
 import skyxnetwork.miningTycoon.commands.*;
 import skyxnetwork.miningTycoon.data.DataStorage;
@@ -214,6 +215,7 @@ public final class MiningTycoon extends JavaPlugin {
         pm.registerEvents(new BlockBreakListener(this), this);
         pm.registerEvents(new PlayerJoinListener(this), this);
         pm.registerEvents(new PlayerMoveListener(this), this);
+        pm.registerEvents(new BedrockCommandListener(this), this);
         pm.registerEvents(new InventoryClickListener(this), this);
         pm.registerEvents(new DropListener(this), this);
         pm.registerEvents(new AFKActivityListener(this), this);

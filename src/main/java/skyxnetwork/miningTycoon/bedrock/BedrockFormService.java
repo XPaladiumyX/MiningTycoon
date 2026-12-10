@@ -72,10 +72,16 @@ public class BedrockFormService {
 
     private final MiningTycoon plugin;
     private final Lang lang;
+    private final BedrockShopService shopService;
 
     public BedrockFormService(MiningTycoon plugin) {
         this.plugin = plugin;
         this.lang = new Lang(plugin);
+        this.shopService = new BedrockShopService(plugin);
+    }
+
+    public void reloadShopCatalog() {
+        shopService.reload();
     }
 
     public boolean isBedrock(Player player) {
@@ -163,11 +169,190 @@ public class BedrockFormService {
                 .title(tr(player, "menu.mines"))
                 .content(tr(player, "fasttp.content"));
         add(form, actions, tr(player, "menu.fasttp"), ICON_FASTTP, () -> openFastTravel(player, 0));
-        add(form, actions, tr(player, "menu.shop"), ICON_SHOP, () -> runMenuCommand(player, "shop"));
-        add(form, actions, tr(player, "menu.pets"), ICON_PETS, () -> runMenuCommand(player, "pets"));
-        add(form, actions, tr(player, "menu.armor"), ICON_ARMOR, () -> runMenuCommand(player, "armor"));
+        add(form, actions, tr(player, "menu.shop"), ICON_SHOP, () -> openShop(player, 0));
+        add(form, actions, tr(player, "menu.pets"), ICON_PETS, () -> openPets(player, 0));
+        add(form, actions, tr(player, "menu.armor"), ICON_ARMOR, () -> openArmor(player, 0));
         add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openMainMenu(player));
 
+        handler(form, actions);
+        send(player, form.build());
+    }
+
+    // ---------------------------------------------------------------------
+    // Native Bedrock shop / pets / armor
+    // ---------------------------------------------------------------------
+
+    public void openShop(Player player, int requestedPage) {
+        openCatalog(player, BedrockShopService.Kind.PICKAXE, requestedPage);
+    }
+
+    public void openPets(Player player, int requestedPage) {
+        openCatalog(player, BedrockShopService.Kind.PET, requestedPage);
+    }
+
+    private void openCatalog(Player player, BedrockShopService.Kind kind, int requestedPage) {
+        List<BedrockShopService.Entry> entries = kind == BedrockShopService.Kind.PICKAXE
+                ? shopService.pickaxes()
+                : shopService.pets();
+        String title = kind == BedrockShopService.Kind.PICKAXE ? "§8Pickaxe Shop" : "§8Pet Shop";
+        if (entries.isEmpty()) {
+            openCatalogUnavailable(player, title, () -> openMinesMenu(player));
+            return;
+        }
+
+        int perPage = 10;
+        int totalPages = Math.max(1, (int) Math.ceil(entries.size() / (double) perPage));
+        int page = Math.max(0, Math.min(totalPages - 1, requestedPage));
+        List<Runnable> actions = new ArrayList<>();
+        SimpleForm.Builder form = SimpleForm.builder()
+                .title(title)
+                .content("§7Balance: §6" + shopService.balance(player)
+                        + "\n§7Page §e" + (page + 1) + "§7/§e" + totalPages
+                        + "\n\n§7Tap an item to see its details and buy it.");
+
+        int start = page * perPage;
+        int end = Math.min(entries.size(), start + perPage);
+        for (int index = start; index < end; index++) {
+            BedrockShopService.Entry entry = entries.get(index);
+            final int returnPage = page;
+            String label = shopService.displayName(entry) + " §8| §6"
+                    + shopService.formatPrice(entry.price());
+            add(form, actions, label, shopService.icon(entry),
+                    () -> openPurchaseConfirm(player, entry, () -> openCatalog(player, kind, returnPage)));
+        }
+
+        if (page > 0) {
+            final int previous = page - 1;
+            add(form, actions, "§ePrevious page", ICON_BACK,
+                    () -> openCatalog(player, kind, previous));
+        }
+        if (page < totalPages - 1) {
+            final int following = page + 1;
+            add(form, actions, "§eNext page", ICON_BACK,
+                    () -> openCatalog(player, kind, following));
+        }
+        add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openMinesMenu(player));
+        handler(form, actions);
+        send(player, form.build());
+    }
+
+    public void openArmor(Player player, int requestedPage) {
+        List<BedrockShopService.ArmorSet> sets = shopService.armorSets();
+        if (sets.isEmpty()) {
+            openCatalogUnavailable(player, "§2Armor Shop", () -> openMinesMenu(player));
+            return;
+        }
+
+        int perPage = 9;
+        int totalPages = Math.max(1, (int) Math.ceil(sets.size() / (double) perPage));
+        int page = Math.max(0, Math.min(totalPages - 1, requestedPage));
+        List<Runnable> actions = new ArrayList<>();
+        SimpleForm.Builder form = SimpleForm.builder()
+                .title("§2Armor Shop")
+                .content("§7Balance: §6" + shopService.balance(player)
+                        + "\n§7Page §e" + (page + 1) + "§7/§e" + totalPages
+                        + "\n\n§7Choose a set to view its three pieces.");
+
+        int start = page * perPage;
+        int end = Math.min(sets.size(), start + perPage);
+        for (int index = start; index < end; index++) {
+            BedrockShopService.ArmorSet set = sets.get(index);
+            final int returnPage = page;
+            String label = set.name() + " §8| §6"
+                    + shopService.formatPrice(set.totalPrice());
+            add(form, actions, label, shopService.armorSetIcon(set),
+                    () -> openArmorSet(player, set, returnPage));
+        }
+
+        if (page > 0) {
+            final int previous = page - 1;
+            add(form, actions, "§ePrevious page", ICON_BACK,
+                    () -> openArmor(player, previous));
+        }
+        if (page < totalPages - 1) {
+            final int following = page + 1;
+            add(form, actions, "§eNext page", ICON_BACK,
+                    () -> openArmor(player, following));
+        }
+        add(form, actions, tr(player, "menu.back"), ICON_BACK, () -> openMinesMenu(player));
+        handler(form, actions);
+        send(player, form.build());
+    }
+
+    private void openArmorSet(Player player, BedrockShopService.ArmorSet set, int returnPage) {
+        List<Runnable> actions = new ArrayList<>();
+        SimpleForm.Builder form = SimpleForm.builder()
+                .title("§2" + set.name())
+                .content("§7Balance: §6" + shopService.balance(player)
+                        + "\n\n§7Choose a piece to buy.");
+
+        for (BedrockShopService.Entry piece : set.pieces()) {
+            String label = "§7" + shopService.armorPieceLabel(piece) + " §8| §6"
+                    + shopService.formatPrice(piece.price());
+            add(form, actions, label, shopService.icon(piece),
+                    () -> openPurchaseConfirm(player, piece,
+                            () -> openArmorSet(player, set, returnPage)));
+        }
+        add(form, actions, tr(player, "menu.back"), ICON_BACK,
+                () -> openArmor(player, returnPage));
+        handler(form, actions);
+        send(player, form.build());
+    }
+
+    private void openPurchaseConfirm(Player player, BedrockShopService.Entry entry,
+                                     Runnable returnAction) {
+        StringBuilder content = new StringBuilder();
+        content.append("§7Item: §f").append(shopService.displayName(entry)).append("\n");
+        content.append("§7Price: §6").append(shopService.formatPrice(entry.price())).append("\n");
+        content.append("§7Balance: §6").append(shopService.balance(player)).append("\n");
+        if (entry.previousId() != null) {
+            boolean owned = shopService.hasPickaxe(player, entry.previousId());
+            content.append("§7Requires: ").append(shopService.previousName(entry.previousId()))
+                    .append(owned ? " §a(owned)" : " §c(missing)").append("\n");
+        }
+        content.append("\n");
+        List<String> lore = shopService.lore(entry);
+        int limit = Math.min(8, lore.size());
+        for (int i = 0; i < limit; i++) {
+            content.append(lore.get(i)).append("\n");
+        }
+
+        ModalForm form = ModalForm.builder()
+                .title("§8Confirm purchase")
+                .content(content.toString())
+                .button1("§aBuy")
+                .button2("§cCancel")
+                .validResultHandler(response -> {
+                    if (response.clickedFirst()) {
+                        BedrockShopService.PurchaseResult result =
+                                shopService.purchase(player, entry);
+                        player.sendMessage(purchaseMessage(result, entry));
+                    }
+                    next(returnAction);
+                })
+                .closedOrInvalidResultHandler(() -> next(returnAction))
+                .build();
+        send(player, form);
+    }
+
+    private String purchaseMessage(BedrockShopService.PurchaseResult result,
+                                   BedrockShopService.Entry entry) {
+        return switch (result) {
+            case SUCCESS -> "§aPurchased §f" + shopService.displayName(entry)
+                    + "§a for §6" + shopService.formatPrice(entry.price()) + "§a.";
+            case NO_MONEY -> "§cYou need §6" + shopService.formatPrice(entry.price()) + "§c.";
+            case NO_PREVIOUS -> "§cYou need the previous pickaxe first.";
+            case UNAVAILABLE -> "§cThis item is currently unavailable.";
+        };
+    }
+
+    private void openCatalogUnavailable(Player player, String title, Runnable backAction) {
+        List<Runnable> actions = new ArrayList<>();
+        SimpleForm.Builder form = SimpleForm.builder()
+                .title(title)
+                .content("§cShop data is unavailable.\n\n"
+                        + "§7Ask an admin to check the DeluxeMenus shop files.");
+        add(form, actions, "§7Back", ICON_BACK, backAction);
         handler(form, actions);
         send(player, form.build());
     }

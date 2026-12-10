@@ -1,6 +1,6 @@
 # MiningTycoon Plugin Documentation
 
-**Version:** 3.3.1  
+**Version:** 3.4.0  
 **Author:** XPaladiumyX  
 **Website:** skyxnetwork.net  
 **API version:** 1.21  
@@ -55,6 +55,7 @@ skyxnetwork.miningTycoon/
 |---|---|
 | `PlayerDataManager` | In-memory player cache, EXP addition, level-up handling |
 | `ItemManager` | Loads pickaxes/armor/pets, resolves item IDs, stamps persistent item identity |
+| `BedrockShopService` | Reads DeluxeMenus shop/pets/armor pages and powers the native Bedrock forms |
 | `EconomyManager` | Vault hook with command fallback |
 | `BoostManager` | Global boost state, timer and boss bar |
 | `ZoneManager` | Zone level requirements and WorldGuard/legacy zone fallback |
@@ -74,7 +75,7 @@ skyxnetwork.miningTycoon/
 - Writes go to a temporary file and are moved atomically over the target.
 - The periodic autosave takes a snapshot on the server thread and writes on a single background IO thread.
 - Corrupt files are moved to `{uuid}.yml.corrupt-{timestamp}` instead of being overwritten silently.
-- `database.type: yaml` is the supported backend in 3.3.1. The `database.mysql` block is reserved and currently unused.
+- `database.type: yaml` is the supported backend in 3.4.0. The `database.mysql` block is reserved and currently unused.
 
 ---
 
@@ -237,6 +238,18 @@ Java gets a chest GUI; Bedrock gets a single native form. The Rebirth Forge also
 - `--preview` shows the selection without applying it
 
 Offline players are supported. Vault money is reset through the economy provider; Zentium is reset with `zentium set <player> 0`. Playtime wipes also reset the PlayTimes plugin leaderboard and AFK entries to avoid negative placeholders. Physical Rebirth Fragments can only be removed while the player is online. Player settings (drop messages, level-up sound and staff mode) are preserved.
+
+### 3.0.11 Native Bedrock Shop, Pets and Armor
+
+Bedrock players now use native forms for the three remaining DeluxeMenus shops:
+
+- Pickaxe shop: paginated list with item icon, price and purchase confirmation.
+- Pet shop: paginated list with item icon, price and purchase confirmation.
+- Armor shop: choose an armor set, then buy the chestplate, leggings or boots separately.
+- The previous-pickaxe requirement is enforced for pickaxe upgrades, and the old pickaxe is removed on purchase.
+- Item IDs and prices are read from the existing DeluxeMenus files, so the Java chest GUI remains the source of truth.
+- `/shop`, `/mtshop`, `/mtpets`, `/armor` and `/mtarmor` open the native forms for Bedrock players.
+- `/miningtycoon reload` reloads the Bedrock shop catalogue.
 
 ### 3.1 Levels and rewards
 
@@ -436,7 +449,7 @@ zones:
 
 ```yaml
 database:
-  type: "yaml"   # only YAML is implemented in 3.3.1
+  type: "yaml"   # only YAML is implemented in 3.4.0
 ```
 
 Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on first start. They can be edited and are reloaded on restart (not by `/miningtycoon reload`).
@@ -455,7 +468,8 @@ Language files are copied to `plugins/MiningTycoon/lang/en.yml` and `fr.yml` on 
   - settings (drop messages/level-up sound)
   - leaderboard
   - help
-- Shop, pets and armor buttons open the existing DeluxeMenus chest GUIs; Geyser translates those container UIs. A fully native shop form is not included in 3.3.1.
+  - pickaxe shop, pet shop and armor shop (paginated, prices and purchase confirmation)
+- Shop, pets and armor buttons open native Bedrock forms; Java keeps the DeluxeMenus chest GUIs.
 - Java players keep DeluxeMenus when installed; if DeluxeMenus is absent, `/menu` uses the built-in native chest menu.
 - Forms use English or French text based on `settings.language`; clients can still use the chest GUI fallback.
 - See `BEDROCK_REPORT.md` for the compatibility matrix and manual test checklist.
@@ -507,7 +521,7 @@ Known limitations:
 
 - The item editor is still YAML-based; the admin GUI can list/delete/give but not create items.
 - `database.mysql` is not implemented.
-- The Bedrock shop/pets/armor pages are chest GUIs, not native forms.
+- The Bedrock shop/pets/armor pages are native forms backed by the DeluxeMenus prices.
 - WorldGuard legacy fallback zone coordinates in `PlayerMoveListener` are only a rough safety net.
 - Legacy packets/chat listeners are avoided, but third-party plugins can still conflict.
 - The live economy uses Vault; command-based economy is a fallback and has no take/set support.
@@ -559,4 +573,4 @@ mvn clean package
 
 The shaded JAR is `target/MiningTycoon-3.1.0.jar`. Floodgate/Cumulus are `provided` and must not be shaded; Floodgate supplies the Cumulus classes at runtime.
 
-Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-3.3.1-deploy-20261210/`.
+Release artifacts for this deployment are in `/home/xpaladiumyx/miningtycoon-3.4.0-deploy-20261210/`.

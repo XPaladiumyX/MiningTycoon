@@ -1,8 +1,8 @@
-# MiningTycoon 3.3.1 — release prep
+# MiningTycoon 3.4.0 — release prep
 
 ## Summary
 
-This PR turns the 2.0.6-experimental state into a 3.3.1 release candidate. It fixes data-loss/progression bugs, adds optional Floodgate Bedrock forms, hardens custom-item identity, scopes rewards to the mining world, and updates the documentation. It also adds a complete My Stats view for Java and Bedrock, plus batched AFK rewards, WorldGuard and leaderboard caches for 100+ players, and a granular `/mtwipe` admin command.
+This PR turns the 2.0.6-experimental state into a 3.4.0 release candidate. It fixes data-loss/progression bugs, adds optional Floodgate Bedrock forms, hardens custom-item identity, scopes rewards to the mining world, and updates the documentation. It also adds a complete My Stats view for Java and Bedrock, plus batched AFK rewards, WorldGuard and leaderboard caches for 100+ players, and a granular `/mtwipe` admin command.
 
 ## What changed
 
@@ -55,7 +55,7 @@ This PR turns the 2.0.6-experimental state into a 3.3.1 release candidate. It fi
 
 ## Rollback
 
-The previous JAR and plugin folder/config/items/DeluxeMenus are backed up in `/home/xpaladiumyx/miningtycoon-3.3.1-deploy-20261210/backup/`. See `RELEASE_CHECKLIST.md` for the exact restore commands.
+The previous JAR and plugin folder/config/items/DeluxeMenus are backed up in `/home/xpaladiumyx/miningtycoon-3.4.0-deploy-20261210/backup/`. See `RELEASE_CHECKLIST.md` for the exact restore commands.
 
 ## Branch
 

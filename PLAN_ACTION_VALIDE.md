@@ -2,7 +2,7 @@
 
 **Date :** 9 décembre 2026  
 **Statut :** validé par XPaladiumyX  
-**Version live :** 3.3.1  
+**Version live :** 3.4.0  
 **Branche release :** `release-prep`  
 **Branche 2.2 :** `feature/retention-2.2`
 
@@ -217,6 +217,7 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 - 3.2.1 live : TP de la zone AFK à chaque tick, récompenses toujours groupées par seconde.
 - 3.3.0 live : commande de wipe granulaire des stats joueur.
 - 3.3.1 live : correction du wipe playtime et des données PlayTimes.
+- 3.4.0 live : forms Bedrock natives shop, pets et armor.
 - `feature/retention-2.2` : admin player management (pas encore live).
 
 ---
@@ -236,6 +237,7 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 - [x] P1-7 sink Zentium
 - [x] P1-8 perfs validées (100 bots locaux, TPS 20)
 - [ ] P2 extension 5 zones
+- [x] P3-6 forms Bedrock shop/pets/armor
 - [ ] P3 endgame
 
 ---

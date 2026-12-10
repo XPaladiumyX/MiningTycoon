@@ -1,6 +1,6 @@
 # MiningTycoon
 
-MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armor, pets, 40 mines, five rebirth portals, AFK rewards, community generators and global boosts. Version 3.3.1 adds additive pickaxe specializations, armor set bonuses, pet levels and four evolution stages, daily contracts with progression-scaled rewards, Mine Mastery across all 40 mines, paginated leaderboards with player heads and a complete My Stats overview for Java and Bedrock.
+MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armor, pets, 40 mines, five rebirth portals, AFK rewards, community generators and global boosts. Version 3.4.0 adds additive pickaxe specializations, armor set bonuses, pet levels and four evolution stages, daily contracts with progression-scaled rewards, Mine Mastery across all 40 mines, paginated leaderboards with player heads and a complete My Stats overview for Java and Bedrock.
 
 ## Requirements
 
@@ -20,6 +20,7 @@ MiningTycoon is a Paper mining-progression plugin: levels, coins, pickaxes, armo
 - AFK zone, community generators and global boost boss bar.
 - Batched AFK rewards, cached WorldGuard lookups and cached leaderboard snapshots for 100+ players.
 - Granular admin wipe command for one stat or a full player reset.
+- Native Bedrock shop, pet and armor forms with paginated items and purchase confirmation.
 - Mine Mastery: five tiers per mine, 200 stars and up to +20% global EXP and coin bonus.
 - Daily contracts: three objectives per day with level and wealth scaled rewards, plus a completion bonus.
 - Pet levels and evolution: equipped pets gain EXP from mining, with four stages, increasing bonuses and tradeable item-bound progression.
@@ -69,11 +70,11 @@ Admin commands and permissions are documented in [MININGTYCOON_DOCUMENTATION.md]
 
 ## Bedrock
 
-Floodgate detection is optional. When present, Bedrock players get native Cumulus forms for the plugin-owned UI. The DeluxeMenus shop/pets/armor pages remain chest GUIs translated by Geyser; a fully native shop is planned for a later release.
+Floodgate detection is optional. When present, Bedrock players get native Cumulus forms for the plugin-owned UI. The shop, pets and armor pages now use native Bedrock forms; Java keeps the DeluxeMenus chest GUIs.
 
 ## Data
 
-Player data is stored in `plugins/MiningTycoon/playerdata/`. Writes are atomic and autosaved. The `database.mysql` config block is reserved; 3.3.1 is YAML-only.
+Player data is stored in `plugins/MiningTycoon/playerdata/`. Writes are atomic and autosaved. The `database.mysql` config block is reserved; 3.4.0 is YAML-only.
 
 ## Build
 

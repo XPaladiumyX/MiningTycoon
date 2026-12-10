@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.4.0 - Native Bedrock shop, pets and armor
+
+- Added native Bedrock forms for the pickaxe shop, pet shop and armor shop.
+- The forms read item IDs and prices from the existing DeluxeMenus files, so the Java chest GUI and Bedrock forms stay in sync.
+- Pickaxes, pets and armor are paginated with item icons, prices and a purchase confirmation modal.
+- Armor is grouped by set: choose a set, then buy the chestplate, leggings or boots individually.
+- Pickaxe upgrades keep the existing previous-pickaxe requirement and remove the old pickaxe on purchase.
+- `/shop`, `/mtshop`, `/mtpets`, `/armor` and `/mtarmor` are redirected to the native forms for Bedrock players.
+- `/miningtycoon reload` reloads the Bedrock shop catalogue.
+- Added `/home/xpaladiumyx/worldedit/schematics/` zone 3 island schematics: gilded blackstone, blackstone, glowstone, quartz block, ancient debris and crying obsidian.
+
 ## 3.3.1 - Playtime wipe fix
 
 - Playtime wipes now also reset the PlayTimes plugin's `leaderboard` and `afktime` entries for the player.

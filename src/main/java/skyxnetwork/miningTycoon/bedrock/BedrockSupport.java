@@ -46,6 +46,12 @@ public class BedrockSupport {
         }
     }
 
+    public void reloadShopCatalog() {
+        if (forms != null) {
+            forms.reloadShopCatalog();
+        }
+    }
+
     public boolean openMainMenu(Player player) {
         if (!isBedrock(player)) {
             return false;
@@ -55,6 +61,48 @@ public class BedrockSupport {
             return true;
         } catch (Throwable throwable) {
             plugin.getLogger().warning("Could not open the Bedrock main form for " + player.getName()
+                    + ": " + throwable.getClass().getSimpleName());
+            return false;
+        }
+    }
+
+    public boolean openShop(Player player) {
+        if (!isBedrock(player)) {
+            return false;
+        }
+        try {
+            forms.openShop(player, 0);
+            return true;
+        } catch (Throwable throwable) {
+            plugin.getLogger().warning("Could not open the Bedrock shop form for " + player.getName()
+                    + ": " + throwable.getClass().getSimpleName());
+            return false;
+        }
+    }
+
+    public boolean openPets(Player player) {
+        if (!isBedrock(player)) {
+            return false;
+        }
+        try {
+            forms.openPets(player, 0);
+            return true;
+        } catch (Throwable throwable) {
+            plugin.getLogger().warning("Could not open the Bedrock pets form for " + player.getName()
+                    + ": " + throwable.getClass().getSimpleName());
+            return false;
+        }
+    }
+
+    public boolean openArmor(Player player) {
+        if (!isBedrock(player)) {
+            return false;
+        }
+        try {
+            forms.openArmor(player, 0);
+            return true;
+        } catch (Throwable throwable) {
+            plugin.getLogger().warning("Could not open the Bedrock armor form for " + player.getName()
                     + ": " + throwable.getClass().getSimpleName());
             return false;
         }
