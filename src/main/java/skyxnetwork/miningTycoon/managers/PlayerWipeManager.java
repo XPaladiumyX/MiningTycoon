@@ -3,6 +3,7 @@ package skyxnetwork.miningTycoon.managers;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Statistic;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import skyxnetwork.miningTycoon.MiningTycoon;
 import skyxnetwork.miningTycoon.data.PlayerData;
@@ -217,11 +218,12 @@ public class PlayerWipeManager {
         }
 
         if (categories.contains(Category.PLAYTIME)) {
+            resetPlaytimes(data.getUuid(), warnings);
             if (online != null) {
                 online.setStatistic(Statistic.PLAY_ONE_MINUTE, 0);
                 applied.add(Category.PLAYTIME);
             } else {
-                warnings.add("Playtime can only be reset while the player is online.");
+                warnings.add("Vanilla playtime can only be reset while the player is online.");
             }
         }
 
@@ -237,5 +239,37 @@ public class PlayerWipeManager {
         }
 
         return new WipeReport(applied, warnings);
+    }
+
+    /**
+     * PlayTimes stores its own leaderboard and AFK values. Resetting only the
+     * vanilla statistic makes its next quit calculation negative, so mirror the
+     * reset into its data and in-memory AFK tracker when the plugin is present.
+     */
+    private void resetPlaytimes(java.util.UUID uuid, List<String> warnings) {
+        try {
+            Class<?> dataManagerClass = Class.forName("me.codedred.playtimes.data.DataManager");
+            Object dataManager = dataManagerClass.getMethod("getInstance").invoke(null);
+            boolean hasDatabase = (boolean) dataManagerClass.getMethod("hasDatabase")
+                    .invoke(dataManager);
+            if (hasDatabase) {
+                warnings.add("PlayTimes uses a database; reset its playtime entry manually.");
+            } else {
+                FileConfiguration data = (FileConfiguration) dataManagerClass
+                        .getMethod("getData").invoke(dataManager);
+                data.set("leaderboard." + uuid, 0);
+                data.set("afktime." + uuid, 0);
+                dataManagerClass.getMethod("saveData").invoke(dataManager);
+            }
+
+            Class<?> afkClass = Class.forName("me.codedred.playtimes.afk.AFKManager");
+            Object afkManager = afkClass.getMethod("getInstance").invoke(null);
+            afkClass.getMethod("removePlayer", java.util.UUID.class)
+                    .invoke(afkManager, uuid);
+        } catch (ClassNotFoundException ignored) {
+            // PlayTimes is optional.
+        } catch (Throwable throwable) {
+            warnings.add("PlayTimes data could not be reset automatically.");
+        }
     }
 }

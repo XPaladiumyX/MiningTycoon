@@ -2,7 +2,7 @@
 
 **Date :** 9 décembre 2026  
 **Statut :** validé par XPaladiumyX  
-**Version live :** 3.3.0  
+**Version live :** 3.3.1  
 **Branche release :** `release-prep`  
 **Branche 2.2 :** `feature/retention-2.2`
 
@@ -216,6 +216,7 @@ Ces chiffres sont des cibles de design ; ils seront affinés avec une simulation
 - 3.2.0 live : P1-8 perfs, AFK batch, cache WorldGuard et cache leaderboards.
 - 3.2.1 live : TP de la zone AFK à chaque tick, récompenses toujours groupées par seconde.
 - 3.3.0 live : commande de wipe granulaire des stats joueur.
+- 3.3.1 live : correction du wipe playtime et des données PlayTimes.
 - `feature/retention-2.2` : admin player management (pas encore live).
 
 ---

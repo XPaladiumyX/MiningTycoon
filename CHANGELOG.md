@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.3.1 - Playtime wipe fix
+
+- Playtime wipes now also reset the PlayTimes plugin's `leaderboard` and `afktime` entries for the player.
+- The in-memory PlayTimes AFK tracker is cleared as well, preventing its next quit calculation from going negative.
+- Vanilla `PLAY_ONE_MINUTE` is still reset for online players.
+- If PlayTimes uses a database, the command reports that its database entry must be reset manually.
+
 ## 3.3.0 - Granular player stat wipes
 
 - Added `/mtwipe <player> <flags...>` and `/miningtycoon wipe <player> <flags...>`.
